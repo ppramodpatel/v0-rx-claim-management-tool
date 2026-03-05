@@ -120,8 +120,41 @@ export function GPILevels() {
         {/* Left Column */}
         <div className="flex-1 space-y-5 min-w-0">
 
-          {/* GPI Hierarchy Visual Selector */}
+          {/* One-to-One Mapping (moved above GPI selector) */}
           <Card>
+            <CardContent className="p-5 space-y-0">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">One-to-One Mapping</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">{"Force 14\u219214 digit GPI mapping"}</p>
+                </div>
+                <Switch
+                  checked={oneToOneMapping}
+                  onCheckedChange={(checked) => {
+                    setOneToOneMapping(checked)
+                    if (checked) {
+                      // Clear GPI level selections and uncheck team defaults
+                      setSelectedLevels([])
+                      setHierarchyLevel(0)
+                      setWildcardLevels(GPI_LEVELS.map((g) => g.level))
+                      setUseTeamDefaults(false)
+                    }
+                  }}
+                />
+              </div>
+              {oneToOneMapping && (
+                <div className="mt-3 flex items-start gap-2 rounded-md border border-[#F59E0B]/30 bg-[#F59E0B]/5 px-3 py-2.5">
+                  <Info className="h-4 w-4 text-[#F59E0B] shrink-0 mt-0.5" />
+                  <p className="text-xs text-[#92400E] font-medium">
+                    Wildcarding will be disabled. All GPIs will replicate at level 14.
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* GPI Hierarchy Visual Selector */}
+          <Card className={oneToOneMapping ? "opacity-50 pointer-events-none" : ""}>
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-semibold">Select GPI Levels</CardTitle>
             </CardHeader>
@@ -141,6 +174,9 @@ export function GPILevels() {
                         setSelectedLevels(selected)
                         const wc = GPI_LEVELS.filter((g) => g.level > level.level).map((g) => g.level)
                         setWildcardLevels(wc)
+                        // Disable one-to-one and uncheck team defaults
+                        setOneToOneMapping(false)
+                        setUseTeamDefaults(false)
                       }}
                       className={`flex-1 flex flex-col items-center justify-center py-2.5 px-1 transition-all ${
                         i < GPI_LEVELS.length - 1 ? "border-r border-white/20" : ""
@@ -177,13 +213,13 @@ export function GPILevels() {
                   <span>Selected through Level {hierarchyLevel} &middot; {GPI_LEVELS.filter((g) => g.level > hierarchyLevel).length} levels wildcarded</span>
                 </div>
                 <div className="flex gap-1.5">
-                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={selectAll}>
+                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={() => { selectAll(); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
                     All
                   </Button>
-                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={() => selectRange(2, 14)}>
+                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={() => { selectRange(2, 14); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
                     2-14
                   </Button>
-                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={() => selectRange(4, 12)}>
+                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={() => { selectRange(4, 12); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
                     4-12
                   </Button>
                   <Button size="sm" className="bg-red-500 text-white hover:bg-red-600 text-[10px] h-6 px-2" onClick={clearAll}>
@@ -191,39 +227,6 @@ export function GPILevels() {
                   </Button>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-
-          {/* One-to-One Mapping */}
-          <Card className={useTeamDefaults ? "opacity-60" : ""}>
-            <CardContent className="p-5 space-y-0">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">One-to-One Mapping</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">{"Force 14\u219214 digit GPI mapping"}</p>
-                </div>
-                <Switch
-                  checked={oneToOneMapping}
-                  onCheckedChange={setOneToOneMapping}
-                  disabled={useTeamDefaults}
-                />
-              </div>
-              {useTeamDefaults && (
-                <div className="mt-3 flex items-start gap-2 rounded-md border border-[#0066CC]/20 bg-[#0066CC]/5 px-3 py-2.5">
-                  <Info className="h-4 w-4 text-[#0066CC] shrink-0 mt-0.5" />
-                  <p className="text-xs text-[#0066CC] font-medium">
-                    Controlled by Team Defaults. Uncheck &quot;Use Team Defaults&quot; to configure manually.
-                  </p>
-                </div>
-              )}
-              {oneToOneMapping && !useTeamDefaults && (
-                <div className="mt-3 flex items-start gap-2 rounded-md border border-[#F59E0B]/30 bg-[#F59E0B]/5 px-3 py-2.5">
-                  <Info className="h-4 w-4 text-[#F59E0B] shrink-0 mt-0.5" />
-                  <p className="text-xs text-[#92400E] font-medium">
-                    Wildcarding will be disabled. All GPIs will replicate at level 14.
-                  </p>
-                </div>
-              )}
             </CardContent>
           </Card>
 
