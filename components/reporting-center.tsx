@@ -164,17 +164,18 @@ const REPORT_SCHEMAS: Record<string, { title: string; subtitle: string; columns:
   },
   RCGCD003W: {
     title: "Preferred Formulary GPI",
-    subtitle: "PREFERRED FORMULARY GPI ENTRIES THAT MAY BE IMPACTED",
+    subtitle: "WILDCARD ENTRIES",
     columns: [
-      { key: "listName", label: "Formulary List", mono: true },
+      { key: "listName", label: "Pref. Formulary List Name", mono: true },
       { key: "existingGpiId", label: "Existing GPI ID", mono: true },
       { key: "gpiName", label: "GPI Name", maxW: "180px" },
-      { key: "msc", label: "Tier", center: true, mono: true },
-      { key: "effectiveDate", label: "Eff. Date", mono: true },
-      { key: "termedDate", label: "Termed Date", mono: true },
+      { key: "msc", label: "MSC", center: true, mono: true },
+      { key: "otc", label: "OTC", center: true, mono: true },
+      { key: "effectiveDate", label: "From Date", mono: true },
+      { key: "termedDate", label: "Thru Date", mono: true },
       { key: "sts", label: "Sts", center: true },
       { key: "newGpiId", label: "New GPI ID", mono: true },
-      { key: "newGpiName", label: "New Formulary Name", maxW: "220px" },
+      { key: "newGpiName", label: "New GPI Name", maxW: "220px" },
     ],
   },
   RCGCD010: {
@@ -290,10 +291,60 @@ function buildMemberPAData(reportCode: string): ReportRowGeneric[] {
   ]
 }
 
+function buildPreferredFormularyData(): ReportRowGeneric[] {
+  return [
+    // List: APPGL002
+    { listName: "APPGL002", existingGpiId: "78135010000140*", gpiName: "B-COMPLEX W/ C-MIN-FE & FOLIC", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX", impactedNdcs: ["00904650806", "00904650860"] },
+    { listName: "APPGL002", existingGpiId: "78313010000310*", gpiName: "MULTIPLE VITAMINS W/ MINERALS", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-V", impactedNdcs: ["10135016801", "10135016802"] },
+    { listName: "APPGL002", existingGpiId: "82991504150330", gpiName: "FOLIC ACID-VIT B12-VIT B6-ARGI", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "81259905400320*", newGpiName: "FOLIC ACID-B12-B6-ARGININE-BL", impactedNdcs: ["63044045001"] },
+    // List: BX0PRV001A
+    { listName: "BX0PRV001A", existingGpiId: "78135010000140*", gpiName: "B-COMPLEX W/ C-MIN-FE & FOLIC", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX", impactedNdcs: ["00904650806"] },
+    { listName: "BX0PRV001A", existingGpiId: "78313010000310*", gpiName: "MULTIPLE VITAMINS W/ MINERALS", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-V", impactedNdcs: ["10135016801"] },
+    { listName: "BX0PRV001A", existingGpiId: "82991504150330", gpiName: "FOLIC ACID-VIT B12-VIT B6-ARGI", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "81259905400320*", newGpiName: "FOLIC ACID-B12-B6-ARGININE-BL", impactedNdcs: ["63044045001"] },
+    // List: BX0PRV001B
+    { listName: "BX0PRV001B", existingGpiId: "78135010000140*", gpiName: "B-COMPLEX W/ C-MIN-FE & FOLIC", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX", impactedNdcs: ["00904650806"] },
+    { listName: "BX0PRV001B", existingGpiId: "78313010000310*", gpiName: "MULTIPLE VITAMINS W/ MINERALS", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-V", impactedNdcs: ["10135016801"] },
+    { listName: "BX0PRV001B", existingGpiId: "82991504150330", gpiName: "FOLIC ACID-VIT B12-VIT B6-ARGI", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "81259905400320*", newGpiName: "FOLIC ACID-B12-B6-ARGININE-BL", impactedNdcs: ["63044045001"] },
+    // List: GPIALPHA2
+    { listName: "GPIALPHA2", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", msc: "*", otc: "*", effectiveDate: "", termedDate: "7/08/16", sts: "F", newGpiId: "84200007302000*", newGpiName: "FERRIC SUBSULFATE SOLN", impactedNdcs: ["67467018300", "67467018310"] },
+    { listName: "GPIALPHA2", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", msc: "*", otc: "*", effectiveDate: "", termedDate: "7/08/16", sts: "F", newGpiId: "96525052802000", newGpiName: "FERRIC SUBSULFATE (BULK) SOLN", impactedNdcs: ["96525052800"] },
+    { listName: "GPIALPHA2", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", msc: "*", otc: "*", effectiveDate: "", termedDate: "7/08/16", sts: "F", newGpiId: "96525052802900", newGpiName: "FERRIC SUBSULFATE (BULK) POWDE", impactedNdcs: ["96525052801"] },
+    { listName: "GPIALPHA2", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", msc: "*", otc: "*", effectiveDate: "", termedDate: "7/08/16", sts: "F", newGpiId: "81259905400320*", newGpiName: "FOLIC ACID-B12-B6-ARGININE-BL", impactedNdcs: ["63044045001"] },
+    { listName: "GPIALPHA2", existingGpiId: "823000********", gpiName: "IRON", msc: "*", otc: "*", effectiveDate: "7/08/16", termedDate: "7/08/16", sts: "F", newGpiId: "84200007302000*", newGpiName: "FERRIC SUBSULFATE SOLN", impactedNdcs: ["67467018300"] },
+    { listName: "GPIALPHA2", existingGpiId: "823000********", gpiName: "IRON", msc: "*", otc: "*", effectiveDate: "7/08/16", termedDate: "7/08/16", sts: "F", newGpiId: "96525052802000", newGpiName: "FERRIC SUBSULFATE (BULK) SOLN", impactedNdcs: ["96525052800"] },
+    { listName: "GPIALPHA2", existingGpiId: "823000********", gpiName: "IRON", msc: "*", otc: "*", effectiveDate: "7/08/16", termedDate: "7/08/16", sts: "F", newGpiId: "96525052802900", newGpiName: "FERRIC SUBSULFATE (BULK) POWDE", impactedNdcs: ["96525052801"] },
+    // List: KBW36093
+    { listName: "KBW36093", existingGpiId: "49102030002010", gpiName: "GLYCOPYRROLATE INJ 0.2 MG/ML", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "49102030002012", newGpiName: "GLYCOPYRROLATE INJ 0.4 MG/2ML", impactedNdcs: ["00143959201", "63323026402"] },
+    { listName: "KBW36093", existingGpiId: "49102030002010", gpiName: "GLYCOPYRROLATE INJ 0.2 MG/ML", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "49102030002013", newGpiName: "GLYCOPYRROLATE INJ 1 MG/5ML (0", impactedNdcs: ["00143959205"] },
+    { listName: "KBW36093", existingGpiId: "49102030002010", gpiName: "GLYCOPYRROLATE INJ 0.2 MG/ML", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "49102030002014", newGpiName: "GLYCOPYRROLATE INJ 4 MG/20ML (", impactedNdcs: ["00143959220"] },
+    { listName: "KBW36093", existingGpiId: "50309902100420", gpiName: "DOXYLAMINE-PYRIDOXINE TAB CR 1", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "50309902100620", newGpiName: "DOXYLAMINE-PYRIDOXINE TAB DELA", impactedNdcs: ["55494010030"] },
+    { listName: "KBW36093", existingGpiId: "65100055102005", gpiName: "MORPHINE SULFATE INJ 2 MG/ML", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "65100055102055", newGpiName: "MORPHINE SULFATE INJ PF 2 MG/M", impactedNdcs: ["00641113125", "00641113201"] },
+    { listName: "KBW36093", existingGpiId: "65100055102005", gpiName: "MORPHINE SULFATE INJ 2 MG/ML", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "65100055102057", newGpiName: "MORPHINE SULFATE IV SOLN PF 2", impactedNdcs: ["00409174211"] },
+    { listName: "KBW36093", existingGpiId: "77103010000350", gpiName: "NIACIN TAB 500 MG", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "39450050000350", newGpiName: "NIACIN (ANTIHYPERLIPIDEMIC) TA", impactedNdcs: ["00591216901", "00591216910"] },
+    { listName: "KBW36093", existingGpiId: "78135010000340*", gpiName: "B-COMPLEX W/ C-MIN-FE & FOLIC", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992008700330*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX", impactedNdcs: ["00904650806"] },
+    { listName: "KBW36093", existingGpiId: "82300015102000", gpiName: "FERRIC SUBSULFATE SOLN", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "84200007302000*", newGpiName: "FERRIC SUBSULFATE SOLN", impactedNdcs: ["67467018300"] },
+    { listName: "KBW36093", existingGpiId: "82300015102000", gpiName: "FERRIC SUBSULFATE SOLN", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "96525052802000", newGpiName: "FERRIC SUBSULFATE (BULK) SOLN", impactedNdcs: ["96525052800"] },
+    { listName: "KBW36093", existingGpiId: "82300015102900", gpiName: "FERRIC SUBSULFATE POWDER", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "96525052802900", newGpiName: "FERRIC SUBSULFATE (BULK) POWDE", impactedNdcs: ["96525052801"] },
+    // List: TEST
+    { listName: "TEST", existingGpiId: "78135010000140*", gpiName: "B-COMPLEX W/ C-MIN-FE & FOLIC", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX", impactedNdcs: ["00904650806"] },
+    { listName: "TEST", existingGpiId: "78313010000310*", gpiName: "MULTIPLE VITAMINS W/ MINERALS", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-V", impactedNdcs: ["10135016801"] },
+    { listName: "TEST", existingGpiId: "82991504150330", gpiName: "FOLIC ACID-VIT B12-VIT B6-ARGI", msc: "*", otc: "*", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "81259905400320*", newGpiName: "FOLIC ACID-B12-B6-ARGININE-BL", impactedNdcs: ["63044045001"] },
+    // List: 999TESTJG
+    { listName: "999TESTJG", existingGpiId: "78************", gpiName: "MULTIVITAMINS", msc: "*", otc: "Y", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX", impactedNdcs: ["00904650806"] },
+    { listName: "999TESTJG", existingGpiId: "78************", gpiName: "MULTIVITAMINS", msc: "*", otc: "Y", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992008700330*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX", impactedNdcs: ["00904650860"] },
+    { listName: "999TESTJG", existingGpiId: "78************", gpiName: "MULTIVITAMINS", msc: "*", otc: "Y", effectiveDate: "1/01/01", termedDate: "12/31/39", sts: "F", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-V", impactedNdcs: ["10135016801"] },
+  ]
+}
+
 function buildReportData(reportCode: string): ReportRowGeneric[] {
   // Return report-specific data for Member Prior Authorization
   if (reportCode === "RCGCD002WA" || reportCode === "RCGCD002WT") {
     return buildMemberPAData(reportCode)
+  }
+
+  // Return report-specific data for Preferred Formulary GPI
+  if (reportCode === "RCGCD003W") {
+    return buildPreferredFormularyData()
   }
 
   // base data reused across other report types
@@ -448,20 +499,22 @@ function InlineReportViewer({
   const timestamp = `${now.toLocaleDateString("en-US", { timeZone: "UTC" })} ${now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" })}`
   const totalNdcs = filteredRows.reduce((acc, r) => acc + r.impactedNdcs.length, 0)
   const isMemberPA = reportCode.startsWith("RCGCD002")
+  const isFormulary = reportCode.startsWith("RCGCD003")
+  const hasGroupSubtotals = isMemberPA || isFormulary
   const firstColKey = schema.columns[0]?.key || "listName"
   const uniqueLists = new Set(filteredRows.map((r) => r[firstColKey])).size
   const groupLabel = isMemberPA ? "Carriers" : "Lists"
 
-  // Compute per-carrier subtotals for Member PA reports
-  const carrierSubtotals = useMemo(() => {
-    if (!isMemberPA) return new Map<string, number>()
+  // Compute per-group subtotals for Member PA and Formulary reports
+  const groupSubtotals = useMemo(() => {
+    if (!hasGroupSubtotals) return new Map<string, number>()
     const map = new Map<string, number>()
     for (const row of filteredRows) {
-      const cid = row.carrierId || ""
-      map.set(cid, (map.get(cid) || 0) + 1)
+      const key = row[firstColKey] || ""
+      map.set(key, (map.get(key) || 0) + 1)
     }
     return map
-  }, [filteredRows, isMemberPA])
+  }, [filteredRows, hasGroupSubtotals, firstColKey])
 
   const hasActiveFilters = Object.values(filters).some((v) => v !== "")
 
@@ -544,7 +597,7 @@ function InlineReportViewer({
         <div className="flex items-center gap-6 px-4 py-2.5 bg-secondary/60 border-b border-border text-xs">
           <span className="font-semibold text-foreground">{filteredRows.length} Records</span>
           <span className="text-muted-foreground">{uniqueLists} {groupLabel}</span>
-          <span className="text-muted-foreground">{isMemberPA ? `${filteredRows.length} Prior Authorizations` : `${totalNdcs} Impacted NDCs`}</span>
+          <span className="text-muted-foreground">{isMemberPA ? `${filteredRows.length} Prior Authorizations` : isFormulary ? `${filteredRows.length} Formulary GPIs` : `${totalNdcs} Impacted NDCs`}</span>
           {hasActiveFilters && (
             <button
               onClick={() => setFilters({ ...emptyFilters })}
@@ -606,7 +659,7 @@ function InlineReportViewer({
                   const isLastInGroup = !nextRow || nextRow[firstColKey] !== row[firstColKey]
                   const rows: React.ReactNode[] = []
 
-                  if (isNewGroup && idx !== 0 && !isMemberPA) {
+                  if (isNewGroup && idx !== 0 && !hasGroupSubtotals) {
                     rows.push(
                       <tr key={`sep-${globalIdx}`}><td colSpan={schema.columns.length + 2} className="h-[2px] bg-[#00A758]/20" /></tr>
                     )
@@ -660,15 +713,18 @@ function InlineReportViewer({
                     )
                   }
 
-                  // Add subtotal for the last carrier group on the last row of the page
-                  if (isMemberPA && isLastInGroup) {
-                    const currentCarrier = row[firstColKey]
-                    const subtotal = carrierSubtotals.get(currentCarrier) || 0
+                  // Add subtotal for the last row of a group
+                  if (hasGroupSubtotals && isLastInGroup) {
+                    const currentGroup = row[firstColKey]
+                    const subtotal = groupSubtotals.get(currentGroup) || 0
+                    const subtotalLabel = isMemberPA
+                      ? <>Carrier <span className="font-mono font-bold">{currentGroup}</span> Number of Prior Authorizations</>
+                      : <>Number of Preferred Formulary GPIs for <span className="font-mono font-bold">{currentGroup}</span></>
                     rows.push(
                       <tr key={`subtotal-end-${globalIdx}`} className="bg-[#F59E0B]/5 border-b-2 border-[#F59E0B]/30">
                         <td></td>
                         <td colSpan={schema.columns.length + 1} className="px-3 py-2 text-xs font-semibold text-foreground">
-                          Carrier <span className="font-mono font-bold">{currentCarrier}</span> Number of Prior Authorizations
+                          {subtotalLabel}
                           <span className="ml-3 font-mono font-bold text-[#0066CC]">{subtotal}</span>
                         </td>
                       </tr>
@@ -682,11 +738,11 @@ function InlineReportViewer({
           </table>
         </div>
 
-        {/* Grand total for Member PA reports */}
-        {isMemberPA && filteredRows.length > 0 && (
+        {/* Grand total for Member PA / Formulary reports */}
+        {hasGroupSubtotals && filteredRows.length > 0 && (
           <div className="flex items-center gap-3 px-4 py-2.5 bg-[#0066CC]/5 border-t-2 border-[#0066CC]/30">
             <span className="text-xs font-bold text-foreground">
-              Number of Prior Authorizations
+              {isMemberPA ? "Number of Prior Authorizations" : "Number of Preferred Formulary GPIs"}
             </span>
             <span className="text-sm font-mono font-bold text-[#0066CC]">{filteredRows.length}</span>
             <span className="text-xs text-muted-foreground font-mono ml-auto">{'** END OF REPORT **'}</span>
@@ -934,9 +990,9 @@ export function ReportingCenter() {
             <CardContent className="pt-6">
               <h3 className="text-base font-semibold text-foreground mb-4">Output Format</h3>
               <div className="grid grid-cols-3 gap-4">
-                <Button className="bg-[#00A758] hover:bg-[#008C48] text-white h-11" onClick={() => toast.success("Downloading CSV report...")}><Download className="h-4 w-4 mr-2" />Download CSV</Button>
-                <Button className="bg-[#EF4444] hover:bg-[#DC2626] text-white h-11" onClick={() => toast.success("Downloading PDF report...")}><Download className="h-4 w-4 mr-2" />Download PDF</Button>
-                <Button className="bg-[#0066CC] hover:bg-[#0052A3] text-white h-11" onClick={() => toast.success("Downloading Excel report...")}><Download className="h-4 w-4 mr-2" />Download Excel</Button>
+                <Button className="bg-[#00A758] hover:bg-[#008C48] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading CSV report...")}><Download className="h-4 w-4 mr-2" />Download CSV</Button>
+                <Button className="bg-[#EF4444] hover:bg-[#DC2626] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading PDF report...")}><Download className="h-4 w-4 mr-2" />Download PDF</Button>
+                <Button className="bg-[#0066CC] hover:bg-[#0052A3] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading Excel report...")}><Download className="h-4 w-4 mr-2" />Download Excel</Button>
               </div>
             </CardContent>
           </Card>
