@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
-import { Label } from "@/components/ui/label"
+
 import { X, Search, Save, Users, FileText, DollarSign, Trash2, ClipboardList, ListFilter } from "lucide-react"
 import { toast } from "sonner"
 
@@ -40,14 +40,14 @@ const CLIENTS = [
 ]
 
 const DRUG_LISTS = [
-  "Preferred Drug List (PDL)",
-  "Medicare Part D Standard",
-  "Commercial Formulary",
-  "Medicaid Formulary",
-  "Specialty Pharmacy",
-  "Mail Order",
-  "High Performance Network",
-  "Value-Based Formulary",
+  { name: "Preferred Drug List (PDL)", owner: "Optum Owned" as const },
+  { name: "Medicare Part D Standard", owner: "Optum Owned" as const },
+  { name: "Commercial Formulary", owner: "Client Owned" as const },
+  { name: "Medicaid Formulary", owner: "Optum Owned" as const },
+  { name: "Specialty Pharmacy", owner: "Client Owned" as const },
+  { name: "Mail Order", owner: "Optum Owned" as const },
+  { name: "High Performance Network", owner: "Client Owned" as const },
+  { name: "Value-Based Formulary", owner: "Client Owned" as const },
 ]
 
 const SAVED_FILTERS = [
@@ -76,7 +76,7 @@ export function ClientFilters() {
   const allFilters = [
     ...selectedCarriers.map((c) => ({ type: "Carrier", value: c.split(" (")[0] })),
     ...selectedClients.map((c) => ({ type: "Client", value: c })),
-    ...selectedLists.map((l) => ({ type: "List", value: l.split(" (")[0] })),
+    ...selectedLists.map((l) => ({ type: "List", value: l.replace(/ \(.*\)/, "") })),
   ]
 
   const filteredCarriers = CARRIERS.filter(
@@ -88,7 +88,7 @@ export function ClientFilters() {
       c.id.includes(clientSearch)
   )
   const filteredLists = DRUG_LISTS.filter(
-    (l) => l.toLowerCase().includes(listSearch.toLowerCase())
+    (l) => l.name.toLowerCase().includes(listSearch.toLowerCase()) || l.owner.toLowerCase().includes(listSearch.toLowerCase())
   )
 
   return (
@@ -100,18 +100,38 @@ export function ClientFilters() {
         </p>
       </div>
 
-      {/* Exclude Inactive Toggle Bar */}
+      {/* Exclude Inactive Toggles */}
       <Card className="border-border">
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-semibold text-foreground">Exclude Inactive Clients</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Only show and process active client accounts</p>
+        <CardContent className="p-0 divide-y divide-border">
+          <div className="flex items-center justify-between px-5 py-3.5">
+            <div className="flex items-center gap-3">
+              <ClipboardList className="h-4 w-4 text-[#0066CC]" />
+              <div>
+                <p className="text-sm font-semibold text-foreground">Exclude Inactive Carriers</p>
+                <p className="text-xs text-muted-foreground">Only show and process active carrier accounts</p>
+              </div>
             </div>
-            <Switch
-              checked={excludeInactiveClients}
-              onCheckedChange={setExcludeInactiveClients}
-            />
+            <Switch checked={excludeInactiveCarriers} onCheckedChange={setExcludeInactiveCarriers} />
+          </div>
+          <div className="flex items-center justify-between px-5 py-3.5">
+            <div className="flex items-center gap-3">
+              <Users className="h-4 w-4 text-[#0066CC]" />
+              <div>
+                <p className="text-sm font-semibold text-foreground">Exclude Inactive Clients</p>
+                <p className="text-xs text-muted-foreground">Only show and process active client accounts</p>
+              </div>
+            </div>
+            <Switch checked={excludeInactiveClients} onCheckedChange={setExcludeInactiveClients} />
+          </div>
+          <div className="flex items-center justify-between px-5 py-3.5">
+            <div className="flex items-center gap-3">
+              <ListFilter className="h-4 w-4 text-[#0066CC]" />
+              <div>
+                <p className="text-sm font-semibold text-foreground">Exclude Inactive Drug Lists</p>
+                <p className="text-xs text-muted-foreground">Only show and process active drug lists</p>
+              </div>
+            </div>
+            <Switch checked={excludeInactiveLists} onCheckedChange={setExcludeInactiveLists} />
           </div>
         </CardContent>
       </Card>
@@ -122,18 +142,8 @@ export function ClientFilters() {
         <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2.5">
-              <Building2 className="h-5 w-5 text-[#0066CC]" />
+              <ClipboardList className="h-5 w-5 text-[#0066CC]" />
               <CardTitle className="text-sm font-semibold">Carriers & Groups</CardTitle>
-            </div>
-            <div className="flex items-center justify-between mt-2">
-              <Label className="text-xs text-muted-foreground cursor-pointer flex items-center gap-2">
-                <Switch
-                  checked={excludeInactiveCarriers}
-                  onCheckedChange={setExcludeInactiveCarriers}
-                  className="scale-75 origin-left"
-                />
-                Exclude inactive
-              </Label>
             </div>
           </CardHeader>
           <CardContent className="pt-0">
@@ -173,16 +183,6 @@ export function ClientFilters() {
               <Users className="h-5 w-5 text-[#0066CC]" />
               <CardTitle className="text-sm font-semibold">Clients</CardTitle>
             </div>
-            <div className="flex items-center justify-between mt-2">
-              <Label className="text-xs text-muted-foreground cursor-pointer flex items-center gap-2">
-                <Switch
-                  checked={excludeInactiveClients}
-                  onCheckedChange={setExcludeInactiveClients}
-                  className="scale-75 origin-left"
-                />
-                Exclude inactive
-              </Label>
-            </div>
           </CardHeader>
           <CardContent className="pt-0">
             <div className="relative mb-3">
@@ -218,18 +218,8 @@ export function ClientFilters() {
         <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2.5">
-              <List className="h-5 w-5 text-[#0066CC]" />
+              <ListFilter className="h-5 w-5 text-[#0066CC]" />
               <CardTitle className="text-sm font-semibold">Lists</CardTitle>
-            </div>
-            <div className="flex items-center justify-between mt-2">
-              <Label className="text-xs text-muted-foreground cursor-pointer flex items-center gap-2">
-                <Switch
-                  checked={excludeInactiveLists}
-                  onCheckedChange={setExcludeInactiveLists}
-                  className="scale-75 origin-left"
-                />
-                Exclude inactive
-              </Label>
             </div>
           </CardHeader>
           <CardContent className="pt-0">
@@ -244,14 +234,24 @@ export function ClientFilters() {
             </div>
             <div className="space-y-1.5 max-h-56 overflow-y-auto">
               {filteredLists.map((list) => (
-                <div key={list} className="flex items-center gap-2.5 py-0.5">
+                <div key={list.name} className="flex items-center gap-2.5 py-0.5">
                   <Checkbox
-                    checked={selectedLists.includes(list)}
-                    onCheckedChange={() => toggleItem(list, selectedLists, setSelectedLists)}
-                    id={`list-${list}`}
+                    checked={selectedLists.includes(list.name)}
+                    onCheckedChange={() => toggleItem(list.name, selectedLists, setSelectedLists)}
+                    id={`list-${list.name}`}
                   />
-                  <label htmlFor={`list-${list}`} className="text-[13px] text-foreground cursor-pointer">
-                    {list}
+                  <label htmlFor={`list-${list.name}`} className="text-[13px] text-foreground cursor-pointer flex items-center gap-2">
+                    <span>{list.name}</span>
+                    <Badge
+                      variant="outline"
+                      className={`text-[9px] px-1.5 py-0 font-medium border ${
+                        list.owner === "Optum Owned"
+                          ? "border-[#0066CC]/30 text-[#0066CC] bg-[#0066CC]/5"
+                          : "border-[#F59E0B]/30 text-[#B45309] bg-[#F59E0B]/5"
+                      }`}
+                    >
+                      {list.owner}
+                    </Badge>
                   </label>
                 </div>
               ))}
