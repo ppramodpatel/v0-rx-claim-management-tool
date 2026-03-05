@@ -230,50 +230,6 @@ export function GPILevels() {
             </CardContent>
           </Card>
 
-          {/* Wildcard Configuration - hidden when Team Defaults active */}
-          {!useTeamDefaults && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">Wildcard Configuration</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                {/* Default Wildcard Level */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">Default Wildcard Level</label>
-                  <Select value={defaultWildcardLevel} onValueChange={setDefaultWildcardLevel}>
-                    <SelectTrigger className="h-9">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {GPI_LEVELS.map((g) => (
-                        <SelectItem key={g.level} value={String(g.level)}>
-                          Level {g.level}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                {/* Minimum Wildcard Level */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">Minimum Wildcard Level (Prevent Below)</label>
-                  <Select value={minWildcardLevel} onValueChange={setMinWildcardLevel}>
-                    <SelectTrigger className="h-9">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {GPI_LEVELS.map((g) => (
-                        <SelectItem key={g.level} value={String(g.level)}>
-                          Level {g.level}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-[11px] text-muted-foreground">Wildcarding will not occur below this level</p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
           {/* Team Selection */}
           <Card>
             <CardHeader className="pb-3">
