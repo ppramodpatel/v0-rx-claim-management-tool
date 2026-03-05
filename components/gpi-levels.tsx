@@ -195,16 +195,28 @@ export function GPILevels() {
           </Card>
 
           {/* One-to-One Mapping */}
-          <Card>
+          <Card className={useTeamDefaults ? "opacity-60" : ""}>
             <CardContent className="p-5 space-y-0">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-semibold text-foreground">One-to-One Mapping</h3>
                   <p className="text-xs text-muted-foreground mt-0.5">{"Force 14\u219214 digit GPI mapping"}</p>
                 </div>
-                <Switch checked={oneToOneMapping} onCheckedChange={setOneToOneMapping} />
+                <Switch
+                  checked={oneToOneMapping}
+                  onCheckedChange={setOneToOneMapping}
+                  disabled={useTeamDefaults}
+                />
               </div>
-              {oneToOneMapping && (
+              {useTeamDefaults && (
+                <div className="mt-3 flex items-start gap-2 rounded-md border border-[#0066CC]/20 bg-[#0066CC]/5 px-3 py-2.5">
+                  <Info className="h-4 w-4 text-[#0066CC] shrink-0 mt-0.5" />
+                  <p className="text-xs text-[#0066CC] font-medium">
+                    Controlled by Team Defaults. Uncheck &quot;Use Team Defaults&quot; to configure manually.
+                  </p>
+                </div>
+              )}
+              {oneToOneMapping && !useTeamDefaults && (
                 <div className="mt-3 flex items-start gap-2 rounded-md border border-[#F59E0B]/30 bg-[#F59E0B]/5 px-3 py-2.5">
                   <Info className="h-4 w-4 text-[#F59E0B] shrink-0 mt-0.5" />
                   <p className="text-xs text-[#92400E] font-medium">
@@ -215,48 +227,49 @@ export function GPILevels() {
             </CardContent>
           </Card>
 
-          {/* Wildcard Configuration */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">Wildcard Configuration</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              {/* Default Wildcard Level */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">Default Wildcard Level</label>
-                <Select value={defaultWildcardLevel} onValueChange={setDefaultWildcardLevel}>
-                  <SelectTrigger className="h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {GPI_LEVELS.map((g) => (
-                      <SelectItem key={g.level} value={String(g.level)}>
-                        Level {g.level}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              {/* Minimum Wildcard Level */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">Minimum Wildcard Level (Prevent Below)</label>
-                <Select value={minWildcardLevel} onValueChange={setMinWildcardLevel}>
-                  <SelectTrigger className="h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {GPI_LEVELS.map((g) => (
-                      <SelectItem key={g.level} value={String(g.level)}>
-                        Level {g.level}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-[11px] text-muted-foreground">Wildcarding will not occur below this level</p>
-              </div>
-
-            </CardContent>
-          </Card>
+          {/* Wildcard Configuration - hidden when Team Defaults active */}
+          {!useTeamDefaults && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base font-semibold">Wildcard Configuration</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                {/* Default Wildcard Level */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">Default Wildcard Level</label>
+                  <Select value={defaultWildcardLevel} onValueChange={setDefaultWildcardLevel}>
+                    <SelectTrigger className="h-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {GPI_LEVELS.map((g) => (
+                        <SelectItem key={g.level} value={String(g.level)}>
+                          Level {g.level}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {/* Minimum Wildcard Level */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">Minimum Wildcard Level (Prevent Below)</label>
+                  <Select value={minWildcardLevel} onValueChange={setMinWildcardLevel}>
+                    <SelectTrigger className="h-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {GPI_LEVELS.map((g) => (
+                        <SelectItem key={g.level} value={String(g.level)}>
+                          Level {g.level}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-[11px] text-muted-foreground">Wildcarding will not occur below this level</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Team Selection */}
           <Card>
@@ -305,12 +318,18 @@ export function GPILevels() {
                   </div>
                 ))}
               </div>
-              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-muted-foreground" />
                 <div className="flex items-center gap-2">
                   <Checkbox
                     checked={useTeamDefaults}
-                    onCheckedChange={(v) => setUseTeamDefaults(!!v)}
+                    onCheckedChange={(v) => {
+                      const checked = !!v
+                      setUseTeamDefaults(checked)
+                      if (checked) {
+                        setOneToOneMapping(false)
+                      }
+                    }}
                     id="team-defaults"
                   />
                   <label htmlFor="team-defaults" className="text-xs text-foreground cursor-pointer">Use Team Defaults</label>
@@ -412,25 +431,53 @@ export function GPILevels() {
               <p className="text-xs text-muted-foreground">GPIs matching current wildcard configuration</p>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Wildcard Configuration Summary */}
+              {/* Configuration Summary */}
               <div className="rounded-md border border-border bg-secondary/30 p-3.5 space-y-1.5">
-                <h4 className="text-xs font-semibold text-[#0066CC] mb-2">Wildcard Configuration</h4>
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Pattern:</span>
-                  <span className="font-mono font-semibold text-foreground">{wildcardPattern}</span>
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Wildcard Level:</span>
-                  <span className="font-semibold text-[#0066CC]">Level {defaultWildcardLevel}</span>
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Team Default:</span>
-                  <span className="font-semibold text-foreground">{selectedTeams.length > 0 ? selectedTeams.slice(0, 2).join(", ") + (selectedTeams.length > 2 ? ` +${selectedTeams.length - 2}` : "") : "None"}</span>
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Mode:</span>
-                  <span className="font-semibold text-[#0066CC]">Wildcarding</span>
-                </div>
+                <h4 className="text-xs font-semibold text-[#0066CC] mb-2">
+                  {useTeamDefaults ? "Team Default Configuration" : "Wildcard Configuration"}
+                </h4>
+                {useTeamDefaults ? (
+                  <>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Mode:</span>
+                      <span className="font-semibold text-[#00A758]">Team Default</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Teams:</span>
+                      <span className="font-semibold text-foreground text-right max-w-[60%]">{selectedTeams.length > 0 ? selectedTeams.slice(0, 2).join(", ") + (selectedTeams.length > 2 ? ` +${selectedTeams.length - 2}` : "") : "None"}</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">One-to-One:</span>
+                      <span className="font-semibold text-muted-foreground">Disabled</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Wildcard Config:</span>
+                      <span className="font-semibold text-muted-foreground">Managed by team</span>
+                    </div>
+                    <div className="mt-2 pt-2 border-t border-border">
+                      <p className="text-[11px] text-[#00A758] font-medium">All wildcard and mapping settings are inherited from the selected team defaults.</p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Pattern:</span>
+                      <span className="font-mono font-semibold text-foreground">{wildcardPattern}</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Wildcard Level:</span>
+                      <span className="font-semibold text-[#0066CC]">Level {defaultWildcardLevel}</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Teams:</span>
+                      <span className="font-semibold text-foreground text-right max-w-[60%]">{selectedTeams.length > 0 ? selectedTeams.slice(0, 2).join(", ") + (selectedTeams.length > 2 ? ` +${selectedTeams.length - 2}` : "") : "None"}</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-muted-foreground">Mode:</span>
+                      <span className="font-semibold text-[#0066CC]">{oneToOneMapping ? "One-to-One (Level 14)" : "Wildcarding"}</span>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Impacted GPIs Table */}
