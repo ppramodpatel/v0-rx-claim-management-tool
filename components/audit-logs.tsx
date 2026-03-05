@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useState, useMemo } from "react"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -16,45 +16,61 @@ import {
   Search,
   Download,
   Eye,
-  ScrollText,
   CheckCircle,
   XCircle,
   AlertTriangle,
-  Info,
-  Filter,
-  RefreshCw,
+  Calendar,
+  FileText,
 } from "lucide-react"
 import { auditLogEntries } from "@/lib/mock-data"
 import { toast } from "sonner"
 
+type LogEntry = (typeof auditLogEntries)[number]
+
 export function AuditLogs() {
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
-  const [componentFilter, setComponentFilter] = useState("all")
+  const [dateRange, setDateRange] = useState("7")
+  const [selectedLog, setSelectedLog] = useState<LogEntry | null>(null)
+  const [page, setPage] = useState(0)
+  const perPage = 8
 
-  const filtered = auditLogEntries.filter((entry) => {
-    const matchesSearch =
-      entry.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      entry.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      entry.details.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesStatus = statusFilter === "all" || entry.status === statusFilter
-    const matchesComponent = componentFilter === "all" || entry.component === componentFilter
-    return matchesSearch && matchesStatus && matchesComponent
-  })
+  const filtered = useMemo(() => {
+    return auditLogEntries.filter((entry) => {
+      const matchesSearch =
+        entry.profile.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        entry.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        entry.action.toLowerCase().includes(searchTerm.toLowerCase())
+      const matchesStatus =
+        statusFilter === "all" || entry.status.toLowerCase() === statusFilter.toLowerCase()
+      return matchesSearch && matchesStatus
+    })
+  }, [searchTerm, statusFilter])
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage))
+  const paginated = filtered.slice(page * perPage, (page + 1) * perPage)
+
+  const totalExecutions = auditLogEntries.filter(
+    (e) => e.action.includes("Execution") || e.action.includes("Execute")
+  ).length
   const successCount = auditLogEntries.filter((e) => e.status === "Success").length
+  const warningCount = auditLogEntries.filter((e) => e.status === "Warning").length
   const failedCount = auditLogEntries.filter((e) => e.status === "Failed").length
+  const successRate =
+    auditLogEntries.length > 0
+      ? ((successCount / auditLogEntries.length) * 100).toFixed(1)
+      : "0"
 
-  const getStatusIcon = (status: string) => {
+  const getStatusIcon = (status: string, size = "h-3.5 w-3.5") => {
     switch (status) {
       case "Success":
-        return <CheckCircle className="h-3.5 w-3.5 text-[#10B981]" />
+        return <CheckCircle className={`${size} text-[#10B981]`} />
       case "Failed":
-        return <XCircle className="h-3.5 w-3.5 text-red-500" />
+        return <XCircle className={`${size} text-red-500`} />
       case "Warning":
-        return <AlertTriangle className="h-3.5 w-3.5 text-[#F59E0B]" />
+        return <AlertTriangle className={`${size} text-[#F59E0B]`} />
       default:
-        return <Info className="h-3.5 w-3.5 text-[#0066CC]" />
+        return null
     }
   }
 
@@ -71,56 +87,280 @@ export function AuditLogs() {
     }
   }
 
-  const getComponentBadge = (component: string) => {
-    switch (component) {
-      case "Profiles":
-      case "Execution":
-        return "bg-blue-50 text-[#0066CC] border-blue-200 hover:bg-blue-50"
-      case "Intake Change Files":
-        return "bg-[#E6F7EF] text-[#00A758] border-[#00A758]/20 hover:bg-[#E6F7EF]"
-      case "Manual Override":
-      case "Conditional Logic":
-        return "bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-50"
-      case "Reporting":
-        return "bg-secondary text-muted-foreground hover:bg-secondary"
-      default:
-        return "bg-secondary text-muted-foreground hover:bg-secondary"
-    }
-  }
-
-  const uniqueComponents = [...new Set(auditLogEntries.map((e) => e.component))]
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-foreground">Audit Logs</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Complete activity trail for compliance, investigation, and user tracking
+            Detailed execution history with timestamps, users, and changes
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => toast.success("Audit log exported")}>
-            <Download className="mr-2 h-4 w-4" /> Export Logs
-          </Button>
-          <Button variant="outline" size="sm">
-            <RefreshCw className="mr-2 h-4 w-4" /> Refresh
-          </Button>
+        <Button
+          className="bg-[#0066CC] hover:bg-[#0055AA] text-white font-medium"
+          onClick={() => toast.success("Downloading audit report...")}
+        >
+          <Download className="mr-2 h-4 w-4" /> Download Report
+        </Button>
+      </div>
+
+      {/* Filter Bar */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="grid grid-cols-[1fr_200px_180px] gap-4 items-end">
+            <div>
+              <p className="text-xs font-medium text-foreground mb-1.5">Search</p>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Search by profile, user, or action..."
+                  className="pl-9 text-sm"
+                  value={searchTerm}
+                  onChange={(e) => { setSearchTerm(e.target.value); setPage(0) }}
+                />
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-foreground mb-1.5">Status</p>
+              <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(0) }}>
+                <SelectTrigger className="text-sm">
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="Success">Success</SelectItem>
+                  <SelectItem value="Warning">Warning</SelectItem>
+                  <SelectItem value="Failed">Error</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-foreground mb-1.5">Date Range</p>
+              <Select value={dateRange} onValueChange={setDateRange}>
+                <SelectTrigger className="text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="7">Last 7 Days</SelectItem>
+                  <SelectItem value="14">Last 14 Days</SelectItem>
+                  <SelectItem value="30">Last 30 Days</SelectItem>
+                  <SelectItem value="90">Last 90 Days</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Table + Detail Panel */}
+      <div className="flex gap-5 items-start">
+        {/* Main Table */}
+        <div className="flex-1 min-w-0">
+          <Card>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-[13px]">
+                  <thead>
+                    <tr className="border-b-2 border-border bg-[#F8F9FC]">
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Timestamp</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">User</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Action</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Profile</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Environment</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Status</th>
+                      <th className="px-3 py-2.5 text-right font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">GPIs</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Details</th>
+                      <th className="px-3 py-2.5 text-center font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginated.map((entry) => (
+                      <tr
+                        key={entry.id}
+                        className={`border-b border-border last:border-0 hover:bg-blue-50/30 transition-colors cursor-pointer ${selectedLog?.id === entry.id ? "bg-blue-50/50" : ""}`}
+                        onClick={() => setSelectedLog(entry)}
+                      >
+                        <td className="px-3 py-2.5 whitespace-nowrap" suppressHydrationWarning>
+                          <span className="text-foreground" suppressHydrationWarning>
+                            {new Date(entry.timestamp).toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric", timeZone: "UTC" })}{" "}
+                            {new Date(entry.timestamp).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: "UTC" })}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <span className="text-[#0066CC] font-medium">{entry.userName}</span>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <span className="text-foreground">{entry.action}</span>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <span className="text-foreground">{entry.profile}</span>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <span className="text-xs text-muted-foreground">{entry.environment}</span>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <Badge className={`${getStatusBadge(entry.status)} text-[10px] px-2 py-0.5`}>
+                            <span className="flex items-center gap-1">
+                              {getStatusIcon(entry.status)}
+                              {entry.status === "Failed" ? "error" : entry.status.toLowerCase()}
+                            </span>
+                          </Badge>
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-medium text-foreground">
+                          {entry.gpis > 0 ? entry.gpis.toLocaleString() : "-"}
+                        </td>
+                        <td className="px-3 py-2.5 max-w-[180px]">
+                          <p className="text-xs text-muted-foreground truncate" title={entry.details}>
+                            {entry.details}
+                          </p>
+                        </td>
+                        <td className="px-3 py-2.5 text-center">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0"
+                            title="View Details"
+                            onClick={(e) => { e.stopPropagation(); setSelectedLog(entry) }}
+                          >
+                            <Eye className="h-4 w-4 text-muted-foreground hover:text-[#0066CC]" />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Pagination */}
+              <div className="flex items-center justify-between px-4 py-3 border-t border-border">
+                <p className="text-xs text-[#0066CC]">
+                  Showing {filtered.length > 0 ? page * perPage + 1 : 0}-{Math.min((page + 1) * perPage, filtered.length)} of {filtered.length} logs
+                </p>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs h-7 px-3"
+                    disabled={page === 0}
+                    onClick={() => setPage((p) => p - 1)}
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs h-7 px-3"
+                    disabled={page >= totalPages - 1}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Log Details Panel */}
+        <div className="w-[320px] shrink-0">
+          <Card className="sticky top-4">
+            <CardContent className="p-5">
+              <h2 className="text-base font-semibold text-foreground mb-4">Log Details</h2>
+
+              {!selectedLog ? (
+                <div className="py-12 text-center">
+                  <p className="text-sm text-[#0066CC]">Select a log entry</p>
+                  <p className="text-xs text-muted-foreground mt-1">to view details</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* Status Badge */}
+                  <Badge className={`${getStatusBadge(selectedLog.status)} text-xs px-3 py-1`}>
+                    <span className="flex items-center gap-1.5">
+                      {getStatusIcon(selectedLog.status, "h-4 w-4")}
+                      {selectedLog.status.toUpperCase()}
+                    </span>
+                  </Badge>
+
+                  <hr className="border-border" />
+
+                  {/* Detail Fields */}
+                  <div className="space-y-3.5">
+                    <div>
+                      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Timestamp</p>
+                      <p className="text-sm font-medium text-foreground mt-0.5" suppressHydrationWarning>
+                        {new Date(selectedLog.timestamp).toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric", timeZone: "UTC" })}{" "}
+                        {new Date(selectedLog.timestamp).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: "UTC" })}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">User</p>
+                      <p className="text-sm font-medium text-foreground mt-0.5">{selectedLog.userName}@optum.com</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Action</p>
+                      <p className="text-sm font-medium text-foreground mt-0.5">{selectedLog.action}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Profile</p>
+                      <p className="text-sm font-semibold text-foreground mt-0.5">{selectedLog.profile}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Environment</p>
+                      <p className="text-sm font-medium text-foreground mt-0.5">{selectedLog.environment}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">GPIs Processed</p>
+                      <p className="text-sm font-medium text-foreground mt-0.5">
+                        {selectedLog.gpis > 0 ? selectedLog.gpis.toLocaleString() : "-"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Excluded</p>
+                      <p className="text-sm font-medium text-foreground mt-0.5">
+                        {selectedLog.excluded > 0 ? selectedLog.excluded : "-"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Duration</p>
+                      <p className="text-sm font-medium text-foreground mt-0.5">{selectedLog.duration}</p>
+                    </div>
+                  </div>
+
+                  <hr className="border-border" />
+
+                  {/* Details text */}
+                  <div>
+                    <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Details</p>
+                    <p className="text-xs text-foreground mt-1 leading-relaxed">{selectedLog.details}</p>
+                  </div>
+
+                  {/* View Full Report */}
+                  <Button
+                    variant="outline"
+                    className="w-full mt-2 text-sm font-medium"
+                    onClick={() => toast.success("Opening full report...")}
+                  >
+                    <FileText className="mr-2 h-4 w-4" /> View Full Report
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
 
-      {/* KPI Tiles */}
+      {/* Bottom Stats */}
       <div className="grid grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Total Entries</p>
-                <p className="text-2xl font-bold text-foreground mt-1">{auditLogEntries.length}</p>
+                <p className="text-xs text-muted-foreground">Total Executions</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{totalExecutions}</p>
               </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary">
-                <ScrollText className="h-5 w-5 text-muted-foreground" />
-              </div>
+              <Calendar className="h-5 w-5 text-muted-foreground" />
             </div>
           </CardContent>
         </Card>
@@ -128,12 +368,10 @@ export function AuditLogs() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Successful</p>
-                <p className="text-2xl font-bold text-[#00A758] mt-1">{successCount}</p>
+                <p className="text-xs text-muted-foreground">Success Rate</p>
+                <p className="text-2xl font-bold text-[#10B981] mt-1">{successRate}%</p>
               </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F7EF]">
-                <CheckCircle className="h-5 w-5 text-[#00A758]" />
-              </div>
+              <CheckCircle className="h-5 w-5 text-[#10B981]" />
             </div>
           </CardContent>
         </Card>
@@ -141,170 +379,25 @@ export function AuditLogs() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Failed</p>
+                <p className="text-xs text-muted-foreground">Warnings</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{warningCount}</p>
+              </div>
+              <AlertTriangle className="h-5 w-5 text-[#F59E0B]" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground">Failures</p>
                 <p className="text-2xl font-bold text-red-500 mt-1">{failedCount}</p>
               </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50">
-                <XCircle className="h-5 w-5 text-red-500" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Unique Users</p>
-                <p className="text-2xl font-bold text-foreground mt-1">
-                  {new Set(auditLogEntries.map((e) => e.userName)).size}
-                </p>
-              </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50">
-                <Info className="h-5 w-5 text-[#0066CC]" />
-              </div>
+              <XCircle className="h-5 w-5 text-red-500" />
             </div>
           </CardContent>
         </Card>
       </div>
-
-      {/* Filters */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex items-center gap-4">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search actions, users, details..."
-                className="pl-9 text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[140px] text-sm">
-                <Filter className="mr-2 h-3.5 w-3.5" />
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="Success">Success</SelectItem>
-                <SelectItem value="Failed">Failed</SelectItem>
-                <SelectItem value="Warning">Warning</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={componentFilter} onValueChange={setComponentFilter}>
-              <SelectTrigger className="w-[180px] text-sm">
-                <Filter className="mr-2 h-3.5 w-3.5" />
-                <SelectValue placeholder="Component" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Components</SelectItem>
-                {uniqueComponents.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <span className="text-sm text-muted-foreground ml-auto">{filtered.length} entries</span>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Logs Table */}
-      <Card>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="border-b border-border bg-secondary/50">
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Timestamp</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">User</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Action</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Component</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Environment</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Status</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Details</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((entry) => (
-                  <tr key={entry.id} className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
-                    <td className="px-4 py-3" suppressHydrationWarning>
-                      <div>
-                        <p className="text-xs text-foreground" suppressHydrationWarning>
-                          {new Date(entry.timestamp).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            timeZone: "UTC",
-                          })}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground" suppressHydrationWarning>
-                          {new Date(entry.timestamp).toLocaleTimeString("en-US", {
-                            hour: "numeric",
-                            minute: "2-digit",
-                            timeZone: "UTC",
-                            second: "2-digit",
-                          })}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <div
-                          className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold ${
-                            entry.userName === "System"
-                              ? "bg-secondary text-muted-foreground"
-                              : "bg-primary text-primary-foreground"
-                          }`}
-                        >
-                          {entry.userName === "System"
-                            ? "SY"
-                            : entry.userName
-                                .split(" ")
-                                .map((n) => n[0])
-                                .join("")}
-                        </div>
-                        <span className="text-foreground">{entry.userName}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-foreground">{entry.action}</span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant="outline" className={`text-[10px] ${getComponentBadge(entry.component)}`}>
-                        {entry.component}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-xs text-muted-foreground">{entry.environment}</span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge className={`${getStatusBadge(entry.status)}`}>
-                        <span className="flex items-center gap-1">
-                          {getStatusIcon(entry.status)}
-                          {entry.status}
-                        </span>
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 max-w-[250px]">
-                      <p className="text-xs text-muted-foreground truncate" title={entry.details}>
-                        {entry.details}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="View Full Details">
-                        <Eye className="h-3.5 w-3.5 text-muted-foreground" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   )
 }
