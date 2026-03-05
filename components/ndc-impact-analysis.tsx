@@ -18,6 +18,8 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Download,
+  FileSpreadsheet,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -545,32 +547,42 @@ export function NDCImpactAnalysis() {
               </div>
 
               {/* Action Buttons */}
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  className="bg-[#00A758] hover:bg-[#008C48] text-white font-medium text-xs h-8"
-                  onClick={handleAnalyze}
-                >
-                  <Play className="mr-1.5 h-3.5 w-3.5" /> Analyze
-                </Button>
-                <Button
-                  className="bg-[#0066CC] hover:bg-[#0055AA] text-white font-medium text-xs h-8"
-                  onClick={handleVerify}
-                >
-                  <ShieldCheck className="mr-1.5 h-3.5 w-3.5" /> Verify
-                </Button>
-                <Button
-                  className="bg-[#F59E0B] hover:bg-[#D97706] text-white font-medium text-xs h-8"
-                  onClick={handleDetectDuplicates}
-                >
-                  <Copy className="mr-1.5 h-3.5 w-3.5" /> Duplicates
-                </Button>
-                <Button
-                  className="bg-[#0F172A] hover:bg-[#1E293B] text-white font-medium text-xs h-8"
-                  onClick={handleSimulation}
-                >
-                  <Activity className="mr-1.5 h-3.5 w-3.5" /> Simulate
-                </Button>
-              </div>
+              {(() => {
+                const validNdcCount = selectedNdcs.filter((n) => availableNdcs.some((a) => a.ndc === n)).length
+                const noSelection = selectedGpis.length === 0 || validNdcCount === 0
+                return (
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      className="bg-[#00A758] hover:bg-[#008C48] text-white font-medium text-xs h-8"
+                      disabled={noSelection}
+                      onClick={handleAnalyze}
+                    >
+                      <Play className="mr-1.5 h-3.5 w-3.5" /> Analyze
+                    </Button>
+                    <Button
+                      className="bg-[#0066CC] hover:bg-[#0055AA] text-white font-medium text-xs h-8"
+                      disabled={noSelection}
+                      onClick={handleVerify}
+                    >
+                      <ShieldCheck className="mr-1.5 h-3.5 w-3.5" /> Verify
+                    </Button>
+                    <Button
+                      className="bg-[#F59E0B] hover:bg-[#D97706] text-white font-medium text-xs h-8"
+                      disabled={noSelection}
+                      onClick={handleDetectDuplicates}
+                    >
+                      <Copy className="mr-1.5 h-3.5 w-3.5" /> Duplicates
+                    </Button>
+                    <Button
+                      className="bg-[#0F172A] hover:bg-[#1E293B] text-white font-medium text-xs h-8"
+                      disabled={noSelection}
+                      onClick={handleSimulation}
+                    >
+                      <Activity className="mr-1.5 h-3.5 w-3.5" /> Simulate
+                    </Button>
+                  </div>
+                )
+              })()}
 
               {/* Display Options */}
               <label className="flex items-center gap-2 cursor-pointer pt-1 border-t border-border">
@@ -761,6 +773,27 @@ export function NDCImpactAnalysis() {
                 </table>
               </div>
             </Card>
+          )}
+
+          {/* Export Options */}
+          {analyzed && analyzedNdcs.length > 0 && (
+            <div className="flex items-center justify-end gap-2">
+              <span className="text-xs text-muted-foreground mr-1">Export results:</span>
+              <Button
+                variant="outline"
+                className="h-7 text-xs px-3 border-[#EF4444]/30 text-[#EF4444] hover:bg-[#EF4444]/5 hover:text-[#EF4444]"
+                onClick={() => toast.success("Exporting analysis results as PDF...")}
+              >
+                <Download className="mr-1.5 h-3 w-3" /> PDF
+              </Button>
+              <Button
+                variant="outline"
+                className="h-7 text-xs px-3 border-[#00A758]/30 text-[#00A758] hover:bg-[#00A758]/5 hover:text-[#00A758]"
+                onClick={() => toast.success("Exporting analysis results as Excel...")}
+              >
+                <FileSpreadsheet className="mr-1.5 h-3 w-3" /> Excel
+              </Button>
+            </div>
           )}
 
           {analyzed && analyzedNdcs.length === 0 && selectedGpis.length > 0 && (
