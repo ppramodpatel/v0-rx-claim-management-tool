@@ -16,6 +16,10 @@ import {
   GitMerge,
   ArrowRightLeft,
   AlertTriangle,
+  Filter,
+  Layers,
+  Hash,
+  ChevronDown,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -660,6 +664,43 @@ function Step3Content({
     []
   )
 
+  // Filters
+  const [filterChangeType, setFilterChangeType] = useState<string>("All")
+  const [filterOldGpi, setFilterOldGpi] = useState<string>("All")
+  const [filterNewGpi, setFilterNewGpi] = useState<string>("All")
+  const [openFilter, setOpenFilter] = useState<string | null>(null)
+
+  const allOldGpis = useMemo(() => Array.from(new Set(ndcMappingData.map((r) => r.oldGpi))).sort(), [])
+  const allNewGpis = useMemo(() => Array.from(new Set(ndcMappingData.map((r) => r.newGpi))).sort(), [])
+  const allChangeTypes = ["Split", "Merge", "Move"]
+
+  const filteredData = useMemo(() => {
+    return ndcMappingData.filter((row) => {
+      if (filterChangeType !== "All" && row.changeType !== filterChangeType) return false
+      if (filterOldGpi !== "All" && row.oldGpi !== filterOldGpi) return false
+      if (filterNewGpi !== "All" && row.newGpi !== filterNewGpi) return false
+      return true
+    })
+  }, [filterChangeType, filterOldGpi, filterNewGpi])
+
+  // Group filtered data by Old GPI
+  const groupedData = useMemo(() => {
+    const map = new Map<string, NdcMapping[]>()
+    for (const row of filteredData) {
+      if (!map.has(row.oldGpi)) map.set(row.oldGpi, [])
+      map.get(row.oldGpi)!.push(row)
+    }
+    return Array.from(map.entries())
+  }, [filteredData])
+
+  const activeFilterCount = [filterChangeType, filterOldGpi, filterNewGpi].filter((f) => f !== "All").length
+
+  const clearAllFilters = () => {
+    setFilterChangeType("All")
+    setFilterOldGpi("All")
+    setFilterNewGpi("All")
+  }
+
   const changeTypeConfig: Record<string, { color: string; bg: string; badgeBg: string }> = {
     Split: { color: "text-[#00A758]", bg: "bg-[#00A758]", badgeBg: "bg-[#E6F7EF]" },
     Merge: { color: "text-[#F59E0B]", bg: "bg-[#F59E0B]", badgeBg: "bg-amber-50" },
@@ -668,9 +709,9 @@ function Step3Content({
 
   return (
     <>
-      {/* Impact Summary - Card-based layout matching reference */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Split NDCs Card */}
+      {/* Impact Summary Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        {/* Split NDCs */}
         <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#00A758]">
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-muted-foreground">Split NDCs</p>
@@ -685,7 +726,7 @@ function Step3Content({
           </p>
         </div>
 
-        {/* Merge NDCs Card */}
+        {/* Merge NDCs */}
         <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#F59E0B]">
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-muted-foreground">Merge NDCs</p>
@@ -700,7 +741,7 @@ function Step3Content({
           </p>
         </div>
 
-        {/* Move NDCs Card */}
+        {/* Move NDCs */}
         <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#0066CC]">
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-muted-foreground">Move NDCs</p>
@@ -715,7 +756,37 @@ function Step3Content({
           </p>
         </div>
 
-        {/* Total Affected NDCs Card */}
+        {/* Unique Old GPIs */}
+        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#8B5CF6]">
+          <div className="flex items-start justify-between">
+            <p className="text-sm font-medium text-muted-foreground">Old GPIs</p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50">
+              <Layers className="h-4.5 w-4.5 text-[#8B5CF6]" />
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.uniqueOldGpis}</p>
+          <p className="text-xs text-[#8B5CF6] mt-2 flex items-center gap-1">
+            <Hash className="h-3.5 w-3.5" />
+            Source GPIs
+          </p>
+        </div>
+
+        {/* Unique New GPIs */}
+        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#06B6D4]">
+          <div className="flex items-start justify-between">
+            <p className="text-sm font-medium text-muted-foreground">New GPIs</p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-50">
+              <Layers className="h-4.5 w-4.5 text-[#06B6D4]" />
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.uniqueNewGpis}</p>
+          <p className="text-xs text-[#06B6D4] mt-2 flex items-center gap-1">
+            <Hash className="h-3.5 w-3.5" />
+            Target GPIs
+          </p>
+        </div>
+
+        {/* Total Affected NDCs */}
         <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#EF4444]">
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-muted-foreground">Affected NDCs</p>
@@ -731,46 +802,159 @@ function Step3Content({
         </div>
       </div>
 
-      {/* GPI Mapping Table - Single unified table */}
+      {/* GPI Mapping Table - Grouped by Old GPI with column filters */}
       <Card>
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-foreground">GPI Mapping Table</h2>
-            <span className="text-xs text-muted-foreground">
-              {ndcMappingData.length} records &middot; {stats.uniqueOldGpis} Old GPIs &middot; {stats.uniqueNewGpis} New GPIs
-            </span>
+            <div className="flex items-center gap-3">
+              <h2 className="text-lg font-semibold text-foreground">GPI Mapping Table</h2>
+              {activeFilterCount > 0 && (
+                <Badge className="bg-[#0066CC]/10 text-[#0066CC] font-semibold text-xs">
+                  {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
+                </Badge>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {activeFilterCount > 0 && (
+                <Button variant="ghost" size="sm" onClick={clearAllFilters} className="text-xs h-7 text-muted-foreground hover:text-foreground">
+                  Clear filters
+                </Button>
+              )}
+              <span className="text-xs text-muted-foreground">
+                {filteredData.length} of {ndcMappingData.length} records
+              </span>
+            </div>
           </div>
           <div className="overflow-x-auto border border-border rounded-lg">
             <table className="w-full text-[13px]">
               <thead>
                 <tr className="border-b-2 border-border bg-secondary/50">
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Old GPI</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">New GPI(s)</th>
+                  {/* Old GPI header with filter */}
+                  <th className="px-4 py-3 text-left">
+                    <div className="relative">
+                      <button
+                        onClick={() => setOpenFilter(openFilter === "oldGpi" ? null : "oldGpi")}
+                        className="flex items-center gap-1.5 font-semibold text-muted-foreground uppercase tracking-wide text-[11px] hover:text-foreground transition-colors"
+                      >
+                        Old GPI
+                        <ChevronDown className={`h-3 w-3 transition-transform ${openFilter === "oldGpi" ? "rotate-180" : ""} ${filterOldGpi !== "All" ? "text-[#0066CC]" : ""}`} />
+                        {filterOldGpi !== "All" && <span className="w-1.5 h-1.5 rounded-full bg-[#0066CC]" />}
+                      </button>
+                      {openFilter === "oldGpi" && (
+                        <div className="absolute top-full left-0 mt-1 z-20 w-52 rounded-lg border border-border bg-card shadow-lg py-1 max-h-52 overflow-y-auto">
+                          <button onClick={() => { setFilterOldGpi("All"); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterOldGpi === "All" ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                            All Old GPIs
+                          </button>
+                          {allOldGpis.map((gpi) => (
+                            <button key={gpi} onClick={() => { setFilterOldGpi(gpi); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs font-mono hover:bg-muted/50 transition-colors ${filterOldGpi === gpi ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                              {gpi}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </th>
+                  {/* New GPI(s) header with filter */}
+                  <th className="px-4 py-3 text-left">
+                    <div className="relative">
+                      <button
+                        onClick={() => setOpenFilter(openFilter === "newGpi" ? null : "newGpi")}
+                        className="flex items-center gap-1.5 font-semibold text-muted-foreground uppercase tracking-wide text-[11px] hover:text-foreground transition-colors"
+                      >
+                        {'New GPI(s)'}
+                        <ChevronDown className={`h-3 w-3 transition-transform ${openFilter === "newGpi" ? "rotate-180" : ""} ${filterNewGpi !== "All" ? "text-[#0066CC]" : ""}`} />
+                        {filterNewGpi !== "All" && <span className="w-1.5 h-1.5 rounded-full bg-[#0066CC]" />}
+                      </button>
+                      {openFilter === "newGpi" && (
+                        <div className="absolute top-full left-0 mt-1 z-20 w-52 rounded-lg border border-border bg-card shadow-lg py-1 max-h-52 overflow-y-auto">
+                          <button onClick={() => { setFilterNewGpi("All"); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterNewGpi === "All" ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                            All New GPIs
+                          </button>
+                          {allNewGpis.map((gpi) => (
+                            <button key={gpi} onClick={() => { setFilterNewGpi(gpi); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs font-mono hover:bg-muted/50 transition-colors ${filterNewGpi === gpi ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                              {gpi}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </th>
                   <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Impacted NDC</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Change Type</th>
+                  {/* Change Type header with filter */}
+                  <th className="px-4 py-3 text-left">
+                    <div className="relative">
+                      <button
+                        onClick={() => setOpenFilter(openFilter === "changeType" ? null : "changeType")}
+                        className="flex items-center gap-1.5 font-semibold text-muted-foreground uppercase tracking-wide text-[11px] hover:text-foreground transition-colors"
+                      >
+                        Change Type
+                        <ChevronDown className={`h-3 w-3 transition-transform ${openFilter === "changeType" ? "rotate-180" : ""} ${filterChangeType !== "All" ? "text-[#0066CC]" : ""}`} />
+                        {filterChangeType !== "All" && <span className="w-1.5 h-1.5 rounded-full bg-[#0066CC]" />}
+                      </button>
+                      {openFilter === "changeType" && (
+                        <div className="absolute top-full left-0 mt-1 z-20 w-40 rounded-lg border border-border bg-card shadow-lg py-1">
+                          <button onClick={() => { setFilterChangeType("All"); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterChangeType === "All" ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                            All Types
+                          </button>
+                          {allChangeTypes.map((ct) => (
+                            <button key={ct} onClick={() => { setFilterChangeType(ct); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterChangeType === ct ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                              {ct}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </th>
                   <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Notes</th>
                 </tr>
               </thead>
               <tbody>
-                {ndcMappingData.map((row, idx) => {
-                  const cfg = changeTypeConfig[row.changeType]
-                  return (
-                    <tr
-                      key={`${row.ndc}-${idx}`}
-                      className="border-b border-border/50 last:border-0 hover:bg-muted/30 transition-colors"
-                    >
-                      <td className="px-4 py-2.5 font-mono text-foreground">{row.oldGpi}</td>
-                      <td className={`px-4 py-2.5 font-mono font-medium ${cfg.color}`}>{row.newGpi}</td>
-                      <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
-                      <td className="px-4 py-2.5">
-                        <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
-                          {row.changeType}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-2.5 text-muted-foreground text-xs max-w-[220px]">{row.notes}</td>
-                    </tr>
-                  )
+                {groupedData.map(([oldGpi, rows]) => {
+                  const firstRow = rows[0]
+                  const cfg = changeTypeConfig[firstRow.changeType]
+                  const uniqueNewGpis = Array.from(new Set(rows.map((r) => r.newGpi)))
+                  return rows.map((row, rowIdx) => {
+                    const rowCfg = changeTypeConfig[row.changeType]
+                    const isFirstInGroup = rowIdx === 0
+                    const isLastInGroup = rowIdx === rows.length - 1
+                    return (
+                      <tr
+                        key={`${row.ndc}-${rowIdx}`}
+                        className={`${isLastInGroup ? "border-b-2 border-border" : "border-b border-border/30"} hover:bg-muted/30 transition-colors ${isFirstInGroup ? "bg-secondary/20" : ""}`}
+                      >
+                        {/* Old GPI - only show on first row of group */}
+                        {isFirstInGroup ? (
+                          <td className="px-4 py-2.5 font-mono text-foreground font-semibold align-top" rowSpan={rows.length}>
+                            <div className="flex items-center gap-2">
+                              <span className={`w-1 h-8 rounded-full ${cfg.bg}`} />
+                              {oldGpi}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground font-sans font-normal mt-1">
+                              {rows.length} NDC{rows.length !== 1 ? "s" : ""}
+                            </p>
+                          </td>
+                        ) : null}
+                        <td className={`px-4 py-2.5 font-mono font-medium ${rowCfg.color}`}>{row.newGpi}</td>
+                        <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
+                        <td className="px-4 py-2.5">
+                          <Badge className={`${rowCfg.badgeBg} ${rowCfg.color} font-semibold text-xs`}>
+                            {row.changeType}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-2.5 text-muted-foreground text-xs max-w-[220px]">{row.notes}</td>
+                      </tr>
+                    )
+                  })
                 })}
+                {filteredData.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground text-sm">
+                      <Filter className="h-5 w-5 mx-auto mb-2 text-muted-foreground/50" />
+                      No records match the current filters.
+                      <button onClick={clearAllFilters} className="text-[#0066CC] hover:underline ml-1">Clear filters</button>
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
