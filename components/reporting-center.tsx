@@ -1,9 +1,15 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import {
@@ -11,6 +17,7 @@ import {
   CheckCircle2,
   Download,
   Filter,
+  AlertCircle,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -76,6 +83,13 @@ const APPLICATION_OPTIONS = [
   "RxAuth Tables",
 ]
 
+// These applications only require Carrier ID and List ID
+const CARRIER_LIST_ONLY_APPS = [
+  "GPI Add/Name Update (Does not use From/Thru)",
+  "RxInterACT Tables",
+  "RxAuth Tables",
+]
+
 const RECENT_REPORTS = [
   {
     id: "1",
@@ -107,6 +121,37 @@ const RECENT_REPORTS = [
   },
 ]
 
+function getMaxDate(fromDate: string): string {
+  if (!fromDate) return ""
+  const d = new Date(fromDate)
+  d.setFullYear(d.getFullYear() + 10)
+  return d.toISOString().split("T")[0]
+}
+
+function getMinDate(thruDate: string): string {
+  if (!thruDate) return ""
+  const d = new Date(thruDate)
+  d.setFullYear(d.getFullYear() - 10)
+  return d.toISOString().split("T")[0]
+}
+
+function validateDateRange(from: string, thru: string): string | null {
+  if (!from || !thru) return null
+  const fromDate = new Date(from)
+  const thruDate = new Date(thru)
+  if (thruDate < fromDate) {
+    return "Through date must be after From date"
+  }
+  const diff = thruDate.getFullYear() - fromDate.getFullYear()
+  const monthDiff = thruDate.getMonth() - fromDate.getMonth()
+  const dayDiff = thruDate.getDate() - fromDate.getDate()
+  const totalYears = diff + monthDiff / 12 + dayDiff / 365
+  if (totalYears > 10) {
+    return "Date range cannot exceed 10 years"
+  }
+  return null
+}
+
 export function ReportingCenter() {
   const [selectedReport, setSelectedReport] = useState<string>("pre-load")
   const [application, setApplication] = useState("all")
@@ -114,17 +159,36 @@ export function ReportingCenter() {
   const [carrierIdThru, setCarrierIdThru] = useState("")
   const [listIdFrom, setListIdFrom] = useState("")
   const [listIdThru, setListIdThru] = useState("")
-  const [algorithmFrom, setAlgorithmFrom] = useState("")
-  const [algorithmThru, setAlgorithmThru] = useState("")
+  const [dateFrom, setDateFrom] = useState("")
+  const [dateThru, setDateThru] = useState("")
   const [gpiLevel, setGpiLevel] = useState("all")
 
   const selectedReportData = REPORT_TYPES.find((r) => r.id === selectedReport)
+
+  const isCarrierListOnly = CARRIER_LIST_ONLY_APPS.includes(application)
+
+  const dateError = useMemo(() => validateDateRange(dateFrom, dateThru), [dateFrom, dateThru])
+
+  const handleDateFromChange = (value: string) => {
+    setDateFrom(value)
+    // If thru date is set and new range exceeds 10 years, clear thru
+    if (dateThru) {
+      const err = validateDateRange(value, dateThru)
+      if (err) setDateThru("")
+    }
+  }
+
+  const handleDateThruChange = (value: string) => {
+    setDateThru(value)
+  }
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">Reporting Center</h1>
+        <h1 className="text-2xl font-semibold text-foreground">
+          Reporting Center
+        </h1>
         <p className="text-sm text-muted-foreground mt-1">
           Generate and download impact reports for analysis and compliance
         </p>
@@ -134,8 +198,7 @@ export function ReportingCenter() {
       <div className="flex gap-6 items-start">
         {/* Left Column */}
         <div className="flex-1 space-y-6">
-
-          {/* Report Filters - Now on top */}
+          {/* Report Filters */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-semibold flex items-center gap-2">
@@ -145,28 +208,50 @@ export function ReportingCenter() {
             </CardHeader>
             <CardContent>
               <div className="space-y-5">
-                {/* Row 1: Application (full width) */}
+                {/* Application (full width) */}
                 <div>
-                  <Label className="text-xs font-medium text-foreground">Application</Label>
-                  <Select value={application} onValueChange={setApplication}>
+                  <Label className="text-xs font-medium text-foreground">
+                    Application
+                  </Label>
+                  <Select value={application} onValueChange={(val) => {
+                    setApplication(val)
+                    // Clear fields that won't be visible for carrier-list-only apps
+                    if (CARRIER_LIST_ONLY_APPS.includes(val)) {
+                      setDateFrom("")
+                      setDateThru("")
+                      setGpiLevel("all")
+                    }
+                  }}>
                     <SelectTrigger className="mt-1.5">
                       <SelectValue placeholder="Select Application" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Applications</SelectItem>
                       {APPLICATION_OPTIONS.map((opt) => (
-                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                        <SelectItem key={opt} value={opt}>
+                          {opt}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                  {isCarrierListOnly && (
+                    <p className="text-xs text-[#0066CC] mt-1.5 flex items-center gap-1">
+                      <AlertCircle className="h-3 w-3" />
+                      This application only requires Carrier ID and List ID
+                    </p>
+                  )}
                 </div>
 
-                {/* Row 2: Carrier ID - From / Through */}
+                {/* Carrier ID - From / Through */}
                 <div>
-                  <Label className="text-xs font-medium text-foreground">Carrier ID</Label>
+                  <Label className="text-xs font-medium text-foreground">
+                    Carrier ID
+                  </Label>
                   <div className="grid grid-cols-2 gap-4 mt-1.5">
                     <div>
-                      <Label className="text-[11px] text-muted-foreground">From</Label>
+                      <Label className="text-[11px] text-muted-foreground">
+                        From
+                      </Label>
                       <Input
                         placeholder="From Carrier ID"
                         value={carrierIdFrom}
@@ -175,7 +260,9 @@ export function ReportingCenter() {
                       />
                     </div>
                     <div>
-                      <Label className="text-[11px] text-muted-foreground">Through</Label>
+                      <Label className="text-[11px] text-muted-foreground">
+                        Through
+                      </Label>
                       <Input
                         placeholder="Through Carrier ID"
                         value={carrierIdThru}
@@ -186,12 +273,16 @@ export function ReportingCenter() {
                   </div>
                 </div>
 
-                {/* Row 3: List ID - From / Through */}
+                {/* List ID - From / Through */}
                 <div>
-                  <Label className="text-xs font-medium text-foreground">List ID</Label>
+                  <Label className="text-xs font-medium text-foreground">
+                    List ID
+                  </Label>
                   <div className="grid grid-cols-2 gap-4 mt-1.5">
                     <div>
-                      <Label className="text-[11px] text-muted-foreground">From</Label>
+                      <Label className="text-[11px] text-muted-foreground">
+                        From
+                      </Label>
                       <Input
                         placeholder="From List ID"
                         value={listIdFrom}
@@ -200,7 +291,9 @@ export function ReportingCenter() {
                       />
                     </div>
                     <div>
-                      <Label className="text-[11px] text-muted-foreground">Through</Label>
+                      <Label className="text-[11px] text-muted-foreground">
+                        Through
+                      </Label>
                       <Input
                         placeholder="Through List ID"
                         value={listIdThru}
@@ -211,64 +304,89 @@ export function ReportingCenter() {
                   </div>
                 </div>
 
-                {/* Row 4: Algorithm - From / Through */}
-                <div>
-                  <Label className="text-xs font-medium text-foreground">Algorithm</Label>
-                  <div className="grid grid-cols-2 gap-4 mt-1.5">
+                {/* Algorithm (Date Range) & GPI Level - hidden for carrier-list-only apps */}
+                {!isCarrierListOnly && (
+                  <>
+                    {/* Algorithm as Date Range - From / Through with 10yr max */}
                     <div>
-                      <Label className="text-[11px] text-muted-foreground">From</Label>
-                      <Input
-                        placeholder="From Algorithm"
-                        value={algorithmFrom}
-                        onChange={(e) => setAlgorithmFrom(e.target.value)}
-                        className="mt-1"
-                      />
+                      <Label className="text-xs font-medium text-foreground">
+                        Algorithm
+                      </Label>
+                      <p className="text-[11px] text-muted-foreground mb-1.5">
+                        Select a date range (max 10 years)
+                      </p>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label className="text-[11px] text-muted-foreground">
+                            From
+                          </Label>
+                          <Input
+                            type="date"
+                            value={dateFrom}
+                            onChange={(e) => handleDateFromChange(e.target.value)}
+                            max={dateThru || undefined}
+                            className="mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-[11px] text-muted-foreground">
+                            Through
+                          </Label>
+                          <Input
+                            type="date"
+                            value={dateThru}
+                            onChange={(e) => handleDateThruChange(e.target.value)}
+                            min={dateFrom || undefined}
+                            max={dateFrom ? getMaxDate(dateFrom) : undefined}
+                            className="mt-1"
+                          />
+                        </div>
+                      </div>
+                      {dateError && (
+                        <p className="text-xs text-[#EF4444] mt-1.5 flex items-center gap-1">
+                          <AlertCircle className="h-3 w-3" />
+                          {dateError}
+                        </p>
+                      )}
                     </div>
-                    <div>
-                      <Label className="text-[11px] text-muted-foreground">Through</Label>
-                      <Input
-                        placeholder="Through Algorithm"
-                        value={algorithmThru}
-                        onChange={(e) => setAlgorithmThru(e.target.value)}
-                        className="mt-1"
-                      />
-                    </div>
-                  </div>
-                </div>
 
-                {/* Row 5: Date Range & GPI Level */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-xs font-medium text-foreground">Date Range</Label>
-                    <Input type="date" className="mt-1.5" />
-                  </div>
-                  <div>
-                    <Label className="text-xs font-medium text-foreground">GPI Level</Label>
-                    <Select value={gpiLevel} onValueChange={setGpiLevel}>
-                      <SelectTrigger className="mt-1.5">
-                        <SelectValue placeholder="All Levels" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Levels</SelectItem>
-                        <SelectItem value="2">GPI-2 (Group)</SelectItem>
-                        <SelectItem value="4">GPI-4 (Class)</SelectItem>
-                        <SelectItem value="6">GPI-6 (Sub-Class)</SelectItem>
-                        <SelectItem value="8">GPI-8 (Base Name)</SelectItem>
-                        <SelectItem value="10">GPI-10 (Name Extension)</SelectItem>
-                        <SelectItem value="12">GPI-12 (Dosage Form)</SelectItem>
-                        <SelectItem value="14">GPI-14 (Strength)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
+                    {/* GPI Level */}
+                    <div>
+                      <Label className="text-xs font-medium text-foreground">
+                        GPI Level
+                      </Label>
+                      <Select value={gpiLevel} onValueChange={setGpiLevel}>
+                        <SelectTrigger className="mt-1.5">
+                          <SelectValue placeholder="All Levels" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Levels</SelectItem>
+                          <SelectItem value="2">GPI-2 (Group)</SelectItem>
+                          <SelectItem value="4">GPI-4 (Class)</SelectItem>
+                          <SelectItem value="6">GPI-6 (Sub-Class)</SelectItem>
+                          <SelectItem value="8">GPI-8 (Base Name)</SelectItem>
+                          <SelectItem value="10">
+                            GPI-10 (Name Extension)
+                          </SelectItem>
+                          <SelectItem value="12">
+                            GPI-12 (Dosage Form)
+                          </SelectItem>
+                          <SelectItem value="14">GPI-14 (Strength)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>
 
-          {/* Select Report Type - Now below filters */}
+          {/* Select Report Type */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">Select Report Type</CardTitle>
+              <CardTitle className="text-base font-semibold">
+                Select Report Type
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {REPORT_TYPES.map((report) => {
@@ -283,12 +401,18 @@ export function ReportingCenter() {
                         : "border-border hover:bg-secondary/50"
                     }`}
                   >
-                    <div className={`shrink-0 rounded-lg p-2.5 ${report.iconBg}`}>
+                    <div
+                      className={`shrink-0 rounded-lg p-2.5 ${report.iconBg}`}
+                    >
                       <FileText className={`h-5 w-5 ${report.iconColor}`} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-foreground">{report.title}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{report.description}</p>
+                      <p className="text-sm font-semibold text-foreground">
+                        {report.title}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {report.description}
+                      </p>
                     </div>
                     {isSelected && (
                       <CheckCircle2 className="h-5 w-5 text-[#00A758] shrink-0" />
@@ -302,7 +426,9 @@ export function ReportingCenter() {
           {/* Output Format */}
           <Card>
             <CardContent className="pt-6">
-              <h3 className="text-base font-semibold text-foreground mb-4">Output Format</h3>
+              <h3 className="text-base font-semibold text-foreground mb-4">
+                Output Format
+              </h3>
               <div className="grid grid-cols-3 gap-4">
                 <Button
                   className="bg-[#00A758] hover:bg-[#008C48] text-white h-11"
@@ -335,7 +461,9 @@ export function ReportingCenter() {
           {/* Recent Reports */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">Recent Reports</CardTitle>
+              <CardTitle className="text-base font-semibold">
+                Recent Reports
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-1">
               {RECENT_REPORTS.map((report) => (
@@ -345,7 +473,9 @@ export function ReportingCenter() {
                 >
                   <FileText className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[#0066CC]">{report.name}</p>
+                    <p className="text-sm font-medium text-[#0066CC]">
+                      {report.name}
+                    </p>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {report.date} &bull; {report.size}
                     </p>
@@ -355,7 +485,9 @@ export function ReportingCenter() {
                   </div>
                   <button
                     className="text-xs font-medium text-[#0066CC] hover:underline shrink-0 mt-0.5"
-                    onClick={() => toast.success(`Downloading ${report.name}...`)}
+                    onClick={() =>
+                      toast.success(`Downloading ${report.name}...`)
+                    }
                   >
                     Download
                   </button>
@@ -367,7 +499,9 @@ export function ReportingCenter() {
           {/* Report Summary */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">Report Summary</CardTitle>
+              <CardTitle className="text-base font-semibold">
+                Report Summary
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
@@ -399,14 +533,24 @@ export function ReportingCenter() {
                       : "All"}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Algorithm:</span>
-                  <span className="font-medium text-foreground">
-                    {algorithmFrom || algorithmThru
-                      ? `${algorithmFrom || "*"} - ${algorithmThru || "*"}`
-                      : "All"}
-                  </span>
-                </div>
+                {!isCarrierListOnly && (
+                  <>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Algorithm:</span>
+                      <span className="font-medium text-foreground">
+                        {dateFrom || dateThru
+                          ? `${dateFrom || "*"} to ${dateThru || "*"}`
+                          : "All"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">GPI Level:</span>
+                      <span className="font-medium text-foreground">
+                        {gpiLevel === "all" ? "All" : `GPI-${gpiLevel}`}
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>
