@@ -267,22 +267,26 @@ function getSchemaForReport(reportCode: string) {
 type ReportRowGeneric = Record<string, string> & { impactedNdcs: string[] }
 
 function buildMemberPAData(reportCode: string): ReportRowGeneric[] {
-  const isTermed = reportCode === "RCGCD002WT"
+  if (reportCode === "RCGCD002WA") {
+    // Records to be Updated / Added - distinct WA data
+    return [
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "84200007302000", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "84200007302000", impactedNdcs: ["67467018300", "67467018310"] },
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802000", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "96525052802000", impactedNdcs: ["96525052800"] },
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802900", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "96525052802900", impactedNdcs: ["96525052801"] },
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "81259905400320", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "81259905400320", impactedNdcs: ["00065903573", "00065904072"] },
+      { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "OD", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901", "00591216910"] },
+      { carrierId: "FLEXCEPT", accountId: "FLEXCEPT_AC", groupId: "GRP_FLX01", memberId: "MBR_FLX1001", priorAuthNumber: "PA002201", existingGpiId: "77************", effectiveDate: "7/01/14", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "39450050000350", impactedNdcs: ["00591216901", "63739031210"] },
+      { carrierId: "FLEXCEPT", accountId: "FLEXCEPT_AC", groupId: "GRP_FLX01", memberId: "MBR_FLX1001", priorAuthNumber: "PA002202", existingGpiId: "78************", effectiveDate: "7/01/14", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "82992006550330", impactedNdcs: ["10135016801", "10135016802"] },
+    ]
+  }
+  // RCGCD002WT - Termed Records to be Updated
   return [
-    // Carrier: 1656 (from WA report)
-    { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "84200007302000", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: isTermed ? "PA" : "OD", agentCode: isTermed ? "A" : "h", newGpiId: "84200007302000", impactedNdcs: ["67467018300", "67467018310"] },
-    { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802000", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: isTermed ? "PA" : "OD", agentCode: isTermed ? "A" : "h", newGpiId: "96525052802000", impactedNdcs: ["96525052800"] },
-    { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802900", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: isTermed ? "PA" : "OD", agentCode: isTermed ? "A" : "h", newGpiId: "96525052802900", impactedNdcs: ["96525052801"] },
-    { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "81259905400320", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: isTermed ? "PA" : "OD", agentCode: isTermed ? "A" : "h", newGpiId: "81259905400320", impactedNdcs: ["00065903573", "00065904072"] },
-    // Carrier: BAM (from WT report)
-    { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: isTermed ? "AA" : "OD", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901", "00591216910"] },
-    // Carrier: HCRGASA (from WT report)
+    { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "AA", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901", "00591216910"] },
     { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "84200007302000", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "84200007302000", impactedNdcs: ["67467018300"] },
     { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802000", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802000", impactedNdcs: ["96525052800"] },
     { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802900", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802900", impactedNdcs: ["96525052801"] },
     { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "81259905400320", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "81259905400320", impactedNdcs: ["00065903573"] },
-    // Carrier: TEST (from WT report)
-    { carrierId: "TEST", accountId: "ACC_TEST_1", groupId: "GRP_TEST_1", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: isTermed ? "AA" : "OD", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901"] },
+    { carrierId: "TEST", accountId: "ACC_TEST_1", groupId: "GRP_TEST_1", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "AA", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901"] },
   ]
 }
 
@@ -724,7 +728,7 @@ export function ReportingCenter() {
   const [gpiLevel, setGpiLevel] = useState("all")
 
   const [isGenerating, setIsGenerating] = useState(false)
-  const [generatedReport, setGeneratedReport] = useState<{ reportCode: string; application: string } | null>(null)
+  const [generatedReport, setGeneratedReport] = useState<{ reportCodes: string[]; application: string } | null>(null)
 
   const selectedReportData = REPORT_TYPES.find((r) => r.id === selectedReport)
   const isCarrierListOnly = CARRIER_LIST_ONLY_APPS.includes(application)
@@ -752,13 +756,19 @@ export function ReportingCenter() {
       toast.error("Please select an Application first")
       return
     }
-    const finalReportCode = reportName !== "all" ? reportName : availableReportNames[0] || application
+    const reportCodes = reportName !== "all"
+      ? [reportName]
+      : availableReportNames.length > 0 ? availableReportNames : [application]
     setIsGenerating(true)
     setGeneratedReport(null)
     setTimeout(() => {
       setIsGenerating(false)
-      setGeneratedReport({ reportCode: finalReportCode, application })
-      toast.success(`Report ${finalReportCode} generated successfully`)
+      setGeneratedReport({ reportCodes, application })
+      toast.success(
+        reportCodes.length > 1
+          ? `${reportCodes.length} reports generated successfully`
+          : `Report ${reportCodes[0]} generated successfully`
+      )
     }, 1800)
   }
 
@@ -1029,9 +1039,10 @@ export function ReportingCenter() {
         </Card>
       )}
 
-      {generatedReport && !isGenerating && (
+      {generatedReport && !isGenerating && generatedReport.reportCodes.map((code) => (
         <InlineReportViewer
-          reportCode={generatedReport.reportCode}
+          key={code}
+          reportCode={code}
           application={generatedReport.application}
           listIdFrom={listIdFrom}
           listIdThru={listIdThru}
@@ -1039,7 +1050,7 @@ export function ReportingCenter() {
           carrierIdThru={carrierIdThru}
           onClose={() => setGeneratedReport(null)}
         />
-      )}
+      ))}
     </div>
   )
 }
