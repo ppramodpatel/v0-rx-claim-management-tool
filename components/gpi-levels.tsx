@@ -12,13 +12,13 @@ import { Info, ChevronUp, ChevronDown, Shield } from "lucide-react"
 import { toast } from "sonner"
 
 const GPI_LEVELS = [
-  { level: 2, label: "Class", digits: "65", description: "Antihypertensives" },
-  { level: 4, label: "Subclass", digits: "97", description: "ACE Inhibitors" },
-  { level: 6, label: "Name", digits: "00", description: "Lisinopril" },
-  { level: 8, label: "Name Extension", digits: "20", description: "Base" },
-  { level: 10, label: "Dosage", digits: "10", description: "Tablet" },
-  { level: 12, label: "Strength", digits: "35", description: "10mg" },
-  { level: 14, label: "Strength Extension", digits: "10", description: "Standard" },
+  { level: 2, label: "Drug Group", digits: "65", description: "Antihypertensives" },
+  { level: 4, label: "Drug Class", digits: "97", description: "ACE Inhibitors" },
+  { level: 6, label: "Drug Subclass", digits: "00", description: "Lisinopril" },
+  { level: 8, label: "Drug Name", digits: "20", description: "Base" },
+  { level: 10, label: "Drug Name Extension", digits: "10", description: "Tablet" },
+  { level: 12, label: "Dosage", digits: "35", description: "10mg" },
+  { level: 14, label: "Strength", digits: "10", description: "Standard" },
 ]
 
 const TEAM_OPTIONS = ["FDS Team", "Analysts", "Formulary", "CDUR", "PAS"]
@@ -63,10 +63,23 @@ export function GPILevels() {
     )
   }
 
-  const selectAll = () => setSelectedLevels(GPI_LEVELS.map((g) => g.level))
-  const selectRange = (from: number, to: number) =>
-    setSelectedLevels(GPI_LEVELS.filter((g) => g.level >= from && g.level <= to).map((g) => g.level))
-  const clearAll = () => setSelectedLevels([])
+  const selectAll = () => {
+    setSelectedLevels(GPI_LEVELS.map((g) => g.level))
+    setHierarchyLevel(14)
+    setWildcardLevels([])
+  }
+  const selectRange = (from: number, to: number) => {
+    const levels = GPI_LEVELS.filter((g) => g.level >= from && g.level <= to).map((g) => g.level)
+    setSelectedLevels(levels)
+    const maxLevel = Math.max(...levels)
+    setHierarchyLevel(maxLevel)
+    setWildcardLevels(GPI_LEVELS.filter((g) => g.level > maxLevel).map((g) => g.level))
+  }
+  const clearAll = () => {
+    setSelectedLevels([])
+    setHierarchyLevel(0)
+    setWildcardLevels(GPI_LEVELS.map((g) => g.level))
+  }
 
   const getPattern = () => {
     return GPI_LEVELS.map((g) =>
