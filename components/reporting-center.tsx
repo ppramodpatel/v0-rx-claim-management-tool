@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import React, { useState, useMemo, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
@@ -413,54 +413,61 @@ function InlineReportViewer({
                   </td>
                 </tr>
               ) : (
-                paginatedRows.map((row, idx) => {
+                paginatedRows.flatMap((row, idx) => {
                   const globalIdx = (currentPage - 1) * ROWS_PER_PAGE + idx
                   const isExpanded = expandedRows.has(globalIdx)
                   const prevRow = idx > 0 ? paginatedRows[idx - 1] : null
                   const isNewList = !prevRow || prevRow.listName !== row.listName
+                  const rows: React.ReactNode[] = []
 
-                  return (
-                    <tbody key={globalIdx}>
-                      {isNewList && idx !== 0 && (
-                        <tr><td colSpan={10} className="h-[2px] bg-[#00A758]/20" /></tr>
-                      )}
-                      <tr className={`border-b border-border/50 hover:bg-blue-50/40 transition-colors cursor-pointer ${isNewList ? "bg-secondary/20" : ""}`} onClick={() => toggleExpand(globalIdx)}>
-                        <td className="px-2 py-1.5 text-center">
-                          <button className="text-muted-foreground hover:text-foreground">
-                            {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                          </button>
-                        </td>
-                        <td className="px-2 py-1.5 font-mono font-semibold text-foreground whitespace-nowrap">{isNewList ? row.listName : ""}</td>
-                        <td className="px-2 py-1.5 font-mono text-foreground whitespace-nowrap">{row.existingGpiId}</td>
-                        <td className="px-2 py-1.5 text-foreground whitespace-nowrap max-w-[180px] truncate" title={row.gpiName}>{row.gpiName}</td>
-                        <td className="px-2 py-1.5 text-center font-mono text-foreground">{row.msc}</td>
-                        <td className="px-2 py-1.5 font-mono text-foreground whitespace-nowrap">{row.effectiveDate}</td>
-                        <td className="px-2 py-1.5 text-center">
-                          <span className={`font-bold ${STS_COLORS[row.sts] || "text-foreground"}`}>{row.sts}</span>
-                        </td>
-                        <td className="px-2 py-1.5 font-mono text-[#0066CC] font-semibold whitespace-nowrap">{row.newGpiId}</td>
-                        <td className="px-2 py-1.5 text-foreground whitespace-nowrap max-w-[220px] truncate" title={row.newGpiName}>{row.newGpiName}</td>
-                        <td className="px-2 py-1.5 text-center">
-                          <Badge variant="outline" className="text-[10px] font-mono px-1.5">{row.impactedNdcs.length}</Badge>
+                  if (isNewList && idx !== 0) {
+                    rows.push(
+                      <tr key={`sep-${globalIdx}`}><td colSpan={10} className="h-[2px] bg-[#00A758]/20" /></tr>
+                    )
+                  }
+
+                  rows.push(
+                    <tr key={`row-${globalIdx}`} className={`border-b border-border/50 hover:bg-blue-50/40 transition-colors cursor-pointer ${isNewList ? "bg-secondary/20" : ""}`} onClick={() => toggleExpand(globalIdx)}>
+                      <td className="px-2 py-1.5 text-center">
+                        <button className="text-muted-foreground hover:text-foreground">
+                          {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                        </button>
+                      </td>
+                      <td className="px-2 py-1.5 font-mono font-semibold text-foreground whitespace-nowrap">{isNewList ? row.listName : ""}</td>
+                      <td className="px-2 py-1.5 font-mono text-foreground whitespace-nowrap">{row.existingGpiId}</td>
+                      <td className="px-2 py-1.5 text-foreground whitespace-nowrap max-w-[180px] truncate" title={row.gpiName}>{row.gpiName}</td>
+                      <td className="px-2 py-1.5 text-center font-mono text-foreground">{row.msc}</td>
+                      <td className="px-2 py-1.5 font-mono text-foreground whitespace-nowrap">{row.effectiveDate}</td>
+                      <td className="px-2 py-1.5 text-center">
+                        <span className={`font-bold ${STS_COLORS[row.sts] || "text-foreground"}`}>{row.sts}</span>
+                      </td>
+                      <td className="px-2 py-1.5 font-mono text-[#0066CC] font-semibold whitespace-nowrap">{row.newGpiId}</td>
+                      <td className="px-2 py-1.5 text-foreground whitespace-nowrap max-w-[220px] truncate" title={row.newGpiName}>{row.newGpiName}</td>
+                      <td className="px-2 py-1.5 text-center">
+                        <Badge variant="outline" className="text-[10px] font-mono px-1.5">{row.impactedNdcs.length}</Badge>
+                      </td>
+                    </tr>
+                  )
+
+                  if (isExpanded) {
+                    rows.push(
+                      <tr key={`ndc-${globalIdx}`} className="bg-blue-50/60">
+                        <td></td>
+                        <td colSpan={9} className="px-3 py-2">
+                          <div className="flex items-start gap-3">
+                            <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap pt-0.5">Impacted NDCs:</span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {row.impactedNdcs.map((ndc) => (
+                                <Badge key={ndc} variant="outline" className="font-mono text-[11px] bg-white border-border px-2 py-0.5">{ndc}</Badge>
+                              ))}
+                            </div>
+                          </div>
                         </td>
                       </tr>
-                      {isExpanded && (
-                        <tr className="bg-blue-50/60">
-                          <td></td>
-                          <td colSpan={9} className="px-3 py-2">
-                            <div className="flex items-start gap-3">
-                              <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap pt-0.5">Impacted NDCs:</span>
-                              <div className="flex flex-wrap gap-1.5">
-                                {row.impactedNdcs.map((ndc) => (
-                                  <Badge key={ndc} variant="outline" className="font-mono text-[11px] bg-white border-border px-2 py-0.5">{ndc}</Badge>
-                                ))}
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  )
+                    )
+                  }
+
+                  return rows
                 })
               )}
             </tbody>
