@@ -659,10 +659,6 @@ function Step3Content({
   onReset: () => void
 }) {
   const stats = useMemo(() => computeSummary(ndcMappingData), [])
-  const highRiskCount = useMemo(
-    () => ndcMappingData.filter((r) => r.changeType === "Split" || r.changeType === "Merge").length,
-    []
-  )
 
   // Filters
   const [filterChangeType, setFilterChangeType] = useState<string>("All")
@@ -711,6 +707,20 @@ function Step3Content({
     <>
       {/* Impact Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        {/* Total Affected NDCs - First */}
+        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#0066CC]">
+          <div className="flex items-start justify-between">
+            <p className="text-sm font-medium text-muted-foreground">Affected NDCs</p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50">
+              <AlertTriangle className="h-4.5 w-4.5 text-[#0066CC]" />
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.total.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground mt-2">
+            Total impacted
+          </p>
+        </div>
+
         {/* Split NDCs */}
         <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#00A758]">
           <div className="flex items-start justify-between">
@@ -721,7 +731,6 @@ function Step3Content({
           </div>
           <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.splitNdcs}</p>
           <p className="text-xs text-[#00A758] mt-2 flex items-center gap-1">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 3v8M4 6l3-3 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
             {stats.total > 0 ? Math.round((stats.splitNdcs / stats.total) * 100) : 0}% of total
           </p>
         </div>
@@ -736,7 +745,6 @@ function Step3Content({
           </div>
           <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.mergeNdcs}</p>
           <p className="text-xs text-[#F59E0B] mt-2 flex items-center gap-1">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 3v8M4 6l3-3 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
             {stats.total > 0 ? Math.round((stats.mergeNdcs / stats.total) * 100) : 0}% of total
           </p>
         </div>
@@ -751,8 +759,7 @@ function Step3Content({
           </div>
           <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.moveNdcs}</p>
           <p className="text-xs text-[#0066CC] mt-2 flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            {'Low risk'}
+            {stats.total > 0 ? Math.round((stats.moveNdcs / stats.total) * 100) : 0}% of total
           </p>
         </div>
 
@@ -783,21 +790,6 @@ function Step3Content({
           <p className="text-xs text-[#06B6D4] mt-2 flex items-center gap-1">
             <Hash className="h-3.5 w-3.5" />
             Target GPIs
-          </p>
-        </div>
-
-        {/* Total Affected NDCs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#EF4444]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Affected NDCs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50">
-              <AlertTriangle className="h-4.5 w-4.5 text-[#EF4444]" />
-            </span>
-          </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.total.toLocaleString()}</p>
-          <p className="text-xs text-[#EF4444] mt-2 flex items-center gap-1">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 11V3M4 8l3 3 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            {highRiskCount} high risk
           </p>
         </div>
       </div>
