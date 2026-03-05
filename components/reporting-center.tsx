@@ -178,19 +178,26 @@ const REPORT_SCHEMAS: Record<string, { title: string; subtitle: string; columns:
       { key: "newGpiName", label: "New GPI Name", maxW: "220px" },
     ],
   },
-  RCGCD010: {
+  RCGCD010WU: {
     title: "Prior Authorization GPI Lists",
-    subtitle: "PRIOR AUTH GPI LIST ENTRIES THAT MAY BE IMPACTED",
+    subtitle: "WILDCARD ENTRIES -- WILDCARDS THAT MAY BE ADDED",
     columns: [
-      { key: "listName", label: "PA List Name", mono: true },
+      { key: "listName", label: "Prior Auth GPI List Name", mono: true },
       { key: "existingGpiId", label: "Existing GPI ID", mono: true },
-      { key: "gpiName", label: "GPI Name", maxW: "180px" },
-      { key: "msc", label: "PA Type", center: true, mono: true },
-      { key: "effectiveDate", label: "Eff. Date", mono: true },
-      { key: "termedDate", label: "Termed Date", mono: true },
-      { key: "sts", label: "Sts", center: true },
+      { key: "gpiName", label: "GPI Name", maxW: "220px" },
       { key: "newGpiId", label: "New GPI ID", mono: true },
-      { key: "newGpiName", label: "New GPI Name", maxW: "220px" },
+      { key: "newGpiName", label: "New GPI Name", maxW: "260px" },
+    ],
+  },
+  RCGCD011W: {
+    title: "Pharmacy Network GPI List",
+    subtitle: "WILDCARD ENTRIES",
+    columns: [
+      { key: "listName", label: "GPI List Name", mono: true },
+      { key: "existingGpiId", label: "Existing GPI ID", mono: true },
+      { key: "gpiName", label: "GPI Name", maxW: "220px" },
+      { key: "newGpiId", label: "New GPI ID", mono: true },
+      { key: "newGpiName", label: "New GPI Name", maxW: "260px" },
     ],
   },
   RCGCD012: {
@@ -336,6 +343,86 @@ function buildPreferredFormularyData(): ReportRowGeneric[] {
   ]
 }
 
+function buildPriorAuthGPIListData(): ReportRowGeneric[] {
+  // RCGCD010WU - Prior Authorization GPI Lists (Wildcards That May Be Added)
+  return [
+    // List: KPAGI5
+    { listName: "KPAGI5", existingGpiId: "77************", gpiName: "VITAMINS", newGpiId: "39450050000350", newGpiName: "NIACIN (ANTIHYPERLIPIDEMIC) TAB 500 MG", impactedNdcs: ["00591216901", "00591216910"] },
+    // List: MEDLIMIT
+    { listName: "MEDLIMIT", existingGpiId: "65100055102005", gpiName: "MORPHINE SULFATE INJ 2 MG/ML", newGpiId: "65100055102055", newGpiName: "MORPHINE SULFATE INJ PF 2 MG/ML", impactedNdcs: ["00641113125", "00641113201"] },
+    { listName: "MEDLIMIT", existingGpiId: "65100055102005", gpiName: "MORPHINE SULFATE INJ 2 MG/ML", newGpiId: "65100055102057", newGpiName: "MORPHINE SULFATE IV SOLN PF 2 MG/ML", impactedNdcs: ["00409174211"] },
+    // List: OWCALL
+    { listName: "OWCALL", existingGpiId: "77************", gpiName: "VITAMINS", newGpiId: "39450050000350", newGpiName: "NIACIN (ANTIHYPERLIPIDEMIC) TAB 500 MG", impactedNdcs: ["00591216901", "00591216910"] },
+    { listName: "OWCALL", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU CAP 106-1 MG", impactedNdcs: ["00904650806", "00904650860"] },
+    { listName: "OWCALL", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700330*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU TAB 106-1 MG", impactedNdcs: ["00904650806"] },
+    { listName: "OWCALL", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-VIT C-E & MINERALS TAB 60-1 MG", impactedNdcs: ["10135016801", "10135016802"] },
+    { listName: "OWCALL", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "84200007302000*", newGpiName: "FERRIC SUBSULFATE SOLN", impactedNdcs: ["67467018300", "67467018310"] },
+    { listName: "OWCALL", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "96525052802000", newGpiName: "FERRIC SUBSULFATE (BULK) SOLN", impactedNdcs: ["96525052800"] },
+    { listName: "OWCALL", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "96525052802900", newGpiName: "FERRIC SUBSULFATE (BULK) POWDER", impactedNdcs: ["96525052801"] },
+    { listName: "OWCALL", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "81259905400320*", newGpiName: "FOLIC ACID-B12-B6-ARGININE-BLACK PEPPER TAB", impactedNdcs: ["63044045001"] },
+    // List: TWMEDLIMIT
+    { listName: "TWMEDLIMIT", existingGpiId: "65100055102005", gpiName: "MORPHINE SULFATE INJ 2 MG/ML", newGpiId: "65100055102055", newGpiName: "MORPHINE SULFATE INJ PF 2 MG/ML", impactedNdcs: ["00641113125"] },
+    { listName: "TWMEDLIMIT", existingGpiId: "65100055102005", gpiName: "MORPHINE SULFATE INJ 2 MG/ML", newGpiId: "65100055102057", newGpiName: "MORPHINE SULFATE IV SOLN PF 2 MG/ML", impactedNdcs: ["00409174211"] },
+  ]
+}
+
+function buildPharmacyNetworkGPIData(): ReportRowGeneric[] {
+  // RCGCD011W - Pharmacy Network GPI List (Wildcard Entries)
+  return [
+    // List: *9CWORLD
+    { listName: "*9CWORLD", existingGpiId: "77************", gpiName: "VITAMINS", newGpiId: "39450050000350", newGpiName: "NIACIN (ANTIHYPERLIPIDEMIC) TAB 500 MG", impactedNdcs: ["00591216901"] },
+    { listName: "*9CWORLD", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-VIT C-E & MINERALS TAB 60-1 MG", impactedNdcs: ["10135016801"] },
+    { listName: "*9CWORLD", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU CAP 106-1 MG", impactedNdcs: ["00904650806"] },
+    { listName: "*9CWORLD", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700330*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU TAB 106-1 MG", impactedNdcs: ["00904650806"] },
+    { listName: "*9CWORLD", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "81259905400320*", newGpiName: "FOLIC ACID-B12-B6-ARGININE-BLACK PEPPER TAB", impactedNdcs: ["63044045001"] },
+    { listName: "*9CWORLD", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "84200007302000*", newGpiName: "FERRIC SUBSULFATE SOLN", impactedNdcs: ["67467018300"] },
+    { listName: "*9CWORLD", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "96525052802000", newGpiName: "FERRIC SUBSULFATE (BULK) SOLN", impactedNdcs: ["96525052800"] },
+    { listName: "*9CWORLD", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "96525052802900", newGpiName: "FERRIC SUBSULFATE (BULK) POWDER", impactedNdcs: ["96525052801"] },
+    // List: *9CWORLD 2
+    { listName: "*9CWORLD 2", existingGpiId: "77************", gpiName: "VITAMINS", newGpiId: "39450050000350", newGpiName: "NIACIN (ANTIHYPERLIPIDEMIC) TAB 500 MG", impactedNdcs: ["00591216901"] },
+    { listName: "*9CWORLD 2", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-VIT C-E & MINERALS TAB 60-1 MG", impactedNdcs: ["10135016801"] },
+    { listName: "*9CWORLD 2", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU CAP 106-1 MG", impactedNdcs: ["00904650806"] },
+    { listName: "*9CWORLD 2", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700330*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU TAB 106-1 MG", impactedNdcs: ["00904650806"] },
+    { listName: "*9CWORLD 2", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "81259905400320*", newGpiName: "FOLIC ACID-B12-B6-ARGININE-BLACK PEPPER TAB", impactedNdcs: ["63044045001"] },
+    { listName: "*9CWORLD 2", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "84200007302000*", newGpiName: "FERRIC SUBSULFATE SOLN", impactedNdcs: ["67467018300"] },
+    { listName: "*9CWORLD 2", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "96525052802000", newGpiName: "FERRIC SUBSULFATE (BULK) SOLN", impactedNdcs: ["96525052800"] },
+    { listName: "*9CWORLD 2", existingGpiId: "82************", gpiName: "HEMATOPOIETIC AGENTS", newGpiId: "96525052802900", newGpiName: "FERRIC SUBSULFATE (BULK) POWDER", impactedNdcs: ["96525052801"] },
+    // List: NTGPIL2
+    { listName: "NTGPIL2", existingGpiId: "77************", gpiName: "VITAMINS", newGpiId: "39450050000350", newGpiName: "NIACIN (ANTIHYPERLIPIDEMIC) TAB 500 MG", impactedNdcs: ["00591216901"] },
+    // List: PNG001
+    { listName: "PNG001", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-VIT C-E & MINERALS TAB 60-1 MG", impactedNdcs: ["10135016801"] },
+    { listName: "PNG001", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU CAP 106-1 MG", impactedNdcs: ["00904650806"] },
+    { listName: "PNG001", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700330*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU TAB 106-1 MG", impactedNdcs: ["00904650806"] },
+    // List: PNG001A
+    { listName: "PNG001A", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-VIT C-E & MINERALS TAB 60-1 MG", impactedNdcs: ["10135016801"] },
+    { listName: "PNG001A", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU CAP 106-1 MG", impactedNdcs: ["00904650806"] },
+    { listName: "PNG001A", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700330*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU TAB 106-1 MG", impactedNdcs: ["00904650806"] },
+    // List: PNG002
+    { listName: "PNG002", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-VIT C-E & MINERALS TAB 60-1 MG", impactedNdcs: ["10135016801"] },
+    { listName: "PNG002", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU CAP 106-1 MG", impactedNdcs: ["00904650806"] },
+    { listName: "PNG002", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700330*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU TAB 106-1 MG", impactedNdcs: ["00904650806"] },
+    // List: PNG002A
+    { listName: "PNG002A", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-VIT C-E & MINERALS TAB 60-1 MG", impactedNdcs: ["10135016801"] },
+    { listName: "PNG002A", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU CAP 106-1 MG", impactedNdcs: ["00904650806"] },
+    { listName: "PNG002A", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700330*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU TAB 106-1 MG", impactedNdcs: ["00904650806"] },
+    // List: PNG003
+    { listName: "PNG003", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-VIT C-E & MINERALS TAB 60-1 MG", impactedNdcs: ["10135016801"] },
+    { listName: "PNG003", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU CAP 106-1 MG", impactedNdcs: ["00904650806"] },
+    { listName: "PNG003", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700330*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU TAB 106-1 MG", impactedNdcs: ["00904650806"] },
+    // List: PNG003A
+    { listName: "PNG003A", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992006550330*", newGpiName: "IRON POLYSACCH-FA-B COMPLEX-VIT C-E & MINERALS TAB 60-1 MG", impactedNdcs: ["10135016801"] },
+    { listName: "PNG003A", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700130*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU CAP 106-1 MG", impactedNdcs: ["00904650806"] },
+    { listName: "PNG003A", existingGpiId: "78************", gpiName: "MULTIVITAMINS", newGpiId: "82992008700330*", newGpiName: "FERROUS FUMARATE-FA-B COMPLEX-C-ZN-MG-MN-CU TAB 106-1 MG", impactedNdcs: ["00904650806"] },
+    // List: SPPUHCEI
+    { listName: "SPPUHCEI", existingGpiId: "83100020202035", gpiName: "HEPARIN SODIUM (PORCINE) INJ", newGpiId: "83100020202034", newGpiName: "HEPARIN SODIUM (PORCINE) PF INJ 5000 UNIT/0.5ML", impactedNdcs: ["63323054002"] },
+    // List: TWTEST
+    { listName: "TWTEST", existingGpiId: "74200010102005", gpiName: "ATRACURIUM BESYLATE IV SOLN", newGpiId: "74200010102010", newGpiName: "ATRACURIUM BESYLATE PRESERVATIVE FREE (PF) IV SOLN 50 MG/5ML", impactedNdcs: ["00143967205"] },
+    { listName: "TWTEST", existingGpiId: "74200010102005", gpiName: "ATRACURIUM BESYLATE IV SOLN", newGpiId: "74200010102020", newGpiName: "ATRACURIUM BESYLATE IV SOLN 100 MG/10ML", impactedNdcs: ["00143967210"] },
+    // List: 373376NG02
+    { listName: "373376NG02", existingGpiId: "77************", gpiName: "VITAMINS", newGpiId: "39450050000350", newGpiName: "NIACIN (ANTIHYPERLIPIDEMIC) TAB 500 MG", impactedNdcs: ["00591216901"] },
+  ]
+}
+
 function buildReportData(reportCode: string): ReportRowGeneric[] {
   // Return report-specific data for Member Prior Authorization
   if (reportCode === "RCGCD002WA" || reportCode === "RCGCD002WT") {
@@ -345,6 +432,16 @@ function buildReportData(reportCode: string): ReportRowGeneric[] {
   // Return report-specific data for Preferred Formulary GPI
   if (reportCode === "RCGCD003W") {
     return buildPreferredFormularyData()
+  }
+
+  // Return report-specific data for Prior Authorization GPI Lists
+  if (reportCode === "RCGCD010WU") {
+    return buildPriorAuthGPIListData()
+  }
+
+  // Return report-specific data for Pharmacy Network GPI List
+  if (reportCode === "RCGCD011W") {
+    return buildPharmacyNetworkGPIData()
   }
 
   // base data reused across other report types
@@ -500,7 +597,9 @@ function InlineReportViewer({
   const totalNdcs = filteredRows.reduce((acc, r) => acc + r.impactedNdcs.length, 0)
   const isMemberPA = reportCode.startsWith("RCGCD002")
   const isFormulary = reportCode.startsWith("RCGCD003")
-  const hasGroupSubtotals = isMemberPA || isFormulary
+  const isPriorAuthGPI = reportCode.startsWith("RCGCD010")
+  const isNetworkGPI = reportCode.startsWith("RCGCD011")
+  const hasGroupSubtotals = isMemberPA || isFormulary || isPriorAuthGPI || isNetworkGPI
   const firstColKey = schema.columns[0]?.key || "listName"
   const uniqueLists = new Set(filteredRows.map((r) => r[firstColKey])).size
   const groupLabel = isMemberPA ? "Carriers" : "Lists"
@@ -597,7 +696,7 @@ function InlineReportViewer({
         <div className="flex items-center gap-6 px-4 py-2.5 bg-secondary/60 border-b border-border text-xs">
           <span className="font-semibold text-foreground">{filteredRows.length} Records</span>
           <span className="text-muted-foreground">{uniqueLists} {groupLabel}</span>
-          <span className="text-muted-foreground">{isMemberPA ? `${filteredRows.length} Prior Authorizations` : isFormulary ? `${filteredRows.length} Formulary GPIs` : `${totalNdcs} Impacted NDCs`}</span>
+          <span className="text-muted-foreground">{isMemberPA ? `${filteredRows.length} Prior Authorizations` : isFormulary ? `${filteredRows.length} Formulary GPIs` : isPriorAuthGPI ? `${filteredRows.length} PA GPIs` : isNetworkGPI ? `${filteredRows.length} Network GPIs` : `${totalNdcs} Impacted NDCs`}</span>
           {hasActiveFilters && (
             <button
               onClick={() => setFilters({ ...emptyFilters })}
@@ -719,6 +818,10 @@ function InlineReportViewer({
                     const subtotal = groupSubtotals.get(currentGroup) || 0
                     const subtotalLabel = isMemberPA
                       ? <>Carrier <span className="font-mono font-bold">{currentGroup}</span> Number of Prior Authorizations</>
+                      : isPriorAuthGPI
+                      ? <>Number of Prior Authorization GPIs for <span className="font-mono font-bold">{currentGroup}</span></>
+                      : isNetworkGPI
+                      ? <>Number of GPI for List <span className="font-mono font-bold">{currentGroup}</span></>
                       : <>Number of Preferred Formulary GPIs for <span className="font-mono font-bold">{currentGroup}</span></>
                     rows.push(
                       <tr key={`subtotal-end-${globalIdx}`} className="bg-[#F59E0B]/5 border-b-2 border-[#F59E0B]/30">
@@ -742,7 +845,7 @@ function InlineReportViewer({
         {hasGroupSubtotals && filteredRows.length > 0 && (
           <div className="flex items-center gap-3 px-4 py-2.5 bg-[#0066CC]/5 border-t-2 border-[#0066CC]/30">
             <span className="text-xs font-bold text-foreground">
-              {isMemberPA ? "Number of Prior Authorizations" : "Number of Preferred Formulary GPIs"}
+              {isMemberPA ? "Number of Prior Authorizations" : isPriorAuthGPI ? "Number of Prior Authorization GPIs" : isNetworkGPI ? "Total Number of GPIs" : "Number of Preferred Formulary GPIs"}
             </span>
             <span className="text-sm font-mono font-bold text-[#0066CC]">{filteredRows.length}</span>
             <span className="text-xs text-muted-foreground font-mono ml-auto">{'** END OF REPORT **'}</span>
