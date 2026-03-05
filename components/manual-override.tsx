@@ -36,13 +36,13 @@ export function ManualOverride() {
   const getStatusStyle = (status: string) => {
     switch (status) {
       case "Approved":
-        return "bg-[#E6F7EF] text-[#00A758] hover:bg-[#E6F7EF]"
+        return "bg-[#E8F5E9] text-[#007000] hover:bg-[#E8F5E9]"
       case "Pending Approval":
         return "bg-amber-50 text-amber-600 hover:bg-amber-50"
       case "Rejected":
         return "bg-red-50 text-red-600 hover:bg-red-50"
       case "Info Requested":
-        return "bg-blue-50 text-[#0066CC] hover:bg-blue-50"
+        return "bg-blue-50 text-[#0C55B8] hover:bg-blue-50"
       case "Draft":
         return "bg-secondary text-muted-foreground hover:bg-secondary"
       default:
@@ -167,7 +167,7 @@ export function ManualOverride() {
                 </div>
                 <div>
                   <Label className="text-sm">Supporting Documentation</Label>
-                  <div className="mt-1 rounded-lg border-2 border-dashed border-input p-6 text-center text-sm text-muted-foreground cursor-pointer hover:border-[#00A758] transition-colors">
+                  <div className="mt-1 rounded-lg border-2 border-dashed border-input p-6 text-center text-sm text-muted-foreground cursor-pointer hover:border-[#007000] transition-colors">
                     Drag & drop files or click to browse
                     <br />
                     <span className="text-xs">PDF, DOC, XLSX (Max 10MB)</span>
@@ -186,7 +186,7 @@ export function ManualOverride() {
             </div>
 
             <div className="mt-6 flex gap-3">
-              <Button className="bg-[#00A758] text-white hover:bg-[#008C48]" onClick={() => toast.success("Override request submitted")}>
+              <Button className="bg-[#002677] text-white hover:bg-[#001B5E]" onClick={() => toast.success("Override request submitted")}>
                 Submit Request
               </Button>
               <Button variant="outline" onClick={() => toast.info("Draft saved")}>
@@ -206,16 +206,16 @@ export function ManualOverride() {
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <div className="border-b border-border px-4 pt-4">
               <TabsList className="bg-transparent p-0 h-auto">
-                <TabsTrigger value="pending" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-[#00A758] data-[state=active]:text-[#00A758] rounded-none px-4 pb-3 text-sm">
+                <TabsTrigger value="pending" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-[#007000] data-[state=active]:text-[#007000] rounded-none px-4 pb-3 text-sm">
                   Pending Approval ({pendingRequests.length})
                 </TabsTrigger>
-                <TabsTrigger value="all" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-[#00A758] data-[state=active]:text-[#00A758] rounded-none px-4 pb-3 text-sm">
+                <TabsTrigger value="all" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-[#007000] data-[state=active]:text-[#007000] rounded-none px-4 pb-3 text-sm">
                   All Exceptions ({allRequests.length})
                 </TabsTrigger>
-                <TabsTrigger value="my" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-[#00A758] data-[state=active]:text-[#00A758] rounded-none px-4 pb-3 text-sm">
+                <TabsTrigger value="my" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-[#007000] data-[state=active]:text-[#007000] rounded-none px-4 pb-3 text-sm">
                   My Requests
                 </TabsTrigger>
-                <TabsTrigger value="drafts" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-[#00A758] data-[state=active]:text-[#00A758] rounded-none px-4 pb-3 text-sm">
+                <TabsTrigger value="drafts" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-[#007000] data-[state=active]:text-[#007000] rounded-none px-4 pb-3 text-sm">
                   Drafts
                 </TabsTrigger>
               </TabsList>
@@ -271,7 +271,7 @@ export function ManualOverride() {
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">{req.effectiveDates}</td>
                       <td className="px-4 py-3">
-                        <Badge className="bg-[#E6F7EF] text-[#00A758] hover:bg-[#E6F7EF]">88 days</Badge>
+                        <Badge className="bg-[#E8F5E9] text-[#007000] hover:bg-[#E8F5E9]">88 days</Badge>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex gap-1">
@@ -322,7 +322,7 @@ function RequestTable({
         <tbody>
           {requests.map((req) => (
             <tr key={req.id} className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
-              <td className="px-4 py-3 font-medium text-[#0066CC] cursor-pointer">{req.id}</td>
+              <td className="px-4 py-3 font-medium text-[#0C55B8] cursor-pointer">{req.id}</td>
               <td className="px-4 py-3 font-mono text-xs">{req.ndc}</td>
               <td className="px-4 py-3 font-medium">{req.drugName}</td>
               <td className="px-4 py-3">

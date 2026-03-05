@@ -105,7 +105,7 @@ export function ClientFilters() {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <ClipboardList className="h-5 w-5 text-[#0066CC]" />
+                <ClipboardList className="h-5 w-5 text-[#0C55B8]" />
                 <CardTitle className="text-sm font-semibold">Carriers & Groups</CardTitle>
               </div>
             </div>
@@ -150,7 +150,7 @@ export function ClientFilters() {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-[#0066CC] mt-3 font-medium">
+            <p className="text-xs text-[#0C55B8] mt-3 font-medium">
               {selectedCarriers.length} of {filteredCarriers.length} selected
             </p>
           </CardContent>
@@ -161,7 +161,7 @@ export function ClientFilters() {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <Users className="h-5 w-5 text-[#0066CC]" />
+                <Users className="h-5 w-5 text-[#0C55B8]" />
                 <CardTitle className="text-sm font-semibold">Clients</CardTitle>
               </div>
             </div>
@@ -206,7 +206,7 @@ export function ClientFilters() {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-[#0066CC] mt-3 font-medium">
+            <p className="text-xs text-[#0C55B8] mt-3 font-medium">
               {selectedClients.length} of {filteredClients.length} selected
             </p>
           </CardContent>
@@ -217,7 +217,7 @@ export function ClientFilters() {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <ListFilter className="h-5 w-5 text-[#0066CC]" />
+                <ListFilter className="h-5 w-5 text-[#0C55B8]" />
                 <CardTitle className="text-sm font-semibold">Lists</CardTitle>
               </div>
             </div>
@@ -259,7 +259,7 @@ export function ClientFilters() {
                       variant="outline"
                       className={`text-[9px] px-1.5 py-0 font-medium border ${
                         list.owner === "Optum Owned"
-                          ? "border-[#0066CC]/30 text-[#0066CC] bg-[#0066CC]/5"
+                          ? "border-[#0C55B8]/30 text-[#0C55B8] bg-[#0C55B8]/5"
                           : "border-[#F59E0B]/30 text-[#B45309] bg-[#F59E0B]/5"
                       }`}
                     >
@@ -272,7 +272,7 @@ export function ClientFilters() {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-[#0066CC] mt-3 font-medium">
+            <p className="text-xs text-[#0C55B8] mt-3 font-medium">
               {selectedLists.length} of {filteredLists.length} selected
             </p>
           </CardContent>
@@ -329,7 +329,7 @@ export function ClientFilters() {
         <CardContent>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="flex items-center gap-3 rounded-lg border border-border p-4">
-              <Users className="h-5 w-5 text-[#0066CC]" />
+              <Users className="h-5 w-5 text-[#0C55B8]" />
               <div>
                 <p className="text-xl font-semibold text-foreground">~125,000</p>
                 <p className="text-xs text-muted-foreground">Affected Members</p>
@@ -343,7 +343,7 @@ export function ClientFilters() {
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-lg border border-border p-4">
-              <DollarSign className="h-5 w-5 text-[#00A758]" />
+              <DollarSign className="h-5 w-5 text-[#007000]" />
               <div>
                 <p className="text-xl font-semibold text-foreground">3,456</p>
                 <p className="text-xs text-muted-foreground">NDCs in Scope</p>
@@ -360,7 +360,7 @@ export function ClientFilters() {
             <CardTitle className="text-sm font-semibold">Saved Filter Sets</CardTitle>
             <Button
               size="sm"
-              className="bg-[#00A758] text-white hover:bg-[#008C48] text-xs"
+              className="bg-[#002677] text-white hover:bg-[#001B5E] text-xs"
               onClick={() => toast.success("Filters saved")}
             >
               <Save className="mr-1.5 h-3.5 w-3.5" /> Save Current Filters
@@ -375,7 +375,7 @@ export function ClientFilters() {
                 <p className="text-xs text-muted-foreground mt-1">{filter.description}</p>
                 <p className="text-xs text-muted-foreground mt-1">{filter.filterCount} filters</p>
                 <div className="mt-3 flex gap-2">
-                  <Button size="sm" className="bg-[#00A758] text-white hover:bg-[#008C48] text-xs">
+                  <Button size="sm" className="bg-[#002677] text-white hover:bg-[#001B5E] text-xs">
                     Apply
                   </Button>
                   <Button size="sm" variant="ghost" className="h-8 w-8 p-0">

@@ -158,13 +158,13 @@ export function ExecutionScheduling() {
                   onClick={() => setExecutionType("now")}
                   className={`flex items-center gap-3 rounded-lg border-2 px-5 py-3 transition-all flex-1 ${
                     executionType === "now"
-                      ? "border-[#0066CC] bg-[#0066CC]/5"
-                      : "border-border hover:border-[#0066CC]/40"
+                      ? "border-[#0C55B8] bg-[#0C55B8]/5"
+                      : "border-border hover:border-[#0C55B8]/40"
                   }`}
                 >
-                  <Play className={`h-5 w-5 ${executionType === "now" ? "text-[#0066CC]" : "text-muted-foreground"}`} />
+                  <Play className={`h-5 w-5 ${executionType === "now" ? "text-[#0C55B8]" : "text-muted-foreground"}`} />
                   <div className="text-left">
-                    <p className={`text-sm font-semibold ${executionType === "now" ? "text-[#0066CC]" : "text-foreground"}`}>Run Now</p>
+                    <p className={`text-sm font-semibold ${executionType === "now" ? "text-[#0C55B8]" : "text-foreground"}`}>Run Now</p>
                     <p className="text-[11px] text-muted-foreground">Execute immediately</p>
                   </div>
                 </button>
@@ -172,13 +172,13 @@ export function ExecutionScheduling() {
                   onClick={() => setExecutionType("schedule")}
                   className={`flex items-center gap-3 rounded-lg border-2 px-5 py-3 transition-all flex-1 ${
                     executionType === "schedule"
-                      ? "border-[#0066CC] bg-[#0066CC]/5"
-                      : "border-border hover:border-[#0066CC]/40"
+                      ? "border-[#0C55B8] bg-[#0C55B8]/5"
+                      : "border-border hover:border-[#0C55B8]/40"
                   }`}
                 >
-                  <CalendarDays className={`h-5 w-5 ${executionType === "schedule" ? "text-[#0066CC]" : "text-muted-foreground"}`} />
+                  <CalendarDays className={`h-5 w-5 ${executionType === "schedule" ? "text-[#0C55B8]" : "text-muted-foreground"}`} />
                   <div className="text-left">
-                    <p className={`text-sm font-semibold ${executionType === "schedule" ? "text-[#0066CC]" : "text-foreground"}`}>Schedule</p>
+                    <p className={`text-sm font-semibold ${executionType === "schedule" ? "text-[#0C55B8]" : "text-foreground"}`}>Schedule</p>
                     <p className="text-[11px] text-muted-foreground">Set up recurring job</p>
                   </div>
                 </button>
@@ -225,8 +225,8 @@ export function ExecutionScheduling() {
                             onClick={() => toggleDay(day)}
                             className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-all border ${
                               selectedDays.includes(day)
-                                ? "bg-[#0066CC] text-white border-[#0066CC]"
-                                : "bg-card text-foreground border-border hover:border-[#0066CC]/40"
+                                ? "bg-[#0C55B8] text-white border-[#0C55B8]"
+                                : "bg-card text-foreground border-border hover:border-[#0C55B8]/40"
                             }`}
                           >
                             {day}
@@ -272,7 +272,7 @@ export function ExecutionScheduling() {
                 <Checkbox checked={generateAudit} onCheckedChange={(v) => setGenerateAudit(!!v)} id="exec-audit" />
                 <label htmlFor="exec-audit" className="cursor-pointer leading-none">
                   <div className="flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-[#0066CC]" />
+                    <FileText className="h-4 w-4 text-[#0C55B8]" />
                     <span className="text-sm font-semibold text-foreground">Generate Audit Report</span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1 ml-6">Create detailed execution report with all changes</p>
@@ -282,7 +282,7 @@ export function ExecutionScheduling() {
                 <Checkbox checked={sendEmail} onCheckedChange={(v) => setSendEmail(!!v)} id="exec-email" />
                 <label htmlFor="exec-email" className="cursor-pointer leading-none">
                   <div className="flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-[#0066CC]" />
+                    <Mail className="h-4 w-4 text-[#0C55B8]" />
                     <span className="text-sm font-semibold text-foreground">Send Email Notification</span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1 ml-6">Notify on completion, warnings, or failures</p>
@@ -302,7 +302,7 @@ export function ExecutionScheduling() {
                 <Checkbox checked={preventDisruptive} onCheckedChange={(v) => setPreventDisruptive(!!v)} id="exec-prevent" />
                 <label htmlFor="exec-prevent" className="cursor-pointer leading-none">
                   <div className="flex items-center gap-2">
-                    <ShieldAlert className="h-4 w-4 text-[#0066CC]" />
+                    <ShieldAlert className="h-4 w-4 text-[#0C55B8]" />
                     <span className="text-sm font-semibold text-foreground">Prevent Disruptive Changes</span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1 ml-6">Block execution if major configuration changes detected</p>
@@ -315,7 +315,7 @@ export function ExecutionScheduling() {
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center gap-2.5">
-                <Lock className="h-5 w-5 text-[#0066CC]" />
+                <Lock className="h-5 w-5 text-[#0C55B8]" />
                 <CardTitle className="text-base font-semibold">Configuration Lock-down</CardTitle>
               </div>
             </CardHeader>
@@ -353,7 +353,7 @@ export function ExecutionScheduling() {
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center gap-2.5">
-                <Activity className="h-5 w-5 text-[#0066CC]" />
+                <Activity className="h-5 w-5 text-[#0C55B8]" />
                 <CardTitle className="text-base font-semibold">Medi-Span DataFacts Monitoring</CardTitle>
               </div>
             </CardHeader>
@@ -362,7 +362,7 @@ export function ExecutionScheduling() {
                 <Checkbox checked={monitorDataFacts} onCheckedChange={(v) => setMonitorDataFacts(!!v)} id="monitor-df" />
                 <label htmlFor="monitor-df" className="cursor-pointer leading-none">
                   <div className="flex items-center gap-2">
-                    <Radio className="h-4 w-4 text-[#00A758]" />
+                    <Radio className="h-4 w-4 text-[#007000]" />
                     <span className="text-sm font-semibold text-foreground">Monitor DataFacts Messages</span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1 ml-6">Detect unexpected GPI changes from Medi-Span</p>
@@ -372,7 +372,7 @@ export function ExecutionScheduling() {
                 <Checkbox checked={alertUnexpected} onCheckedChange={(v) => setAlertUnexpected(!!v)} id="alert-unexpected" />
                 <label htmlFor="alert-unexpected" className="cursor-pointer leading-none">
                   <div className="flex items-center gap-2">
-                    <Bell className="h-4 w-4 text-[#00A758]" />
+                    <Bell className="h-4 w-4 text-[#007000]" />
                     <span className="text-sm font-semibold text-foreground">Alert on Unexpected Changes</span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1 ml-6">Notify when DataFacts indicates significant GPI changes</p>
@@ -404,7 +404,7 @@ export function ExecutionScheduling() {
           {/* Action Buttons */}
           <div className="flex items-center gap-3 pb-4">
             <Button
-              className="bg-[#0066CC] text-white hover:bg-[#0055AA] gap-2"
+              className="bg-[#0C55B8] text-white hover:bg-[#0A4A9E] gap-2"
               onClick={() => {
                 toast.success(
                   executionType === "now"
@@ -437,7 +437,7 @@ export function ExecutionScheduling() {
                       variant="outline"
                       className={`text-[10px] shrink-0 ml-2 ${
                         job.status === "active"
-                          ? "bg-[#E6F7EF] text-[#00A758] border-[#00A758]/20"
+                          ? "bg-[#E8F5E9] text-[#007000] border-[#007000]/20"
                           : "bg-amber-50 text-amber-600 border-amber-200"
                       }`}
                     >
@@ -456,7 +456,7 @@ export function ExecutionScheduling() {
                   </div>
                   <div className="flex items-center gap-3 pt-1">
                     <button
-                      className="text-xs text-[#0066CC] font-medium hover:underline"
+                      className="text-xs text-[#0C55B8] font-medium hover:underline"
                       onClick={() => toast.info(`Editing: ${job.name}`)}
                     >
                       Edit

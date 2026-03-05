@@ -129,7 +129,7 @@ function actionBadgeClass(action: ActionType) {
 function actionButtonClass(action: ActionType, selected: boolean) {
   if (!selected) return "border-border text-foreground hover:bg-secondary/50"
   switch (action) {
-    case "INCLUDE": return "border-[#0066CC] bg-blue-50 text-[#0066CC]"
+    case "INCLUDE": return "border-[#0C55B8] bg-blue-50 text-[#0C55B8]"
     case "EXCLUDE": return "border-[#EF4444] bg-red-50 text-[#EF4444]"
     case "FLAG": return "border-[#F59E0B] bg-amber-50 text-[#F59E0B]"
   }
@@ -267,10 +267,10 @@ export function ConditionalLogic() {
       {(() => {
         const enabledCount = rules.filter((r) => r.enabled).length
         return (
-          <div className={`flex items-center gap-2.5 px-4 py-2.5 rounded-md border ${enabledCount > 0 ? "bg-[#0066CC]/5 border-[#0066CC]/20" : "bg-muted/40 border-border"}`}>
-            <Info className={`h-4 w-4 shrink-0 ${enabledCount > 0 ? "text-[#0066CC]" : "text-muted-foreground"}`} />
+          <div className={`flex items-center gap-2.5 px-4 py-2.5 rounded-md border ${enabledCount > 0 ? "bg-[#0C55B8]/5 border-[#0C55B8]/20" : "bg-muted/40 border-border"}`}>
+            <Info className={`h-4 w-4 shrink-0 ${enabledCount > 0 ? "text-[#0C55B8]" : "text-muted-foreground"}`} />
             <p className="text-sm text-foreground">
-              <span className={`font-semibold ${enabledCount > 0 ? "text-[#0066CC]" : "text-muted-foreground"}`}>{enabledCount}</span>
+              <span className={`font-semibold ${enabledCount > 0 ? "text-[#0C55B8]" : "text-muted-foreground"}`}>{enabledCount}</span>
               {" "}
               {enabledCount === 1 ? "rule" : "rules"} enabled and ready for execution
               {enabledCount === 0 && <span className="text-muted-foreground ml-1">-- toggle rules on to include them in processing</span>}
@@ -289,7 +289,7 @@ export function ConditionalLogic() {
                 Rules ({rules.length})
               </h2>
               <Button
-                className="bg-[#0066CC] hover:bg-[#0055AA] text-white text-xs h-8"
+                className="bg-[#0C55B8] hover:bg-[#0A4A9E] text-white text-xs h-8"
                 onClick={addRule}
               >
                 <Plus className="mr-1.5 h-3.5 w-3.5" /> Add Rule
@@ -305,7 +305,7 @@ export function ConditionalLogic() {
                     onClick={() => setSelectedRuleId(rule.id)}
                     className={`rounded-lg border p-3.5 cursor-pointer transition-all ${
                       isSelected
-                        ? "border-[#0066CC] bg-blue-50/30 shadow-sm"
+                        ? "border-[#0C55B8] bg-blue-50/30 shadow-sm"
                         : "border-border hover:border-border/80 hover:bg-secondary/30"
                     }`}
                   >
@@ -396,7 +396,7 @@ export function ConditionalLogic() {
                   <div className="flex items-center justify-between mb-3">
                     <label className="text-sm font-medium text-foreground">Conditions</label>
                     <button
-                      className="text-xs text-[#0066CC] hover:underline font-medium flex items-center gap-1"
+                      className="text-xs text-[#0C55B8] hover:underline font-medium flex items-center gap-1"
                       onClick={addCondition}
                     >
                       <Plus className="h-3 w-3" /> Add Condition
@@ -510,8 +510,8 @@ export function ConditionalLogic() {
                 {/* Rule Preview */}
                 {rulePreview && (
                   <div className="rounded-lg bg-blue-50 border border-blue-200 p-4">
-                    <p className="text-xs font-semibold text-[#0066CC] mb-1">Rule Preview</p>
-                    <p className="text-xs text-[#0066CC] leading-relaxed font-mono">
+                    <p className="text-xs font-semibold text-[#0C55B8] mb-1">Rule Preview</p>
+                    <p className="text-xs text-[#0C55B8] leading-relaxed font-mono">
                       {selectedRule.conditions
                         .filter((c) => c.field && c.operator)
                         .map((c, i) => {
@@ -542,7 +542,7 @@ export function ConditionalLogic() {
                 {/* Save button */}
                 <div className="flex gap-3 pt-1">
                   <Button
-                    className="bg-[#00A758] hover:bg-[#008C48] text-white"
+                    className="bg-[#002677] hover:bg-[#001B5E] text-white"
                     onClick={handleSave}
                   >
                     <Save className="mr-2 h-4 w-4" /> Save Rule

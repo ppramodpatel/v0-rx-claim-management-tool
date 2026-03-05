@@ -44,8 +44,8 @@ type ReportType = {
 // ==================== CONSTANTS ====================
 
 const REPORT_TYPES: ReportType[] = [
-  { id: "pre-load", title: "Pre-Load Impact Report", description: "Analysis before GPI reclassification is applied", iconBg: "bg-blue-100", iconColor: "text-[#0066CC]" },
-  { id: "post-load", title: "Post-Load Impact Report", description: "Validation after GPI reclassification is completed", iconBg: "bg-green-100", iconColor: "text-[#00A758]" },
+  { id: "pre-load", title: "Pre-Load Impact Report", description: "Analysis before GPI reclassification is applied", iconBg: "bg-blue-100", iconColor: "text-[#0C55B8]" },
+  { id: "post-load", title: "Post-Load Impact Report", description: "Validation after GPI reclassification is completed", iconBg: "bg-green-100", iconColor: "text-[#007000]" },
   { id: "carrier-level", title: "Carrier-Level Report", description: "Carrier-specific impact and movement analysis", iconBg: "bg-orange-100", iconColor: "text-orange-600" },
   { id: "gpi-location", title: "GPI Location Report", description: "All lists where a specific GPI is placed", iconBg: "bg-red-100", iconColor: "text-red-600" },
   { id: "utilization", title: "Utilization Report", description: "Member impact and prescription volume analysis", iconBg: "bg-emerald-100", iconColor: "text-emerald-600" },
@@ -507,15 +507,15 @@ function validateDateRange(from: string, thru: string): string | null {
 }
 
 const STS_COLORS: Record<string, string> = {
-  F: "text-[#0066CC]",
+  F: "text-[#0C55B8]",
   R: "text-[#EF4444]",
   P: "text-[#F59E0B]",
-  N: "text-[#00A758]",
-  y: "text-[#00A758]",
-  a: "text-[#0066CC]",
+  N: "text-[#007000]",
+  y: "text-[#007000]",
+  a: "text-[#0C55B8]",
   C: "text-orange-600",
   G: "text-emerald-600",
-  z: "text-[#0066CC]",
+  z: "text-[#0C55B8]",
 }
 
 // ==================== INLINE REPORT VIEWER ====================
@@ -624,7 +624,7 @@ function InlineReportViewer({
       th, td { padding: 4px 8px; text-align: left; border-bottom: 1px solid #E2E8F0; }
       th { background: #F3F4F6; font-weight: 700; font-size: 10px; text-transform: uppercase; }
       .header-bar { background: #0F172A; color: white; padding: 12px 16px; border-radius: 4px; margin-bottom: 12px; }
-      .header-bar .badge { background: #00A758; color: white; padding: 2px 10px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+      .header-bar .badge { background: #007000; color: white; padding: 2px 10px; border-radius: 4px; font-weight: 700; font-size: 12px; }
       .stats { display: flex; gap: 24px; margin-bottom: 12px; font-size: 11px; padding: 8px 0; border-bottom: 1px solid #E2E8F0; }
       .ndc-row { background: #EFF6FF; }
       .ndc-badge { display: inline-block; border: 1px solid #E2E8F0; border-radius: 3px; padding: 1px 6px; margin: 1px 3px; font-family: monospace; font-size: 10px; }
@@ -639,13 +639,13 @@ function InlineReportViewer({
   }
 
   return (
-    <Card className="border-2 border-[#00A758]/30">
+    <Card className="border-2 border-[#007000]/30">
       <CardContent className="p-0" id="printable-report">
         {/* Report header bar */}
         <div className="bg-[#0F172A] text-white p-4 rounded-t-lg header-bar">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Badge className="bg-[#00A758] text-white hover:bg-[#00A758] text-sm px-3 py-1">
+              <Badge className="bg-[#007000] text-white hover:bg-[#007000] text-sm px-3 py-1">
                 {reportCode}
               </Badge>
               <span className="text-sm font-medium">{schema.title}</span>
@@ -665,7 +665,7 @@ function InlineReportViewer({
               </Button>
               <Button
                 size="sm"
-                className="h-8 bg-[#00A758] hover:bg-[#008C48] text-white"
+                className="h-8 bg-[#002677] hover:bg-[#001B5E] text-white"
                 onClick={() => toast.success(`Exporting ${reportCode}...`)}
               >
                 <Download className="h-3.5 w-3.5 mr-1" />
@@ -695,7 +695,7 @@ function InlineReportViewer({
           {hasActiveFilters && (
             <button
               onClick={() => setFilters({ ...emptyFilters })}
-              className="ml-auto text-[#0066CC] hover:underline font-medium"
+              className="ml-auto text-[#0C55B8] hover:underline font-medium"
             >
               Clear all filters
             </button>
@@ -755,7 +755,7 @@ function InlineReportViewer({
 
                   if (isNewGroup && idx !== 0 && !hasGroupSubtotals) {
                     rows.push(
-                      <tr key={`sep-${globalIdx}`}><td colSpan={schema.columns.length + 2} className="h-[2px] bg-[#00A758]/20" /></tr>
+                      <tr key={`sep-${globalIdx}`}><td colSpan={schema.columns.length + 2} className="h-[2px] bg-[#007000]/20" /></tr>
                     )
                   }
 
@@ -774,7 +774,7 @@ function InlineReportViewer({
                         return (
                           <td
                             key={col.key}
-                            className={`px-2 py-1.5 whitespace-nowrap ${col.center ? "text-center" : ""} ${col.mono ? "font-mono" : ""} ${col.maxW ? `max-w-[${col.maxW}] truncate` : ""} ${isFirst && isNewGroup ? "font-semibold" : ""} ${isSts ? "" : isNewGpi ? "text-[#0066CC] font-semibold" : "text-foreground"}`}
+                            className={`px-2 py-1.5 whitespace-nowrap ${col.center ? "text-center" : ""} ${col.mono ? "font-mono" : ""} ${col.maxW ? `max-w-[${col.maxW}] truncate` : ""} ${isFirst && isNewGroup ? "font-semibold" : ""} ${isSts ? "" : isNewGpi ? "text-[#0C55B8] font-semibold" : "text-foreground"}`}
                             title={col.maxW ? val : undefined}
                           >
                             {isFirst ? (isNewGroup ? val : "") : isSts ? (
@@ -823,7 +823,7 @@ function InlineReportViewer({
                         <td></td>
                         <td colSpan={schema.columns.length + 1} className="px-3 py-2 text-xs font-semibold text-foreground">
                           {subtotalLabel}
-                          <span className="ml-3 font-mono font-bold text-[#0066CC]">{subtotal}</span>
+                          <span className="ml-3 font-mono font-bold text-[#0C55B8]">{subtotal}</span>
                         </td>
                       </tr>
                     )
@@ -838,11 +838,11 @@ function InlineReportViewer({
 
         {/* Grand total for Member PA / Formulary reports */}
         {hasGroupSubtotals && filteredRows.length > 0 && (
-          <div className="flex items-center gap-3 px-4 py-2.5 bg-[#0066CC]/5 border-t-2 border-[#0066CC]/30">
+          <div className="flex items-center gap-3 px-4 py-2.5 bg-[#0C55B8]/5 border-t-2 border-[#0C55B8]/30">
             <span className="text-xs font-bold text-foreground">
               {isMemberPA ? "Number of Prior Authorizations" : isPriorAuthGPI ? "Number of Prior Authorization GPIs" : isNetworkGPI ? "Total Number of GPIs" : "Number of Preferred Formulary GPIs"}
             </span>
-            <span className="text-sm font-mono font-bold text-[#0066CC]">{filteredRows.length}</span>
+            <span className="text-sm font-mono font-bold text-[#0C55B8]">{filteredRows.length}</span>
             <span className="text-xs text-muted-foreground font-mono ml-auto">{'** END OF REPORT **'}</span>
           </div>
         )}
@@ -989,7 +989,7 @@ export function ReportingCenter() {
                 </div>
 
                 {isCarrierListOnly && (
-                  <p className="text-xs text-[#0066CC] flex items-center gap-1 -mt-2">
+                  <p className="text-xs text-[#0C55B8] flex items-center gap-1 -mt-2">
                     <AlertCircle className="h-3 w-3" />
                     This application only requires Carrier ID and List ID
                   </p>
@@ -1078,7 +1078,7 @@ export function ReportingCenter() {
               {REPORT_TYPES.map((report) => {
                 const isSelected = selectedReport === report.id
                 return (
-                  <button key={report.id} onClick={() => setSelectedReport(report.id)} className={`w-full flex items-center gap-4 p-4 rounded-lg border transition-all text-left ${isSelected ? "border-[#00A758] bg-[#F0FDF4]" : "border-border hover:bg-secondary/50"}`}>
+                  <button key={report.id} onClick={() => setSelectedReport(report.id)} className={`w-full flex items-center gap-4 p-4 rounded-lg border transition-all text-left ${isSelected ? "border-[#007000] bg-[#F0FDF4]" : "border-border hover:bg-secondary/50"}`}>
                     <div className={`shrink-0 rounded-lg p-2.5 ${report.iconBg}`}>
                       <FileText className={`h-5 w-5 ${report.iconColor}`} />
                     </div>
@@ -1086,7 +1086,7 @@ export function ReportingCenter() {
                       <p className="text-sm font-semibold text-foreground">{report.title}</p>
                       <p className="text-xs text-muted-foreground mt-0.5">{report.description}</p>
                     </div>
-                    {isSelected && <CheckCircle2 className="h-5 w-5 text-[#00A758] shrink-0" />}
+                    {isSelected && <CheckCircle2 className="h-5 w-5 text-[#007000] shrink-0" />}
                   </button>
                 )
               })}
@@ -1098,9 +1098,9 @@ export function ReportingCenter() {
             <CardContent className="pt-6">
               <h3 className="text-base font-semibold text-foreground mb-4">Output Format</h3>
               <div className="grid grid-cols-3 gap-4">
-                <Button className="bg-[#00A758] hover:bg-[#008C48] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading CSV report...")}><Download className="h-4 w-4 mr-2" />Download CSV</Button>
+                <Button className="bg-[#002677] hover:bg-[#001B5E] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading CSV report...")}><Download className="h-4 w-4 mr-2" />Download CSV</Button>
                 <Button className="bg-[#EF4444] hover:bg-[#DC2626] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading PDF report...")}><Download className="h-4 w-4 mr-2" />Download PDF</Button>
-                <Button className="bg-[#0066CC] hover:bg-[#0052A3] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading Excel report...")}><Download className="h-4 w-4 mr-2" />Download Excel</Button>
+                <Button className="bg-[#0C55B8] hover:bg-[#0052A3] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading Excel report...")}><Download className="h-4 w-4 mr-2" />Download Excel</Button>
               </div>
             </CardContent>
           </Card>
@@ -1152,7 +1152,7 @@ export function ReportingCenter() {
               <Separator className="my-3" />
 
               <Button
-                className="w-full bg-[#00A758] hover:bg-[#008a49] text-white h-12 font-bold text-sm shadow-md"
+                className="w-full bg-[#007000] hover:bg-[#008a49] text-white h-12 font-bold text-sm shadow-md"
                 onClick={handleGenerateReport}
                 disabled={isGenerating || application === "all"}
               >
@@ -1181,10 +1181,10 @@ export function ReportingCenter() {
                 <div className="space-y-1">
                   {reportHistory.map((entry) => (
                     <div key={entry.id} className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-secondary/50 transition-colors">
-                      <FileText className="h-4 w-4 text-[#0066CC] shrink-0 mt-0.5" />
+                      <FileText className="h-4 w-4 text-[#0C55B8] shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-foreground truncate" title={entry.application}>{entry.application}</p>
-                        <p className="text-[11px] font-mono text-[#0066CC] mt-0.5">{entry.reportCodes.join(", ")}</p>
+                        <p className="text-[11px] font-mono text-[#0C55B8] mt-0.5">{entry.reportCodes.join(", ")}</p>
                         <p className="text-[10px] text-muted-foreground mt-0.5" suppressHydrationWarning>{entry.timestamp}</p>
                       </div>
                     </div>
@@ -1198,10 +1198,10 @@ export function ReportingCenter() {
 
       {/* INLINE GENERATED REPORT */}
       {isGenerating && (
-        <Card className="border-2 border-[#00A758]/30">
+        <Card className="border-2 border-[#007000]/30">
           <CardContent className="flex items-center justify-center py-16">
             <div className="flex flex-col items-center gap-3">
-              <Loader2 className="h-10 w-10 text-[#00A758] animate-spin" />
+              <Loader2 className="h-10 w-10 text-[#007000] animate-spin" />
               <p className="text-sm font-medium text-foreground">Generating report...</p>
               <p className="text-xs text-muted-foreground">Processing GPI wildcard entries and impacted NDCs</p>
             </div>

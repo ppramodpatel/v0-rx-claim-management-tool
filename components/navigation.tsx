@@ -120,17 +120,17 @@ export function Navigation({ activeSection, onNavigate }: NavigationProps) {
 
   return (
     <nav
-      className="fixed left-0 top-0 flex h-screen w-60 flex-col border-r border-border bg-card overflow-y-auto"
+      className="fixed left-0 top-0 flex h-screen w-60 flex-col bg-[#002677] overflow-y-auto"
       aria-label="Main navigation"
     >
       {/* Logo / Brand */}
-      <div className="flex h-16 items-center gap-3 border-b border-border px-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-          <span className="text-sm font-bold text-primary-foreground">Rx</span>
+      <div className="flex h-16 items-center gap-3 border-b border-white/15 px-5">
+        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#FF612B]">
+          <span className="text-sm font-bold text-white">Rx</span>
         </div>
         <div className="flex flex-col">
-          <span className="text-sm font-semibold text-foreground">RxCLAIM</span>
-          <span className="text-[11px] text-muted-foreground">GPI Management</span>
+          <span className="text-sm font-semibold text-white">RxCLAIM</span>
+          <span className="text-[11px] text-white/60">GPI Management</span>
         </div>
       </div>
 
@@ -147,8 +147,8 @@ export function Navigation({ activeSection, onNavigate }: NavigationProps) {
                 className={cn(
                   "flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-[13px] font-medium transition-colors",
                   isActive
-                    ? "border-l-[3px] border-l-primary bg-accent text-accent-foreground font-semibold"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    ? "border-l-[3px] border-l-[#FF612B] bg-white/12 text-white font-semibold"
+                    : "text-white/65 hover:bg-white/8 hover:text-white"
                 )}
               >
                 <Icon className="h-[18px] w-[18px] shrink-0" />
@@ -169,8 +169,8 @@ export function Navigation({ activeSection, onNavigate }: NavigationProps) {
                 className={cn(
                   "flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-[13px] font-medium transition-colors",
                   hasActive
-                    ? "text-foreground font-semibold"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    ? "text-white font-semibold"
+                    : "text-white/65 hover:bg-white/8 hover:text-white"
                 )}
               >
                 <GroupIcon className="h-[18px] w-[18px] shrink-0" />
@@ -184,7 +184,7 @@ export function Navigation({ activeSection, onNavigate }: NavigationProps) {
               </button>
 
               {isExpanded && (
-                <div className="ml-4 mt-0.5 space-y-0.5 border-l border-border pl-3">
+                <div className="ml-4 mt-0.5 space-y-0.5 border-l border-white/15 pl-3">
                   {item.children.map((child) => {
                     const ChildIcon = child.icon
                     const isActive = activeSection === child.id
@@ -195,8 +195,8 @@ export function Navigation({ activeSection, onNavigate }: NavigationProps) {
                         className={cn(
                           "flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] transition-colors",
                           isActive
-                            ? "border-l-[3px] border-l-primary bg-accent text-accent-foreground font-semibold -ml-[calc(0.75rem+1px)]  pl-[calc(0.75rem+1px+0.75rem)]"
-                            : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                            ? "border-l-[3px] border-l-[#FF612B] bg-white/12 text-white font-semibold -ml-[calc(0.75rem+1px)] pl-[calc(0.75rem+1px+0.75rem)]"
+                            : "text-white/55 hover:bg-white/8 hover:text-white"
                         )}
                       >
                         <ChildIcon className="h-4 w-4 shrink-0" />
@@ -212,14 +212,14 @@ export function Navigation({ activeSection, onNavigate }: NavigationProps) {
       </div>
 
       {/* Footer */}
-      <div className="border-t border-border px-4 py-3">
+      <div className="border-t border-white/15 px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF612B] text-xs font-semibold text-white">
             SJ
           </div>
           <div className="flex flex-col">
-            <span className="text-xs font-medium text-foreground">Sarah Johnson</span>
-            <span className="text-[11px] text-muted-foreground">Sr. Analyst</span>
+            <span className="text-xs font-medium text-white">Sarah Johnson</span>
+            <span className="text-[11px] text-white/55">Sr. Analyst</span>
           </div>
         </div>
       </div>

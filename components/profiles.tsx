@@ -37,7 +37,7 @@ export function Profiles() {
       case "Staging":
         return "bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-50"
       case "Test":
-        return "bg-blue-50 text-[#0066CC] border-blue-200 hover:bg-blue-50"
+        return "bg-blue-50 text-[#0C55B8] border-blue-200 hover:bg-blue-50"
       case "Development":
         return "bg-secondary text-muted-foreground hover:bg-secondary"
       default:
@@ -54,7 +54,7 @@ export function Profiles() {
             Manage execution configurations with environment selection and profile templates
           </p>
         </div>
-        <Button className="bg-[#00A758] text-white hover:bg-[#008C48]" onClick={() => toast.info("Create profile modal would open")}>
+        <Button className="bg-[#002677] text-white hover:bg-[#001B5E]" onClick={() => toast.info("Create profile modal would open")}>
           <Plus className="mr-2 h-4 w-4" /> Create New Profile
         </Button>
       </div>
@@ -101,7 +101,7 @@ export function Profiles() {
                   <tr key={profile.id} className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
                     <td className="px-4 py-3">
                       <div>
-                        <span className="font-medium text-foreground cursor-pointer hover:text-[#00A758] transition-colors">
+                        <span className="font-medium text-foreground cursor-pointer hover:text-[#007000] transition-colors">
                           {profile.name}
                         </span>
                         <p className="text-xs text-muted-foreground mt-0.5">{profile.description}</p>
@@ -144,7 +144,7 @@ export function Profiles() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <Badge className={profile.lastRunStatus === "Success" ? "bg-[#E6F7EF] text-[#00A758] hover:bg-[#E6F7EF]" : "bg-red-50 text-red-600 hover:bg-red-50"}>
+                      <Badge className={profile.lastRunStatus === "Success" ? "bg-[#E8F5E9] text-[#007000] hover:bg-[#E8F5E9]" : "bg-red-50 text-red-600 hover:bg-red-50"}>
                         {profile.lastRunStatus}
                       </Badge>
                     </td>
@@ -163,7 +163,7 @@ export function Profiles() {
                           <Copy className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
                         <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Execute Now" onClick={() => toast.success("Execution started")}>
-                          <Play className="h-3.5 w-3.5 text-[#00A758]" />
+                          <Play className="h-3.5 w-3.5 text-[#007000]" />
                         </Button>
                         <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Schedule">
                           <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />

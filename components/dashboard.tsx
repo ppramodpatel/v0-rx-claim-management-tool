@@ -43,8 +43,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       trend: "1 created this week",
       trendUp: true,
       icon: Users,
-      iconColor: "text-[#00A758]",
-      iconBg: "bg-[#E6F7EF]",
+      iconColor: "text-[#007000]",
+      iconBg: "bg-[#E8F5E9]",
       nav: "profiles" as NavigationItem,
     },
     {
@@ -53,7 +53,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       trend: "Success",
       trendUp: true,
       icon: Clock,
-      iconColor: "text-[#0066CC]",
+      iconColor: "text-[#0C55B8]",
       iconBg: "bg-blue-50",
       nav: "audit-logs" as NavigationItem,
     },
@@ -150,7 +150,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                         key={item.id}
                         className="flex items-start gap-3 rounded-md p-2.5 hover:bg-secondary transition-colors"
                       >
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E6F7EF] text-xs font-semibold text-[#00A758]">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8F5E9] text-xs font-semibold text-[#007000]">
                           {item.user === "System"
                             ? "SY"
                             : item.user
@@ -183,25 +183,25 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           </CardHeader>
           <CardContent className="space-y-3">
             <Button
-              className="w-full justify-start gap-3 bg-[#00A758] text-white hover:bg-[#008C48]"
+              className="w-full justify-start gap-3 bg-[#002677] text-white hover:bg-[#001B5E]"
               onClick={() => onNavigate("profiles")}
             >
               <Plus className="h-4 w-4" /> Create New Profile
             </Button>
             <Button
-              className="w-full justify-start gap-3 bg-[#00A758] text-white hover:bg-[#008C48]"
+              className="w-full justify-start gap-3 bg-[#002677] text-white hover:bg-[#001B5E]"
               onClick={() => onNavigate("intake-change-files")}
             >
               <Upload className="h-4 w-4" /> Upload Change File
             </Button>
             <Button
-              className="w-full justify-start gap-3 bg-[#00A758] text-white hover:bg-[#008C48]"
+              className="w-full justify-start gap-3 bg-[#002677] text-white hover:bg-[#001B5E]"
               onClick={() => onNavigate("ndc-impact-analysis")}
             >
               <Search className="h-4 w-4" /> View Impact Analysis
             </Button>
             <Button
-              className="w-full justify-start gap-3 bg-[#00A758] text-white hover:bg-[#008C48]"
+              className="w-full justify-start gap-3 bg-[#002677] text-white hover:bg-[#001B5E]"
               onClick={() => onNavigate("execution")}
             >
               <Play className="h-4 w-4" /> Run Manual Execution
@@ -264,7 +264,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                         className={cn(
                           "text-[11px]",
                           exec.status === "Active"
-                            ? "bg-[#E6F7EF] text-[#00A758] hover:bg-[#E6F7EF]"
+                            ? "bg-[#E8F5E9] text-[#007000] hover:bg-[#E8F5E9]"
                             : "bg-amber-50 text-amber-600 hover:bg-amber-50"
                         )}
                       >

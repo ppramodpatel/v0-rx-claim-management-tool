@@ -77,13 +77,13 @@ export function AuditLogs() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "Success":
-        return "bg-[#E6F7EF] text-[#00A758] hover:bg-[#E6F7EF]"
+        return "bg-[#E8F5E9] text-[#007000] hover:bg-[#E8F5E9]"
       case "Failed":
         return "bg-red-50 text-red-600 hover:bg-red-50"
       case "Warning":
         return "bg-amber-50 text-amber-600 hover:bg-amber-50"
       default:
-        return "bg-blue-50 text-[#0066CC] hover:bg-blue-50"
+        return "bg-blue-50 text-[#0C55B8] hover:bg-blue-50"
     }
   }
 
@@ -98,7 +98,7 @@ export function AuditLogs() {
           </p>
         </div>
         <Button
-          className="bg-[#0066CC] hover:bg-[#0055AA] text-white font-medium"
+          className="bg-[#0C55B8] hover:bg-[#0A4A9E] text-white font-medium"
           onClick={() => toast.success("Downloading audit report...")}
         >
           <Download className="mr-2 h-4 w-4" /> Download Report
@@ -163,15 +163,15 @@ export function AuditLogs() {
                 <table className="w-full text-[13px]">
                   <thead>
                     <tr className="border-b-2 border-border bg-[#F8F9FC]">
-                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Timestamp</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">User</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Action</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Profile</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Environment</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Status</th>
-                      <th className="px-3 py-2.5 text-right font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">GPIs</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Details</th>
-                      <th className="px-3 py-2.5 text-center font-semibold text-[#0066CC] uppercase text-[11px] tracking-wide">Actions</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0C55B8] uppercase text-[11px] tracking-wide">Timestamp</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0C55B8] uppercase text-[11px] tracking-wide">User</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0C55B8] uppercase text-[11px] tracking-wide">Action</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0C55B8] uppercase text-[11px] tracking-wide">Profile</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0C55B8] uppercase text-[11px] tracking-wide">Environment</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0C55B8] uppercase text-[11px] tracking-wide">Status</th>
+                      <th className="px-3 py-2.5 text-right font-semibold text-[#0C55B8] uppercase text-[11px] tracking-wide">GPIs</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-[#0C55B8] uppercase text-[11px] tracking-wide">Details</th>
+                      <th className="px-3 py-2.5 text-center font-semibold text-[#0C55B8] uppercase text-[11px] tracking-wide">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -188,7 +188,7 @@ export function AuditLogs() {
                           </span>
                         </td>
                         <td className="px-3 py-2.5">
-                          <span className="text-[#0066CC] font-medium">{entry.userName}</span>
+                          <span className="text-[#0C55B8] font-medium">{entry.userName}</span>
                         </td>
                         <td className="px-3 py-2.5">
                           <span className="text-foreground">{entry.action}</span>
@@ -223,7 +223,7 @@ export function AuditLogs() {
                             title="View Details"
                             onClick={(e) => { e.stopPropagation(); setSelectedLog(entry) }}
                           >
-                            <Eye className="h-4 w-4 text-muted-foreground hover:text-[#0066CC]" />
+                            <Eye className="h-4 w-4 text-muted-foreground hover:text-[#0C55B8]" />
                           </Button>
                         </td>
                       </tr>
@@ -234,7 +234,7 @@ export function AuditLogs() {
 
               {/* Pagination */}
               <div className="flex items-center justify-between px-4 py-3 border-t border-border">
-                <p className="text-xs text-[#0066CC]">
+                <p className="text-xs text-[#0C55B8]">
                   Showing {filtered.length > 0 ? page * perPage + 1 : 0}-{Math.min((page + 1) * perPage, filtered.length)} of {filtered.length} logs
                 </p>
                 <div className="flex gap-2">
@@ -270,7 +270,7 @@ export function AuditLogs() {
 
               {!selectedLog ? (
                 <div className="py-12 text-center">
-                  <p className="text-sm text-[#0066CC]">Select a log entry</p>
+                  <p className="text-sm text-[#0C55B8]">Select a log entry</p>
                   <p className="text-xs text-muted-foreground mt-1">to view details</p>
                 </div>
               ) : (

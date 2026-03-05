@@ -52,11 +52,11 @@ export function CDUROverrideManager() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "Approved":
-        return "bg-[#E6F7EF] text-[#00A758] hover:bg-[#E6F7EF]"
+        return "bg-[#E8F5E9] text-[#007000] hover:bg-[#E8F5E9]"
       case "Pending":
         return "bg-amber-50 text-amber-600 hover:bg-amber-50"
       case "Under Review":
-        return "bg-blue-50 text-[#0066CC] hover:bg-blue-50"
+        return "bg-blue-50 text-[#0C55B8] hover:bg-blue-50"
       case "Rejected":
         return "bg-red-50 text-red-600 hover:bg-red-50"
       case "Expired":
@@ -88,7 +88,7 @@ export function CDUROverrideManager() {
       case "Medium":
         return "bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-50"
       case "Low":
-        return "bg-[#E6F7EF] text-[#00A758] border-[#00A758]/20 hover:bg-[#E6F7EF]"
+        return "bg-[#E8F5E9] text-[#007000] border-[#007000]/20 hover:bg-[#E8F5E9]"
       default:
         return "bg-secondary text-muted-foreground hover:bg-secondary"
     }
@@ -104,7 +104,7 @@ export function CDUROverrideManager() {
           </p>
         </div>
         <Button
-          className="bg-[#00A758] text-white hover:bg-[#008C48]"
+          className="bg-[#002677] text-white hover:bg-[#001B5E]"
           onClick={() => toast.info("Create CDUR override request modal would open")}
         >
           <Plus className="mr-2 h-4 w-4" /> Create Override Request
@@ -131,10 +131,10 @@ export function CDUROverrideManager() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Approved</p>
-                <p className="text-2xl font-bold text-[#00A758] mt-1">{approvedCount}</p>
+                <p className="text-2xl font-bold text-[#007000] mt-1">{approvedCount}</p>
               </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F7EF]">
-                <Shield className="h-5 w-5 text-[#00A758]" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E8F5E9]">
+                <Shield className="h-5 w-5 text-[#007000]" />
               </div>
             </div>
           </CardContent>
@@ -241,7 +241,7 @@ export function CDUROverrideManager() {
                     className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors"
                   >
                     <td className="px-4 py-3">
-                      <span className="font-mono text-xs font-medium text-[#0066CC] cursor-pointer hover:underline">
+                      <span className="font-mono text-xs font-medium text-[#0C55B8] cursor-pointer hover:underline">
                         {override.id}
                       </span>
                     </td>
@@ -315,7 +315,7 @@ export function CDUROverrideManager() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-7 px-2 text-xs text-[#00A758]"
+                              className="h-7 px-2 text-xs text-[#007000]"
                               onClick={() => toast.success(`Override ${override.id} approved`)}
                             >
                               Approve

@@ -151,7 +151,7 @@ export function IntakeChangeFiles() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-[#0066CC]">
+        <h1 className="text-2xl font-semibold text-[#0C55B8]">
           Intake & Change Files
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
@@ -169,9 +169,9 @@ export function IntakeChangeFiles() {
                   <div
                     className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold ${
                       currentStep > step.number
-                        ? "bg-[#00A758] text-white"
+                        ? "bg-[#007000] text-white"
                         : currentStep === step.number
-                          ? "bg-[#0066CC] text-white"
+                          ? "bg-[#0C55B8] text-white"
                           : "bg-muted text-muted-foreground border border-border"
                     }`}
                   >
@@ -197,7 +197,7 @@ export function IntakeChangeFiles() {
                     <div
                       className={`h-1 rounded-full ${
                         currentStep > step.number
-                          ? "bg-[#00A758]"
+                          ? "bg-[#007000]"
                           : "bg-border"
                       }`}
                     />
@@ -219,7 +219,7 @@ export function IntakeChangeFiles() {
 
             {/* Medi-Span Change File */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-[#0066CC]">
+              <label className="text-sm font-semibold text-[#0C55B8]">
                 Medi-Span Change File <span className="text-destructive">*</span>
               </label>
               <input
@@ -232,7 +232,7 @@ export function IntakeChangeFiles() {
               {mediSpanFile ? (
                 <div className="flex items-center justify-between rounded-lg border border-border p-4">
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-[#00A758]" />
+                    <CheckCircle2 className="h-5 w-5 text-[#007000]" />
                     <div>
                       <p className="text-sm font-medium text-foreground">
                         {mediSpanFile.name}
@@ -257,8 +257,8 @@ export function IntakeChangeFiles() {
                   onDragLeave={handleDragLeave}
                   className={`flex h-24 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
                     dragOverTarget === "medispan"
-                      ? "border-[#0066CC] bg-blue-50/60 scale-[1.01]"
-                      : "border-input bg-muted/30 hover:border-[#0066CC] hover:bg-muted/50"
+                      ? "border-[#0C55B8] bg-blue-50/60 scale-[1.01]"
+                      : "border-input bg-muted/30 hover:border-[#0C55B8] hover:bg-muted/50"
                   }`}
                 >
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -274,7 +274,7 @@ export function IntakeChangeFiles() {
 
             {/* NDC Affected List */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-[#0066CC]">
+              <label className="text-sm font-semibold text-[#0C55B8]">
                 NDC Affected List <span className="text-destructive">*</span>
               </label>
               <input
@@ -287,7 +287,7 @@ export function IntakeChangeFiles() {
               {ndcFile ? (
                 <div className="flex items-center justify-between rounded-lg border border-border p-4">
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-[#00A758]" />
+                    <CheckCircle2 className="h-5 w-5 text-[#007000]" />
                     <div>
                       <p className="text-sm font-medium text-foreground">
                         {ndcFile.name}
@@ -312,8 +312,8 @@ export function IntakeChangeFiles() {
                   onDragLeave={handleDragLeave}
                   className={`flex h-24 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
                     dragOverTarget === "ndc"
-                      ? "border-[#0066CC] bg-blue-50/60 scale-[1.01]"
-                      : "border-input bg-muted/30 hover:border-[#0066CC] hover:bg-muted/50"
+                      ? "border-[#0C55B8] bg-blue-50/60 scale-[1.01]"
+                      : "border-input bg-muted/30 hover:border-[#0C55B8] hover:bg-muted/50"
                   }`}
                 >
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -342,7 +342,7 @@ export function IntakeChangeFiles() {
               {techBulletinFile ? (
                 <div className="flex items-center justify-between rounded-lg border border-border p-4">
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-[#00A758]" />
+                    <CheckCircle2 className="h-5 w-5 text-[#007000]" />
                     <div>
                       <p className="text-sm font-medium text-foreground">
                         {techBulletinFile.name}
@@ -367,8 +367,8 @@ export function IntakeChangeFiles() {
                   onDragLeave={handleDragLeave}
                   className={`flex h-32 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
                     dragOverTarget === "tech"
-                      ? "border-[#0066CC] bg-blue-50/60 scale-[1.01]"
-                      : "border-input bg-muted/30 hover:border-[#0066CC] hover:bg-muted/50"
+                      ? "border-[#0C55B8] bg-blue-50/60 scale-[1.01]"
+                      : "border-input bg-muted/30 hover:border-[#0C55B8] hover:bg-muted/50"
                   }`}
                 >
                   <FileText className="mb-2 h-8 w-8 text-muted-foreground" />
@@ -408,7 +408,7 @@ export function IntakeChangeFiles() {
               {priorCycleFile ? (
                 <div className="flex items-center justify-between rounded-lg border border-border p-4">
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-[#00A758]" />
+                    <CheckCircle2 className="h-5 w-5 text-[#007000]" />
                     <div>
                       <p className="text-sm font-medium text-foreground">
                         {priorCycleFile.name}
@@ -433,8 +433,8 @@ export function IntakeChangeFiles() {
                   onDragLeave={handleDragLeave}
                   className={`flex h-32 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
                     dragOverTarget === "prior"
-                      ? "border-[#0066CC] bg-blue-50/60 scale-[1.01]"
-                      : "border-input bg-muted/30 hover:border-[#0066CC] hover:bg-muted/50"
+                      ? "border-[#0C55B8] bg-blue-50/60 scale-[1.01]"
+                      : "border-input bg-muted/30 hover:border-[#0C55B8] hover:bg-muted/50"
                   }`}
                 >
                   <FileText className="mb-2 h-8 w-8 text-muted-foreground" />
@@ -469,7 +469,7 @@ export function IntakeChangeFiles() {
                   setCurrentStep(2)
                   toast.success("Files validated. Proceeding to Clean & Normalize.")
                 }}
-                className="bg-[#0066CC] text-white hover:bg-[#0055AA] px-6"
+                className="bg-[#0C55B8] text-white hover:bg-[#0A4A9E] px-6"
               >
                 Next: Clean & Normalize
               </Button>
@@ -543,7 +543,7 @@ export function IntakeChangeFiles() {
                 </div>
 
                 {/* Identify Existing GPIs */}
-                <div className="flex items-center justify-between rounded-lg bg-[#E6F7EF] px-4 py-5 -mx-4">
+                <div className="flex items-center justify-between rounded-lg bg-[#E8F5E9] px-4 py-5 -mx-4">
                   <div>
                     <p className="text-sm font-semibold text-foreground">
                       Identify Existing GPIs
@@ -561,7 +561,7 @@ export function IntakeChangeFiles() {
                 </div>
 
                 {/* Detect Split/Merge Scenarios */}
-                <div className="flex items-center justify-between rounded-lg bg-[#E6F7EF] px-4 py-5 -mx-4">
+                <div className="flex items-center justify-between rounded-lg bg-[#E8F5E9] px-4 py-5 -mx-4">
                   <div>
                     <p className="text-sm font-semibold text-foreground">
                       Detect Split/Merge Scenarios
@@ -588,15 +588,15 @@ export function IntakeChangeFiles() {
                 Processing Summary
               </h2>
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm text-[#0066CC] font-medium">
+                <p className="text-sm text-[#0C55B8] font-medium">
                   Original Rows: {originalRows.toLocaleString()}
                 </p>
                 <p className="text-sm text-foreground font-medium italic">
                   After Cleaning: {afterCleaning.toLocaleString()}
                 </p>
               </div>
-              <Progress value={(afterCleaning / originalRows) * 100} className="h-3 bg-[#E6F7EF]" />
-              <p className="text-xs text-[#00A758] mt-2">
+              <Progress value={(afterCleaning / originalRows) * 100} className="h-3 bg-[#E8F5E9]" />
+              <p className="text-xs text-[#007000] mt-2">
                 {removedRows.toLocaleString()} rows removed ({removedPercent}%)
               </p>
             </CardContent>
@@ -616,7 +616,7 @@ export function IntakeChangeFiles() {
                 setCurrentStep(3)
                 toast.success("Data cleaned. Proceeding to Map & Confirm.")
               }}
-              className="bg-[#0066CC] text-white hover:bg-[#0055AA] px-6"
+              className="bg-[#0C55B8] text-white hover:bg-[#0A4A9E] px-6"
             >
               Next: Map & Confirm
             </Button>
@@ -698,9 +698,9 @@ function Step3Content({
   }
 
   const changeTypeConfig: Record<string, { color: string; bg: string; badgeBg: string }> = {
-    Split: { color: "text-[#00A758]", bg: "bg-[#00A758]", badgeBg: "bg-[#E6F7EF]" },
+    Split: { color: "text-[#007000]", bg: "bg-[#007000]", badgeBg: "bg-[#E8F5E9]" },
     Merge: { color: "text-[#F59E0B]", bg: "bg-[#F59E0B]", badgeBg: "bg-amber-50" },
-    Move: { color: "text-[#0066CC]", bg: "bg-[#0066CC]", badgeBg: "bg-blue-50" },
+    Move: { color: "text-[#0C55B8]", bg: "bg-[#0C55B8]", badgeBg: "bg-blue-50" },
   }
 
   return (
@@ -708,11 +708,11 @@ function Step3Content({
       {/* Impact Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         {/* Total Affected NDCs - First */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#0066CC]">
+        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#0C55B8]">
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-muted-foreground">Affected NDCs</p>
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50">
-              <AlertTriangle className="h-4.5 w-4.5 text-[#0066CC]" />
+              <AlertTriangle className="h-4.5 w-4.5 text-[#0C55B8]" />
             </span>
           </div>
           <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.total.toLocaleString()}</p>
@@ -722,15 +722,15 @@ function Step3Content({
         </div>
 
         {/* Split NDCs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#00A758]">
+        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#007000]">
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-muted-foreground">Split NDCs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E6F7EF]">
-              <GitBranch className="h-4.5 w-4.5 text-[#00A758]" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E8F5E9]">
+              <GitBranch className="h-4.5 w-4.5 text-[#007000]" />
             </span>
           </div>
           <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.splitNdcs}</p>
-          <p className="text-xs text-[#00A758] mt-2 flex items-center gap-1">
+          <p className="text-xs text-[#007000] mt-2 flex items-center gap-1">
             {stats.total > 0 ? Math.round((stats.splitNdcs / stats.total) * 100) : 0}% of total
           </p>
         </div>
@@ -750,15 +750,15 @@ function Step3Content({
         </div>
 
         {/* Move NDCs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#0066CC]">
+        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#0C55B8]">
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-muted-foreground">Move NDCs</p>
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50">
-              <ArrowRightLeft className="h-4.5 w-4.5 text-[#0066CC]" />
+              <ArrowRightLeft className="h-4.5 w-4.5 text-[#0C55B8]" />
             </span>
           </div>
           <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.moveNdcs}</p>
-          <p className="text-xs text-[#0066CC] mt-2 flex items-center gap-1">
+          <p className="text-xs text-[#0C55B8] mt-2 flex items-center gap-1">
             {stats.total > 0 ? Math.round((stats.moveNdcs / stats.total) * 100) : 0}% of total
           </p>
         </div>
@@ -801,7 +801,7 @@ function Step3Content({
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-semibold text-foreground">GPI Mapping Table</h2>
               {activeFilterCount > 0 && (
-                <Badge className="bg-[#0066CC]/10 text-[#0066CC] font-semibold text-xs">
+                <Badge className="bg-[#0C55B8]/10 text-[#0C55B8] font-semibold text-xs">
                   {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
                 </Badge>
               )}
@@ -829,16 +829,16 @@ function Step3Content({
                         className="flex items-center gap-1.5 font-semibold text-muted-foreground uppercase tracking-wide text-[11px] hover:text-foreground transition-colors"
                       >
                         Old GPI
-                        <ChevronDown className={`h-3 w-3 transition-transform ${openFilter === "oldGpi" ? "rotate-180" : ""} ${filterOldGpi !== "All" ? "text-[#0066CC]" : ""}`} />
-                        {filterOldGpi !== "All" && <span className="w-1.5 h-1.5 rounded-full bg-[#0066CC]" />}
+                        <ChevronDown className={`h-3 w-3 transition-transform ${openFilter === "oldGpi" ? "rotate-180" : ""} ${filterOldGpi !== "All" ? "text-[#0C55B8]" : ""}`} />
+                        {filterOldGpi !== "All" && <span className="w-1.5 h-1.5 rounded-full bg-[#0C55B8]" />}
                       </button>
                       {openFilter === "oldGpi" && (
                         <div className="absolute top-full left-0 mt-1 z-20 w-52 rounded-lg border border-border bg-card shadow-lg py-1 max-h-52 overflow-y-auto">
-                          <button onClick={() => { setFilterOldGpi("All"); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterOldGpi === "All" ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                          <button onClick={() => { setFilterOldGpi("All"); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterOldGpi === "All" ? "font-semibold text-[#0C55B8] bg-blue-50/50" : "text-foreground"}`}>
                             All Old GPIs
                           </button>
                           {allOldGpis.map((gpi) => (
-                            <button key={gpi} onClick={() => { setFilterOldGpi(gpi); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs font-mono hover:bg-muted/50 transition-colors ${filterOldGpi === gpi ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                            <button key={gpi} onClick={() => { setFilterOldGpi(gpi); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs font-mono hover:bg-muted/50 transition-colors ${filterOldGpi === gpi ? "font-semibold text-[#0C55B8] bg-blue-50/50" : "text-foreground"}`}>
                               {gpi}
                             </button>
                           ))}
@@ -854,16 +854,16 @@ function Step3Content({
                         className="flex items-center gap-1.5 font-semibold text-muted-foreground uppercase tracking-wide text-[11px] hover:text-foreground transition-colors"
                       >
                         {'New GPI(s)'}
-                        <ChevronDown className={`h-3 w-3 transition-transform ${openFilter === "newGpi" ? "rotate-180" : ""} ${filterNewGpi !== "All" ? "text-[#0066CC]" : ""}`} />
-                        {filterNewGpi !== "All" && <span className="w-1.5 h-1.5 rounded-full bg-[#0066CC]" />}
+                        <ChevronDown className={`h-3 w-3 transition-transform ${openFilter === "newGpi" ? "rotate-180" : ""} ${filterNewGpi !== "All" ? "text-[#0C55B8]" : ""}`} />
+                        {filterNewGpi !== "All" && <span className="w-1.5 h-1.5 rounded-full bg-[#0C55B8]" />}
                       </button>
                       {openFilter === "newGpi" && (
                         <div className="absolute top-full left-0 mt-1 z-20 w-52 rounded-lg border border-border bg-card shadow-lg py-1 max-h-52 overflow-y-auto">
-                          <button onClick={() => { setFilterNewGpi("All"); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterNewGpi === "All" ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                          <button onClick={() => { setFilterNewGpi("All"); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterNewGpi === "All" ? "font-semibold text-[#0C55B8] bg-blue-50/50" : "text-foreground"}`}>
                             All New GPIs
                           </button>
                           {allNewGpis.map((gpi) => (
-                            <button key={gpi} onClick={() => { setFilterNewGpi(gpi); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs font-mono hover:bg-muted/50 transition-colors ${filterNewGpi === gpi ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                            <button key={gpi} onClick={() => { setFilterNewGpi(gpi); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs font-mono hover:bg-muted/50 transition-colors ${filterNewGpi === gpi ? "font-semibold text-[#0C55B8] bg-blue-50/50" : "text-foreground"}`}>
                               {gpi}
                             </button>
                           ))}
@@ -880,16 +880,16 @@ function Step3Content({
                         className="flex items-center gap-1.5 font-semibold text-muted-foreground uppercase tracking-wide text-[11px] hover:text-foreground transition-colors"
                       >
                         Change Type
-                        <ChevronDown className={`h-3 w-3 transition-transform ${openFilter === "changeType" ? "rotate-180" : ""} ${filterChangeType !== "All" ? "text-[#0066CC]" : ""}`} />
-                        {filterChangeType !== "All" && <span className="w-1.5 h-1.5 rounded-full bg-[#0066CC]" />}
+                        <ChevronDown className={`h-3 w-3 transition-transform ${openFilter === "changeType" ? "rotate-180" : ""} ${filterChangeType !== "All" ? "text-[#0C55B8]" : ""}`} />
+                        {filterChangeType !== "All" && <span className="w-1.5 h-1.5 rounded-full bg-[#0C55B8]" />}
                       </button>
                       {openFilter === "changeType" && (
                         <div className="absolute top-full left-0 mt-1 z-20 w-40 rounded-lg border border-border bg-card shadow-lg py-1">
-                          <button onClick={() => { setFilterChangeType("All"); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterChangeType === "All" ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                          <button onClick={() => { setFilterChangeType("All"); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterChangeType === "All" ? "font-semibold text-[#0C55B8] bg-blue-50/50" : "text-foreground"}`}>
                             All Types
                           </button>
                           {allChangeTypes.map((ct) => (
-                            <button key={ct} onClick={() => { setFilterChangeType(ct); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterChangeType === ct ? "font-semibold text-[#0066CC] bg-blue-50/50" : "text-foreground"}`}>
+                            <button key={ct} onClick={() => { setFilterChangeType(ct); setOpenFilter(null) }} className={`w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors ${filterChangeType === ct ? "font-semibold text-[#0C55B8] bg-blue-50/50" : "text-foreground"}`}>
                               {ct}
                             </button>
                           ))}
@@ -943,7 +943,7 @@ function Step3Content({
                     <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground text-sm">
                       <Filter className="h-5 w-5 mx-auto mb-2 text-muted-foreground/50" />
                       No records match the current filters.
-                      <button onClick={clearAllFilters} className="text-[#0066CC] hover:underline ml-1">Clear filters</button>
+                      <button onClick={clearAllFilters} className="text-[#0C55B8] hover:underline ml-1">Clear filters</button>
                     </td>
                   </tr>
                 )}
@@ -973,11 +973,11 @@ function Step3Content({
           <Button
             variant="outline"
             onClick={() => toast.success("Draft saved successfully")}
-            className="px-6 border-[#0066CC] text-[#0066CC] hover:bg-blue-50"
+            className="px-6 border-[#0C55B8] text-[#0C55B8] hover:bg-blue-50"
           >
             Save Draft
           </Button>
-          <Button onClick={onReset} className="bg-[#00A758] text-white hover:bg-[#008C48] px-6">
+          <Button onClick={onReset} className="bg-[#002677] text-white hover:bg-[#001B5E] px-6">
             Confirm & Process
           </Button>
         </div>

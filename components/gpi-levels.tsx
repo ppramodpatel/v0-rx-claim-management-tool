@@ -182,10 +182,10 @@ export function GPILevels() {
                         i < GPI_LEVELS.length - 1 ? "border-r border-white/20" : ""
                       } ${
                         isActive
-                          ? "bg-[#3B6CB5] text-white"
+                          ? "bg-[#0C55B8] text-white"
                           : isBelow
-                            ? "bg-[#4A7DC7] text-white"
-                            : "bg-[#E8ECF0] text-muted-foreground"
+                            ? "bg-[#1A6BD4] text-white"
+                            : "bg-[#EDF0F7] text-muted-foreground"
                       }`}
                       title={`Level ${level.level}: ${level.description}`}
                     >
@@ -213,13 +213,13 @@ export function GPILevels() {
                   <span>Selected through Level {hierarchyLevel} &middot; {GPI_LEVELS.filter((g) => g.level > hierarchyLevel).length} levels wildcarded</span>
                 </div>
                 <div className="flex gap-1.5">
-                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={() => { selectAll(); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
+                  <Button size="sm" className="bg-[#0C55B8] text-white hover:bg-[#0A4A9E] text-[10px] h-6 px-2" onClick={() => { selectAll(); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
                     All
                   </Button>
-                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={() => { selectRange(2, 14); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
+                  <Button size="sm" className="bg-[#0C55B8] text-white hover:bg-[#0A4A9E] text-[10px] h-6 px-2" onClick={() => { selectRange(2, 14); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
                     2-14
                   </Button>
-                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={() => { selectRange(4, 12); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
+                  <Button size="sm" className="bg-[#0C55B8] text-white hover:bg-[#0A4A9E] text-[10px] h-6 px-2" onClick={() => { selectRange(4, 12); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
                     4-12
                   </Button>
                   <Button size="sm" className="bg-red-500 text-white hover:bg-red-600 text-[10px] h-6 px-2" onClick={clearAll}>
@@ -235,7 +235,7 @@ export function GPILevels() {
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-base font-semibold">Team Selection</CardTitle>
-                <Badge variant="outline" className="text-[10px] font-medium border-[#0066CC]/30 text-[#0066CC] bg-[#0066CC]/5">
+                <Badge variant="outline" className="text-[10px] font-medium border-[#0C55B8]/30 text-[#0C55B8] bg-[#0C55B8]/5">
                   {selectedTeams.length} selected
                 </Badge>
               </div>
@@ -318,9 +318,9 @@ export function GPILevels() {
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-[#0066CC] mt-1.5 shrink-0" />
+                <span className="h-2 w-2 rounded-full bg-[#0C55B8] mt-1.5 shrink-0" />
                 <div>
-                  <p className="text-sm font-semibold text-[#0066CC]">Name Changes</p>
+                  <p className="text-sm font-semibold text-[#0C55B8]">Name Changes</p>
                   <p className="text-xs text-muted-foreground">GPIs with updated therapeutic classifications</p>
                 </div>
               </div>
@@ -340,8 +340,8 @@ export function GPILevels() {
             </CardHeader>
             {perListOverrides && (
               <CardContent className="space-y-4">
-                <div className="rounded-md bg-[#0066CC]/5 border border-[#0066CC]/20 px-4 py-2.5">
-                  <p className="text-xs text-[#0066CC]">
+                <div className="rounded-md bg-[#0C55B8]/5 border border-[#0C55B8]/20 px-4 py-2.5">
+                  <p className="text-xs text-[#0C55B8]">
                     <span className="font-semibold">Scenario 1.5:</span> Different lists can have different precision requirements. Override the default wildcard level for specific lists.
                   </p>
                 </div>
@@ -392,14 +392,14 @@ export function GPILevels() {
             <CardContent className="space-y-4">
               {/* Configuration Summary */}
               <div className="rounded-md border border-border bg-secondary/30 p-3.5 space-y-1.5">
-                <h4 className="text-xs font-semibold text-[#0066CC] mb-2">
+                <h4 className="text-xs font-semibold text-[#0C55B8] mb-2">
                   {useTeamDefaults ? "Team Default Configuration" : "Wildcard Configuration"}
                 </h4>
                 {useTeamDefaults ? (
                   <>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Mode:</span>
-                      <span className="font-semibold text-[#00A758]">Team Default</span>
+                      <span className="font-semibold text-[#007000]">Team Default</span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Teams:</span>
@@ -414,7 +414,7 @@ export function GPILevels() {
                       <span className="font-semibold text-muted-foreground">Managed by team</span>
                     </div>
                     <div className="mt-2 pt-2 border-t border-border">
-                      <p className="text-[11px] text-[#00A758] font-medium">All wildcard and mapping settings are inherited from the selected team defaults.</p>
+                      <p className="text-[11px] text-[#007000] font-medium">All wildcard and mapping settings are inherited from the selected team defaults.</p>
                     </div>
                   </>
                 ) : (
@@ -425,7 +425,7 @@ export function GPILevels() {
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Wildcard Level:</span>
-                      <span className="font-semibold text-[#0066CC]">Level {defaultWildcardLevel}</span>
+                      <span className="font-semibold text-[#0C55B8]">Level {defaultWildcardLevel}</span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Teams:</span>
@@ -433,7 +433,7 @@ export function GPILevels() {
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Mode:</span>
-                      <span className="font-semibold text-[#0066CC]">{oneToOneMapping ? "One-to-One (Level 14)" : "Wildcarding"}</span>
+                      <span className="font-semibold text-[#0C55B8]">{oneToOneMapping ? "One-to-One (Level 14)" : "Wildcarding"}</span>
                     </div>
                   </>
                 )}
@@ -474,13 +474,13 @@ export function GPILevels() {
                 <div className="text-xs">
                   <span className="text-muted-foreground">Total Matches:</span>
                 </div>
-                <span className="text-xs font-semibold text-[#0066CC]">20 GPIs</span>
+                <span className="text-xs font-semibold text-[#0C55B8]">20 GPIs</span>
               </div>
               <div className="flex justify-between">
                 <div className="text-xs">
                   <span className="text-muted-foreground">Total NDCs:</span>
                 </div>
-                <span className="text-xs font-semibold text-[#0066CC]">{totalNDCs.toLocaleString()} NDCs</span>
+                <span className="text-xs font-semibold text-[#0C55B8]">{totalNDCs.toLocaleString()} NDCs</span>
               </div>
             </CardContent>
           </Card>

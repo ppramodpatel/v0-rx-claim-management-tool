@@ -463,7 +463,7 @@ export function NDCImpactAnalysis() {
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-semibold text-foreground">NDC Impact Analysis</h1>
-        <p className="text-sm text-[#0066CC] mt-1">
+        <p className="text-sm text-[#0C55B8] mt-1">
           Analyze NDC movement between GPIs and assess coverage impacts
         </p>
       </div>
@@ -517,9 +517,9 @@ export function NDCImpactAnalysis() {
                     Select NDCs <span className="text-muted-foreground font-normal">({selectedNdcs.filter((n) => availableNdcs.some((a) => a.ndc === n)).length}/{availableNdcs.length})</span>
                   </label>
                   <div className="flex gap-1.5">
-                    <button onClick={selectAllNdcs} className="text-[10px] text-[#0066CC] hover:underline">All</button>
+                    <button onClick={selectAllNdcs} className="text-[10px] text-[#0C55B8] hover:underline">All</button>
                     <span className="text-[10px] text-muted-foreground">/</span>
-                    <button onClick={deselectAllNdcs} className="text-[10px] text-[#0066CC] hover:underline">None</button>
+                    <button onClick={deselectAllNdcs} className="text-[10px] text-[#0C55B8] hover:underline">None</button>
                   </div>
                 </div>
                 <div className="border border-border rounded-md max-h-36 overflow-y-auto">
@@ -553,14 +553,14 @@ export function NDCImpactAnalysis() {
                 return (
                   <div className="grid grid-cols-2 gap-2">
                     <Button
-                      className="bg-[#00A758] hover:bg-[#008C48] text-white font-medium text-xs h-8"
+                      className="bg-[#002677] hover:bg-[#001B5E] text-white font-medium text-xs h-8"
                       disabled={noSelection}
                       onClick={handleAnalyze}
                     >
                       <Play className="mr-1.5 h-3.5 w-3.5" /> Analyze
                     </Button>
                     <Button
-                      className="bg-[#0066CC] hover:bg-[#0055AA] text-white font-medium text-xs h-8"
+                      className="bg-[#0C55B8] hover:bg-[#0A4A9E] text-white font-medium text-xs h-8"
                       disabled={noSelection}
                       onClick={handleVerify}
                     >
@@ -697,7 +697,7 @@ export function NDCImpactAnalysis() {
                                 <div className="grid grid-cols-3 gap-4">
                                   {/* Current State Detail */}
                                   <div className="space-y-1.5">
-                                    <p className="text-[10px] font-semibold text-[#0066CC] flex items-center gap-1">
+                                    <p className="text-[10px] font-semibold text-[#0C55B8] flex items-center gap-1">
                                       <Zap className="h-3 w-3" /> CURRENT STATE
                                     </p>
                                     <p className="text-[10px] text-muted-foreground">{ndc.currentState.description}</p>
@@ -716,7 +716,7 @@ export function NDCImpactAnalysis() {
 
                                   {/* New State Detail */}
                                   <div className="space-y-1.5">
-                                    <p className="text-[10px] font-semibold text-[#00A758] flex items-center gap-1">
+                                    <p className="text-[10px] font-semibold text-[#007000] flex items-center gap-1">
                                       <ArrowRight className="h-3 w-3" /> NEW STATE (PROJECTED)
                                     </p>
                                     <p className="text-[10px] text-muted-foreground">{ndc.newState.description}</p>
@@ -788,7 +788,7 @@ export function NDCImpactAnalysis() {
               </Button>
               <Button
                 variant="outline"
-                className="h-7 text-xs px-3 border-[#00A758]/30 text-[#00A758] hover:bg-[#00A758]/5 hover:text-[#00A758]"
+                className="h-7 text-xs px-3 border-[#007000]/30 text-[#007000] hover:bg-[#007000]/5 hover:text-[#007000]"
                 onClick={() => toast.success("Exporting analysis results as Excel...")}
               >
                 <FileSpreadsheet className="mr-1.5 h-3 w-3" /> Excel

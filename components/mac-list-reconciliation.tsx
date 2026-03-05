@@ -90,10 +90,10 @@ export function MACListReconciliation() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Affected</p>
-                <p className="text-2xl font-bold text-[#0066CC] mt-1">{affectedNDCs}</p>
+                <p className="text-2xl font-bold text-[#0C55B8] mt-1">{affectedNDCs}</p>
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50">
-                <ArrowUpDown className="h-5 w-5 text-[#0066CC]" />
+                <ArrowUpDown className="h-5 w-5 text-[#0C55B8]" />
               </div>
             </div>
           </CardContent>
@@ -130,7 +130,7 @@ export function MACListReconciliation() {
           <CardContent className="p-4">
             <div>
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Resolution Progress</p>
-              <p className="text-2xl font-bold text-[#00A758] mt-1">{resolvedPct}%</p>
+              <p className="text-2xl font-bold text-[#007000] mt-1">{resolvedPct}%</p>
               <Progress value={resolvedPct} className="mt-2 h-1.5" />
             </div>
           </CardContent>
@@ -217,7 +217,7 @@ export function MACListReconciliation() {
                       <span className="font-mono text-[11px] text-muted-foreground">{conflict.oldGPI}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="font-mono text-[11px] text-[#00A758]">{conflict.newGPI}</span>
+                      <span className="font-mono text-[11px] text-[#007000]">{conflict.newGPI}</span>
                     </td>
                     <td className="px-4 py-3 text-right">
                       <span className="font-mono text-xs">${conflict.currentMAC.toFixed(2)}</span>
@@ -259,7 +259,7 @@ export function MACListReconciliation() {
                             ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-50"
                             : conflict.riskLevel === "Medium"
                             ? "bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-50"
-                            : "bg-[#E6F7EF] text-[#00A758] border-[#00A758]/20 hover:bg-[#E6F7EF]"
+                            : "bg-[#E8F5E9] text-[#007000] border-[#007000]/20 hover:bg-[#E8F5E9]"
                         }
                       >
                         {conflict.riskLevel}
@@ -269,7 +269,7 @@ export function MACListReconciliation() {
                       <Badge
                         className={
                           conflict.status === "Resolved"
-                            ? "bg-[#E6F7EF] text-[#00A758] hover:bg-[#E6F7EF]"
+                            ? "bg-[#E8F5E9] text-[#007000] hover:bg-[#E8F5E9]"
                             : "bg-amber-50 text-amber-600 hover:bg-amber-50"
                         }
                       >
@@ -295,7 +295,7 @@ export function MACListReconciliation() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2 text-xs text-[#00A758]"
+                            className="h-7 px-2 text-xs text-[#007000]"
                             onClick={() => toast.success(`Accepted suggested MAC for ${conflict.drugName}`)}
                           >
                             Accept
