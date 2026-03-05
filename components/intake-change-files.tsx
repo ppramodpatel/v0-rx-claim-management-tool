@@ -20,53 +20,55 @@ type UploadedFile = {
   size: string
 }
 
-const gpiMappingData = [
-  {
-    oldGpi: "65200820001020",
-    newGpis: ["65200820001030", "65200820001040"],
-    changeType: "Split",
-    impactedNdcCount: 47,
-    confidence: "High",
-    notes: "Split based on dosage form differentiation",
-  },
-  {
-    oldGpi: "27100015001510",
-    newGpis: ["27100015001520"],
-    changeType: "Move",
-    impactedNdcCount: 134,
-    confidence: "High",
-    notes: "Therapeutic reclassification",
-  },
-  {
-    oldGpi: "49280030201020",
-    newGpis: ["49280030201010"],
-    changeType: "Merge",
-    impactedNdcCount: 23,
-    confidence: "Medium",
-    notes: "Consolidation of similar products",
-  },
-  {
-    oldGpi: "58200010001010",
-    newGpis: ["58200010002010"],
-    changeType: "Move",
-    impactedNdcCount: 89,
-    confidence: "High",
-    notes: "Updated classification standard",
-  },
-  {
-    oldGpi: "72400050505050",
-    newGpis: ["72400050505060", "72400050505070"],
-    changeType: "Split",
-    impactedNdcCount: 56,
-    confidence: "High",
-    notes: "Strength-based differentiation",
-  },
+type NdcMapping = {
+  ndc: string
+  oldGpi: string
+  newGpi: string
+  changeType: "Split" | "Merge" | "Move"
+}
+
+const ndcMappingData: NdcMapping[] = [
+  // Merge scenario: multiple old GPIs -> single new GPI
+  { ndc: "00517117101", oldGpi: "38900040002030", newGpi: "38000032002040", changeType: "Merge" },
+  { ndc: "00517117110", oldGpi: "38900040002030", newGpi: "38000032002040", changeType: "Merge" },
+  { ndc: "00517303001", oldGpi: "38900040002060", newGpi: "38000032002040", changeType: "Merge" },
+  // Split scenario: single old GPI -> multiple new GPIs
+  { ndc: "00065903573", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split" },
+  { ndc: "00065904072", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split" },
+  { ndc: "00065904390", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split" },
+  { ndc: "00065904590", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split" },
+  { ndc: "00065914172", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split" },
+  { ndc: "00065914272", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split" },
+  { ndc: "00065915072", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split" },
+  { ndc: "00065915073", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split" },
+  { ndc: "00065915272", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split" },
+  { ndc: "00065915273", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split" },
+  // Move scenario: 1-to-1 reclassification
+  { ndc: "00093310556", oldGpi: "27100015001510", newGpi: "27100015001520", changeType: "Move" },
+  { ndc: "00093310605", oldGpi: "27100015001510", newGpi: "27100015001520", changeType: "Move" },
+  { ndc: "00093311001", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move" },
 ]
 
 const changeTypeColors: Record<string, string> = {
   Split: "text-[#00A758]",
   Move: "text-[#0066CC]",
   Merge: "text-[#F59E0B]",
+}
+
+const changeTypeBgColors: Record<string, string> = {
+  Split: "bg-[#E6F7EF]",
+  Move: "bg-blue-50",
+  Merge: "bg-amber-50",
+}
+
+// Helper to compute summary stats from NDC data
+function computeSummary(data: NdcMapping[]) {
+  const mergeNdcs = data.filter((r) => r.changeType === "Merge").length
+  const splitNdcs = data.filter((r) => r.changeType === "Split").length
+  const moveNdcs = data.filter((r) => r.changeType === "Move").length
+  const uniqueOldGpis = new Set(data.map((r) => r.oldGpi)).size
+  const uniqueNewGpis = new Set(data.map((r) => r.newGpi)).size
+  return { total: data.length, mergeNdcs, splitNdcs, moveNdcs, uniqueOldGpis, uniqueNewGpis }
 }
 
 export function IntakeChangeFiles() {
@@ -561,80 +563,118 @@ export function IntakeChangeFiles() {
       {/* Step 3: Map & Confirm */}
       {currentStep === 3 && (
         <>
+          {/* Summary Cards */}
+          {(() => {
+            const stats = computeSummary(ndcMappingData)
+            return (
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+                <Card>
+                  <CardContent className="p-4 text-center">
+                    <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Total Impacted NDCs</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4 text-center">
+                    <p className="text-2xl font-bold text-[#00A758]">{stats.splitNdcs}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Split NDCs</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4 text-center">
+                    <p className="text-2xl font-bold text-[#F59E0B]">{stats.mergeNdcs}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Merge NDCs</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4 text-center">
+                    <p className="text-2xl font-bold text-[#0066CC]">{stats.moveNdcs}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Move NDCs</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4 text-center">
+                    <p className="text-2xl font-bold text-foreground">{stats.uniqueOldGpis}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Unique Old GPIs</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4 text-center">
+                    <p className="text-2xl font-bold text-foreground">{stats.uniqueNewGpis}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Unique New GPIs</p>
+                  </CardContent>
+                </Card>
+              </div>
+            )
+          })()}
+
           <Card>
             <CardContent className="p-8">
               <h2 className="text-lg font-semibold text-foreground mb-6">
-                GPI Mapping Table
+                GPI Mapping Table &mdash; Impacted NDCs
               </h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-[13px]">
                   <thead>
-                    <tr className="border-b border-border">
+                    <tr className="border-b-2 border-border">
+                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-xs">
+                        NDC
+                      </th>
                       <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-xs">
                         Old GPI
                       </th>
                       <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-xs">
-                        New GPI(s)
+                        New GPI
                       </th>
                       <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-xs">
                         Change Type
                       </th>
-                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-xs">
-                        Impacted NDC Count
-                      </th>
-                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-xs">
-                        Confidence
-                      </th>
-                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-xs">
-                        Notes
-                      </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {gpiMappingData.map((row, idx) => (
-                      <tr
-                        key={idx}
-                        className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
-                      >
-                        <td className="px-4 py-3 font-mono text-foreground">
-                          {row.oldGpi}
-                        </td>
-                        <td className="px-4 py-3 font-mono text-foreground">
-                          {row.newGpis.map((gpi, i) => (
-                            <div key={i}>{gpi}</div>
-                          ))}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span
-                            className={`font-semibold ${changeTypeColors[row.changeType] || "text-foreground"}`}
-                          >
-                            {row.changeType}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-center text-foreground">
-                          {row.impactedNdcCount}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge
-                            className={
-                              row.confidence === "High"
-                                ? "bg-[#E6F7EF] text-[#00A758] hover:bg-[#E6F7EF]"
-                                : row.confidence === "Medium"
-                                  ? "bg-amber-50 text-amber-600 hover:bg-amber-50"
-                                  : "bg-red-50 text-red-600 hover:bg-red-50"
-                            }
-                          >
-                            {row.confidence}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground max-w-[240px]">
-                          {row.notes}
-                        </td>
-                      </tr>
-                    ))}
+                    {ndcMappingData.map((row, idx) => {
+                      // Add a visual separator between change type groups
+                      const prevRow = idx > 0 ? ndcMappingData[idx - 1] : null
+                      const isNewGroup =
+                        prevRow &&
+                        (prevRow.changeType !== row.changeType ||
+                          (row.changeType === "Merge" && prevRow.newGpi !== row.newGpi) ||
+                          (row.changeType === "Split" && prevRow.oldGpi !== row.oldGpi))
+
+                      return (
+                        <tr
+                          key={idx}
+                          className={`border-b border-border last:border-0 hover:bg-muted/30 transition-colors ${
+                            isNewGroup ? "border-t-2 border-t-border" : ""
+                          }`}
+                        >
+                          <td className="px-4 py-2.5 font-mono text-foreground">
+                            {row.ndc}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-foreground">
+                            {row.oldGpi}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-foreground">
+                            {row.newGpi}
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <Badge
+                              className={`${changeTypeBgColors[row.changeType]} ${changeTypeColors[row.changeType]} hover:${changeTypeBgColors[row.changeType]} font-semibold`}
+                            >
+                              {row.changeType}
+                            </Badge>
+                          </td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>
+              <p className="text-xs text-muted-foreground mt-4">
+                Showing {ndcMappingData.length} impacted NDCs across{" "}
+                {new Set(ndcMappingData.map((r) => r.oldGpi)).size} old GPIs and{" "}
+                {new Set(ndcMappingData.map((r) => r.newGpi)).size} new GPIs
+              </p>
             </CardContent>
           </Card>
 
