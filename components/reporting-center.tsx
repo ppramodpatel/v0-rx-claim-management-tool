@@ -1053,11 +1053,11 @@ export function ReportingCenter() {
                         <SelectTrigger className="mt-1.5"><SelectValue placeholder="All Levels" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">All Levels</SelectItem>
-                          <SelectItem value="2">GPI-2 (Group)</SelectItem>
-                          <SelectItem value="4">GPI-4 (Class)</SelectItem>
-                          <SelectItem value="6">GPI-6 (Sub-Class)</SelectItem>
-                          <SelectItem value="8">GPI-8 (Base Name)</SelectItem>
-                          <SelectItem value="10">GPI-10 (Name Extension)</SelectItem>
+                          <SelectItem value="2">GPI-2 (Drug Group)</SelectItem>
+                          <SelectItem value="4">GPI-4 (Drug Class)</SelectItem>
+                          <SelectItem value="6">GPI-6 (Drug Subclass)</SelectItem>
+                          <SelectItem value="8">GPI-8 (Drug Name)</SelectItem>
+                          <SelectItem value="10">GPI-10 (Drug Name Extension)</SelectItem>
                           <SelectItem value="12">GPI-12 (Dosage Form)</SelectItem>
                           <SelectItem value="14">GPI-14 (Strength)</SelectItem>
                         </SelectContent>
