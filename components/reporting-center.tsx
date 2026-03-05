@@ -60,6 +60,22 @@ const REPORT_TYPES: ReportType[] = [
   },
 ]
 
+const APPLICATION_OPTIONS = [
+  "Plan GPI Options",
+  "Member Prior Authorization",
+  "Preferred Formulary GPI",
+  "GPI Add/Name Update (Does not use From/Thru)",
+  "Prior Authorization GPI Lists",
+  "Network GPI Lists",
+  "DUR User Override Lists",
+  "Multi-Ingredient Compound GPI Lists",
+  "GPI Lists",
+  "Contingent Therapy Schedule",
+  "MAC List",
+  "RxInterACT Tables",
+  "RxAuth Tables",
+]
+
 const RECENT_REPORTS = [
   {
     id: "1",
@@ -93,17 +109,16 @@ const RECENT_REPORTS = [
 
 export function ReportingCenter() {
   const [selectedReport, setSelectedReport] = useState<string>("pre-load")
-  const [carrier, setCarrier] = useState("all")
-  const [book, setBook] = useState("all")
-  const [category, setCategory] = useState("all")
-  const [volumeTier, setVolumeTier] = useState("all")
+  const [application, setApplication] = useState("all")
+  const [carrierIdFrom, setCarrierIdFrom] = useState("")
+  const [carrierIdThru, setCarrierIdThru] = useState("")
+  const [listIdFrom, setListIdFrom] = useState("")
+  const [listIdThru, setListIdThru] = useState("")
+  const [algorithmFrom, setAlgorithmFrom] = useState("")
+  const [algorithmThru, setAlgorithmThru] = useState("")
   const [gpiLevel, setGpiLevel] = useState("all")
 
   const selectedReportData = REPORT_TYPES.find((r) => r.id === selectedReport)
-
-  const getReportSummaryLabel = (id: string) => {
-    return REPORT_TYPES.find((r) => r.id === id)?.title || ""
-  }
 
   return (
     <div className="space-y-6">
@@ -119,7 +134,138 @@ export function ReportingCenter() {
       <div className="flex gap-6 items-start">
         {/* Left Column */}
         <div className="flex-1 space-y-6">
-          {/* Select Report Type */}
+
+          {/* Report Filters - Now on top */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-semibold flex items-center gap-2">
+                <Filter className="h-4 w-4 text-muted-foreground" />
+                Report Filters
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-5">
+                {/* Row 1: Application (full width) */}
+                <div>
+                  <Label className="text-xs font-medium text-foreground">Application</Label>
+                  <Select value={application} onValueChange={setApplication}>
+                    <SelectTrigger className="mt-1.5">
+                      <SelectValue placeholder="Select Application" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Applications</SelectItem>
+                      {APPLICATION_OPTIONS.map((opt) => (
+                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Row 2: Carrier ID - From / Through */}
+                <div>
+                  <Label className="text-xs font-medium text-foreground">Carrier ID</Label>
+                  <div className="grid grid-cols-2 gap-4 mt-1.5">
+                    <div>
+                      <Label className="text-[11px] text-muted-foreground">From</Label>
+                      <Input
+                        placeholder="From Carrier ID"
+                        value={carrierIdFrom}
+                        onChange={(e) => setCarrierIdFrom(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-[11px] text-muted-foreground">Through</Label>
+                      <Input
+                        placeholder="Through Carrier ID"
+                        value={carrierIdThru}
+                        onChange={(e) => setCarrierIdThru(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 3: List ID - From / Through */}
+                <div>
+                  <Label className="text-xs font-medium text-foreground">List ID</Label>
+                  <div className="grid grid-cols-2 gap-4 mt-1.5">
+                    <div>
+                      <Label className="text-[11px] text-muted-foreground">From</Label>
+                      <Input
+                        placeholder="From List ID"
+                        value={listIdFrom}
+                        onChange={(e) => setListIdFrom(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-[11px] text-muted-foreground">Through</Label>
+                      <Input
+                        placeholder="Through List ID"
+                        value={listIdThru}
+                        onChange={(e) => setListIdThru(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 4: Algorithm - From / Through */}
+                <div>
+                  <Label className="text-xs font-medium text-foreground">Algorithm</Label>
+                  <div className="grid grid-cols-2 gap-4 mt-1.5">
+                    <div>
+                      <Label className="text-[11px] text-muted-foreground">From</Label>
+                      <Input
+                        placeholder="From Algorithm"
+                        value={algorithmFrom}
+                        onChange={(e) => setAlgorithmFrom(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-[11px] text-muted-foreground">Through</Label>
+                      <Input
+                        placeholder="Through Algorithm"
+                        value={algorithmThru}
+                        onChange={(e) => setAlgorithmThru(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 5: Date Range & GPI Level */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-xs font-medium text-foreground">Date Range</Label>
+                    <Input type="date" className="mt-1.5" />
+                  </div>
+                  <div>
+                    <Label className="text-xs font-medium text-foreground">GPI Level</Label>
+                    <Select value={gpiLevel} onValueChange={setGpiLevel}>
+                      <SelectTrigger className="mt-1.5">
+                        <SelectValue placeholder="All Levels" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Levels</SelectItem>
+                        <SelectItem value="2">GPI-2 (Group)</SelectItem>
+                        <SelectItem value="4">GPI-4 (Class)</SelectItem>
+                        <SelectItem value="6">GPI-6 (Sub-Class)</SelectItem>
+                        <SelectItem value="8">GPI-8 (Base Name)</SelectItem>
+                        <SelectItem value="10">GPI-10 (Name Extension)</SelectItem>
+                        <SelectItem value="12">GPI-12 (Dosage Form)</SelectItem>
+                        <SelectItem value="14">GPI-14 (Strength)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Select Report Type - Now below filters */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-semibold">Select Report Type</CardTitle>
@@ -150,111 +296,6 @@ export function ReportingCenter() {
                   </button>
                 )
               })}
-            </CardContent>
-          </Card>
-
-          {/* Report Filters */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold flex items-center gap-2">
-                <Filter className="h-4 w-4 text-muted-foreground" />
-                Report Filters
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-4">
-                {/* Carrier */}
-                <div>
-                  <Label className="text-xs font-medium text-foreground">Carrier</Label>
-                  <Select value={carrier} onValueChange={setCarrier}>
-                    <SelectTrigger className="mt-1.5">
-                      <SelectValue placeholder="All Carriers" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Carriers</SelectItem>
-                      <SelectItem value="aetna">Aetna</SelectItem>
-                      <SelectItem value="cigna">Cigna</SelectItem>
-                      <SelectItem value="uhc">UnitedHealthcare</SelectItem>
-                      <SelectItem value="anthem">Anthem</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Book of Business */}
-                <div>
-                  <Label className="text-xs font-medium text-foreground">Book of Business</Label>
-                  <Select value={book} onValueChange={setBook}>
-                    <SelectTrigger className="mt-1.5">
-                      <SelectValue placeholder="All Books" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Books</SelectItem>
-                      <SelectItem value="commercial">Commercial</SelectItem>
-                      <SelectItem value="medicare">Medicare</SelectItem>
-                      <SelectItem value="medicaid">Medicaid</SelectItem>
-                      <SelectItem value="exchange">Exchange</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Coverage Category */}
-                <div>
-                  <Label className="text-xs font-medium text-foreground">Coverage Category</Label>
-                  <Select value={category} onValueChange={setCategory}>
-                    <SelectTrigger className="mt-1.5">
-                      <SelectValue placeholder="All Categories" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Categories</SelectItem>
-                      <SelectItem value="brand">Brand</SelectItem>
-                      <SelectItem value="generic">Generic</SelectItem>
-                      <SelectItem value="specialty">Specialty</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* NDC Volume Tier */}
-                <div>
-                  <Label className="text-xs font-medium text-foreground">NDC Volume Tier</Label>
-                  <Select value={volumeTier} onValueChange={setVolumeTier}>
-                    <SelectTrigger className="mt-1.5">
-                      <SelectValue placeholder="All Volumes" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Volumes</SelectItem>
-                      <SelectItem value="high">High Volume</SelectItem>
-                      <SelectItem value="medium">Medium Volume</SelectItem>
-                      <SelectItem value="low">Low Volume</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Date Range */}
-                <div>
-                  <Label className="text-xs font-medium text-foreground">Date Range</Label>
-                  <Input type="date" className="mt-1.5" />
-                </div>
-
-                {/* GPI Level */}
-                <div>
-                  <Label className="text-xs font-medium text-foreground">GPI Level</Label>
-                  <Select value={gpiLevel} onValueChange={setGpiLevel}>
-                    <SelectTrigger className="mt-1.5">
-                      <SelectValue placeholder="All Levels" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Levels</SelectItem>
-                      <SelectItem value="2">GPI-2 (Group)</SelectItem>
-                      <SelectItem value="4">GPI-4 (Class)</SelectItem>
-                      <SelectItem value="6">GPI-6 (Sub-Class)</SelectItem>
-                      <SelectItem value="8">GPI-8 (Base Name)</SelectItem>
-                      <SelectItem value="10">GPI-10 (Name Extension)</SelectItem>
-                      <SelectItem value="12">GPI-12 (Dosage Form)</SelectItem>
-                      <SelectItem value="14">GPI-14 (Strength)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
             </CardContent>
           </Card>
 
@@ -333,25 +374,37 @@ export function ReportingCenter() {
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Selected Type:</span>
                   <span className="font-medium text-foreground text-right">
-                    {getReportSummaryLabel(selectedReport)}
+                    {selectedReportData?.title || ""}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Carrier:</span>
-                  <span className="font-medium text-foreground">
-                    {carrier === "all" ? "All" : carrier}
+                  <span className="text-muted-foreground">Application:</span>
+                  <span className="font-medium text-foreground text-right max-w-[180px] truncate">
+                    {application === "all" ? "All" : application}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Book:</span>
+                  <span className="text-muted-foreground">Carrier ID:</span>
                   <span className="font-medium text-foreground">
-                    {book === "all" ? "All" : book}
+                    {carrierIdFrom || carrierIdThru
+                      ? `${carrierIdFrom || "*"} - ${carrierIdThru || "*"}`
+                      : "All"}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Category:</span>
+                  <span className="text-muted-foreground">List ID:</span>
                   <span className="font-medium text-foreground">
-                    {category === "all" ? "All" : category}
+                    {listIdFrom || listIdThru
+                      ? `${listIdFrom || "*"} - ${listIdThru || "*"}`
+                      : "All"}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Algorithm:</span>
+                  <span className="font-medium text-foreground">
+                    {algorithmFrom || algorithmThru
+                      ? `${algorithmFrom || "*"} - ${algorithmThru || "*"}`
+                      : "All"}
                   </span>
                 </div>
               </div>
