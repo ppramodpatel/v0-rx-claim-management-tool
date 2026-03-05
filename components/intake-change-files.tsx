@@ -12,6 +12,10 @@ import {
   FileText,
   X,
   Upload,
+  GitBranch,
+  GitMerge,
+  ArrowRightLeft,
+  AlertTriangle,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -25,28 +29,29 @@ type NdcMapping = {
   oldGpi: string
   newGpi: string
   changeType: "Split" | "Merge" | "Move"
+  notes: string
 }
 
 const ndcMappingData: NdcMapping[] = [
   // Merge scenario: multiple old GPIs -> single new GPI
-  { ndc: "00517117101", oldGpi: "38900040002030", newGpi: "38000032002040", changeType: "Merge" },
-  { ndc: "00517117110", oldGpi: "38900040002030", newGpi: "38000032002040", changeType: "Merge" },
-  { ndc: "00517303001", oldGpi: "38900040002060", newGpi: "38000032002040", changeType: "Merge" },
+  { ndc: "00517117101", oldGpi: "38900040002030", newGpi: "38000032002040", changeType: "Merge", notes: "Therapeutic class consolidation" },
+  { ndc: "00517117110", oldGpi: "38900040002030", newGpi: "38000032002040", changeType: "Merge", notes: "Therapeutic class consolidation" },
+  { ndc: "00517303001", oldGpi: "38900040002060", newGpi: "38000032002040", changeType: "Merge", notes: "Dosage form consolidation" },
   // Split scenario: single old GPI -> multiple new GPIs
-  { ndc: "00065903573", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split" },
-  { ndc: "00065904072", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split" },
-  { ndc: "00065904390", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split" },
-  { ndc: "00065904590", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split" },
-  { ndc: "00065914172", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split" },
-  { ndc: "00065914272", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split" },
-  { ndc: "00065915072", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split" },
-  { ndc: "00065915073", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split" },
-  { ndc: "00065915272", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split" },
-  { ndc: "00065915273", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split" },
+  { ndc: "00065903573", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split", notes: "Therapeutic reclassification" },
+  { ndc: "00065904072", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split", notes: "Therapeutic reclassification" },
+  { ndc: "00065904390", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split", notes: "Therapeutic reclassification" },
+  { ndc: "00065904590", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split", notes: "Therapeutic reclassification" },
+  { ndc: "00065914172", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split", notes: "Strength-based reclassification" },
+  { ndc: "00065914272", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split", notes: "Strength-based reclassification" },
+  { ndc: "00065915072", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split", notes: "Strength-based reclassification" },
+  { ndc: "00065915073", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split", notes: "Route of administration change" },
+  { ndc: "00065915272", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split", notes: "Route of administration change" },
+  { ndc: "00065915273", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split", notes: "Route of administration change" },
   // Move scenario: 1-to-1 reclassification
-  { ndc: "00093310556", oldGpi: "27100015001510", newGpi: "27100015001520", changeType: "Move" },
-  { ndc: "00093310605", oldGpi: "27100015001510", newGpi: "27100015001520", changeType: "Move" },
-  { ndc: "00093311001", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move" },
+  { ndc: "00093310556", oldGpi: "27100015001510", newGpi: "27100015001520", changeType: "Move", notes: "Subclass update per Medi-Span" },
+  { ndc: "00093310605", oldGpi: "27100015001510", newGpi: "27100015001520", changeType: "Move", notes: "Subclass update per Medi-Span" },
+  { ndc: "00093311001", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move", notes: "Therapeutic equivalence revision" },
 ]
 
 // Helper to compute summary stats from NDC data
@@ -650,225 +655,127 @@ function Step3Content({
   onReset: () => void
 }) {
   const stats = useMemo(() => computeSummary(ndcMappingData), [])
+  const highRiskCount = useMemo(
+    () => ndcMappingData.filter((r) => r.changeType === "Split" || r.changeType === "Merge").length,
+    []
+  )
 
-  const splitRows = useMemo(() => ndcMappingData.filter((r) => r.changeType === "Split"), [])
-  const mergeRows = useMemo(() => ndcMappingData.filter((r) => r.changeType === "Merge"), [])
-  const moveRows = useMemo(() => ndcMappingData.filter((r) => r.changeType === "Move"), [])
+  const changeTypeConfig: Record<string, { color: string; bg: string; badgeBg: string }> = {
+    Split: { color: "text-[#00A758]", bg: "bg-[#00A758]", badgeBg: "bg-[#E6F7EF]" },
+    Merge: { color: "text-[#F59E0B]", bg: "bg-[#F59E0B]", badgeBg: "bg-amber-50" },
+    Move: { color: "text-[#0066CC]", bg: "bg-[#0066CC]", badgeBg: "bg-blue-50" },
+  }
 
   return (
     <>
-      {/* Impact Summary - kept as-is */}
+      {/* Impact Summary - Card-based layout matching reference */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Split NDCs Card */}
+        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#00A758]">
+          <div className="flex items-start justify-between">
+            <p className="text-sm font-medium text-muted-foreground">Split NDCs</p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E6F7EF]">
+              <GitBranch className="h-4.5 w-4.5 text-[#00A758]" />
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.splitNdcs}</p>
+          <p className="text-xs text-[#00A758] mt-2 flex items-center gap-1">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 3v8M4 6l3-3 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            {stats.total > 0 ? Math.round((stats.splitNdcs / stats.total) * 100) : 0}% of total
+          </p>
+        </div>
+
+        {/* Merge NDCs Card */}
+        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#F59E0B]">
+          <div className="flex items-start justify-between">
+            <p className="text-sm font-medium text-muted-foreground">Merge NDCs</p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50">
+              <GitMerge className="h-4.5 w-4.5 text-[#F59E0B]" />
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.mergeNdcs}</p>
+          <p className="text-xs text-[#F59E0B] mt-2 flex items-center gap-1">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 3v8M4 6l3-3 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            {stats.total > 0 ? Math.round((stats.mergeNdcs / stats.total) * 100) : 0}% of total
+          </p>
+        </div>
+
+        {/* Move NDCs Card */}
+        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#0066CC]">
+          <div className="flex items-start justify-between">
+            <p className="text-sm font-medium text-muted-foreground">Move NDCs</p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50">
+              <ArrowRightLeft className="h-4.5 w-4.5 text-[#0066CC]" />
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.moveNdcs}</p>
+          <p className="text-xs text-[#0066CC] mt-2 flex items-center gap-1">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            {'Low risk'}
+          </p>
+        </div>
+
+        {/* Total Affected NDCs Card */}
+        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#EF4444]">
+          <div className="flex items-start justify-between">
+            <p className="text-sm font-medium text-muted-foreground">Affected NDCs</p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50">
+              <AlertTriangle className="h-4.5 w-4.5 text-[#EF4444]" />
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.total.toLocaleString()}</p>
+          <p className="text-xs text-[#EF4444] mt-2 flex items-center gap-1">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 11V3M4 8l3 3 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            {highRiskCount} high risk
+          </p>
+        </div>
+      </div>
+
+      {/* GPI Mapping Table - Single unified table */}
       <Card>
         <CardContent className="p-6">
-          <h2 className="text-lg font-semibold text-foreground mb-4">Impact Summary</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-foreground">GPI Mapping Table</h2>
+            <span className="text-xs text-muted-foreground">
+              {ndcMappingData.length} records &middot; {stats.uniqueOldGpis} Old GPIs &middot; {stats.uniqueNewGpis} New GPIs
+            </span>
+          </div>
+          <div className="overflow-x-auto border border-border rounded-lg">
+            <table className="w-full text-[13px]">
               <thead>
                 <tr className="border-b-2 border-border bg-secondary/50">
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Metric</th>
-                  <th className="px-4 py-3 text-right font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Count</th>
-                  <th className="px-4 py-3 text-right font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">% of Total</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Status</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Old GPI</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">New GPI(s)</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Impacted NDC</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Change Type</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Notes</th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-border bg-secondary/20 font-semibold">
-                  <td className="px-4 py-2.5 text-foreground">Total Impacted NDCs</td>
-                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{stats.total}</td>
-                  <td className="px-4 py-2.5 text-right font-mono text-foreground">100%</td>
-                  <td className="px-4 py-2.5">
-                    <span className="inline-block w-full max-w-[120px] h-2 rounded-full bg-foreground/20" />
-                  </td>
-                </tr>
-                <tr className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                  <td className="px-4 py-2.5 text-foreground flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#00A758]" />
-                    Split NDCs
-                  </td>
-                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-[#00A758]">{stats.splitNdcs}</td>
-                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{stats.total > 0 ? Math.round((stats.splitNdcs / stats.total) * 100) : 0}%</td>
-                  <td className="px-4 py-2.5">
-                    <div className="w-full max-w-[120px] h-2 rounded-full bg-secondary overflow-hidden">
-                      <div className="h-full bg-[#00A758] rounded-full" style={{ width: `${stats.total > 0 ? (stats.splitNdcs / stats.total) * 100 : 0}%` }} />
-                    </div>
-                  </td>
-                </tr>
-                <tr className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                  <td className="px-4 py-2.5 text-foreground flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
-                    Merge NDCs
-                  </td>
-                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-[#F59E0B]">{stats.mergeNdcs}</td>
-                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{stats.total > 0 ? Math.round((stats.mergeNdcs / stats.total) * 100) : 0}%</td>
-                  <td className="px-4 py-2.5">
-                    <div className="w-full max-w-[120px] h-2 rounded-full bg-secondary overflow-hidden">
-                      <div className="h-full bg-[#F59E0B] rounded-full" style={{ width: `${stats.total > 0 ? (stats.mergeNdcs / stats.total) * 100 : 0}%` }} />
-                    </div>
-                  </td>
-                </tr>
-                <tr className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                  <td className="px-4 py-2.5 text-foreground flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#0066CC]" />
-                    Move NDCs
-                  </td>
-                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-[#0066CC]">{stats.moveNdcs}</td>
-                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{stats.total > 0 ? Math.round((stats.moveNdcs / stats.total) * 100) : 0}%</td>
-                  <td className="px-4 py-2.5">
-                    <div className="w-full max-w-[120px] h-2 rounded-full bg-secondary overflow-hidden">
-                      <div className="h-full bg-[#0066CC] rounded-full" style={{ width: `${stats.total > 0 ? (stats.moveNdcs / stats.total) * 100 : 0}%` }} />
-                    </div>
-                  </td>
-                </tr>
-                <tr className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                  <td className="px-4 py-2.5 text-foreground">Unique Old GPIs</td>
-                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-foreground">{stats.uniqueOldGpis}</td>
-                  <td className="px-4 py-2.5 text-right text-muted-foreground text-xs">--</td>
-                  <td className="px-4 py-2.5 text-muted-foreground text-xs">Source GPIs</td>
-                </tr>
-                <tr className="hover:bg-muted/30 transition-colors">
-                  <td className="px-4 py-2.5 text-foreground">Unique New GPIs</td>
-                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-foreground">{stats.uniqueNewGpis}</td>
-                  <td className="px-4 py-2.5 text-right text-muted-foreground text-xs">--</td>
-                  <td className="px-4 py-2.5 text-muted-foreground text-xs">Target GPIs</td>
-                </tr>
+                {ndcMappingData.map((row, idx) => {
+                  const cfg = changeTypeConfig[row.changeType]
+                  return (
+                    <tr
+                      key={`${row.ndc}-${idx}`}
+                      className="border-b border-border/50 last:border-0 hover:bg-muted/30 transition-colors"
+                    >
+                      <td className="px-4 py-2.5 font-mono text-foreground">{row.oldGpi}</td>
+                      <td className={`px-4 py-2.5 font-mono font-medium ${cfg.color}`}>{row.newGpi}</td>
+                      <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
+                      <td className="px-4 py-2.5">
+                        <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
+                          {row.changeType}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-2.5 text-muted-foreground text-xs max-w-[220px]">{row.notes}</td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
         </CardContent>
       </Card>
-
-      {/* Split GPI Table */}
-      {splitRows.length > 0 && (
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E6F7EF]">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#00A758]" />
-              </span>
-              <h2 className="text-lg font-semibold text-foreground">Split GPI Mappings</h2>
-              <Badge className="bg-[#E6F7EF] text-[#00A758] font-semibold text-xs">
-                {splitRows.length} NDCs
-              </Badge>
-            </div>
-            <div className="overflow-x-auto border border-border rounded-lg">
-              <table className="w-full text-[13px]">
-                <thead>
-                  <tr className="border-b-2 border-border bg-[#E6F7EF]/40">
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">#</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">NDC</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Old GPI</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">New GPI</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Change Type</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {splitRows.map((row, idx) => (
-                    <tr key={`split-${row.ndc}`} className="border-b border-border/50 last:border-0 hover:bg-[#E6F7EF]/20 transition-colors">
-                      <td className="px-4 py-2.5 text-muted-foreground text-xs">{idx + 1}</td>
-                      <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
-                      <td className="px-4 py-2.5 font-mono text-foreground">{row.oldGpi}</td>
-                      <td className="px-4 py-2.5 font-mono text-[#00A758] font-medium">{row.newGpi}</td>
-                      <td className="px-4 py-2.5">
-                        <Badge className="bg-[#E6F7EF] text-[#00A758] font-semibold text-xs">Split</Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Merge GPI Table */}
-      {mergeRows.length > 0 && (
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-50">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
-              </span>
-              <h2 className="text-lg font-semibold text-foreground">Merge GPI Mappings</h2>
-              <Badge className="bg-amber-50 text-[#F59E0B] font-semibold text-xs">
-                {mergeRows.length} NDCs
-              </Badge>
-            </div>
-            <div className="overflow-x-auto border border-border rounded-lg">
-              <table className="w-full text-[13px]">
-                <thead>
-                  <tr className="border-b-2 border-border bg-amber-50/40">
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">#</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">NDC</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Old GPI</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">New GPI</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Change Type</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {mergeRows.map((row, idx) => (
-                    <tr key={`merge-${row.ndc}`} className="border-b border-border/50 last:border-0 hover:bg-amber-50/20 transition-colors">
-                      <td className="px-4 py-2.5 text-muted-foreground text-xs">{idx + 1}</td>
-                      <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
-                      <td className="px-4 py-2.5 font-mono text-foreground">{row.oldGpi}</td>
-                      <td className="px-4 py-2.5 font-mono text-[#F59E0B] font-medium">{row.newGpi}</td>
-                      <td className="px-4 py-2.5">
-                        <Badge className="bg-amber-50 text-[#F59E0B] font-semibold text-xs">Merge</Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Move GPI Table */}
-      {moveRows.length > 0 && (
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-50">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#0066CC]" />
-              </span>
-              <h2 className="text-lg font-semibold text-foreground">Move GPI Mappings</h2>
-              <Badge className="bg-blue-50 text-[#0066CC] font-semibold text-xs">
-                {moveRows.length} NDCs
-              </Badge>
-            </div>
-            <div className="overflow-x-auto border border-border rounded-lg">
-              <table className="w-full text-[13px]">
-                <thead>
-                  <tr className="border-b-2 border-border bg-blue-50/40">
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">#</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">NDC</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Old GPI</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">New GPI</th>
-                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Change Type</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {moveRows.map((row, idx) => (
-                    <tr key={`move-${row.ndc}`} className="border-b border-border/50 last:border-0 hover:bg-blue-50/20 transition-colors">
-                      <td className="px-4 py-2.5 text-muted-foreground text-xs">{idx + 1}</td>
-                      <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
-                      <td className="px-4 py-2.5 font-mono text-foreground">{row.oldGpi}</td>
-                      <td className="px-4 py-2.5 font-mono text-[#0066CC] font-medium">{row.newGpi}</td>
-                      <td className="px-4 py-2.5">
-                        <Badge className="bg-blue-50 text-[#0066CC] font-semibold text-xs">Move</Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      <p className="text-xs text-muted-foreground">
-        Showing {ndcMappingData.length} total impacted NDCs: {splitRows.length} Split, {mergeRows.length} Merge, {moveRows.length} Move
-      </p>
 
       {/* Review Notes */}
       <Card>
