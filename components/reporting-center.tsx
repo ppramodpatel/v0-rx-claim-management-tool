@@ -129,33 +129,37 @@ const REPORT_SCHEMAS: Record<string, { title: string; subtitle: string; columns:
     ],
   },
   RCGCD002WA: {
-    title: "Member Prior Authorization (Added)",
-    subtitle: "MEMBER PRIOR AUTHORIZATIONS THAT MAY BE ADDED",
+    title: "Member Prior Authorization",
+    subtitle: "RECORDS TO BE UPDATED",
     columns: [
-      { key: "listName", label: "Carrier ID", mono: true },
+      { key: "carrierId", label: "Carrier ID", mono: true },
+      { key: "accountId", label: "Account ID", mono: true },
+      { key: "groupId", label: "Group ID", mono: true },
+      { key: "memberId", label: "Member ID", mono: true },
+      { key: "priorAuthNumber", label: "Prior Auth Number", mono: true },
       { key: "existingGpiId", label: "Existing GPI ID", mono: true },
-      { key: "gpiName", label: "GPI Name", maxW: "180px" },
-      { key: "msc", label: "Auth Type", center: true, mono: true },
       { key: "effectiveDate", label: "Eff. Date", mono: true },
       { key: "termedDate", label: "Termed Date", mono: true },
-      { key: "sts", label: "Sts", center: true },
+      { key: "reasonCode", label: "Reason Code", center: true, mono: true },
+      { key: "agentCode", label: "Agent Code", center: true, mono: true },
       { key: "newGpiId", label: "New GPI ID", mono: true },
-      { key: "newGpiName", label: "New Auth Description", maxW: "220px" },
     ],
   },
   RCGCD002WT: {
-    title: "Member Prior Authorization (Termed)",
-    subtitle: "MEMBER PRIOR AUTHORIZATIONS THAT MAY BE TERMED",
+    title: "Member Prior Authorization",
+    subtitle: "TERMED RECORDS TO BE UPDATED",
     columns: [
-      { key: "listName", label: "Carrier ID", mono: true },
+      { key: "carrierId", label: "Carrier ID", mono: true },
+      { key: "accountId", label: "Account ID", mono: true },
+      { key: "groupId", label: "Group ID", mono: true },
+      { key: "memberId", label: "Member ID", mono: true },
+      { key: "priorAuthNumber", label: "Prior Auth Number", mono: true },
       { key: "existingGpiId", label: "Existing GPI ID", mono: true },
-      { key: "gpiName", label: "GPI Name", maxW: "180px" },
-      { key: "msc", label: "Auth Type", center: true, mono: true },
       { key: "effectiveDate", label: "Eff. Date", mono: true },
       { key: "termedDate", label: "Termed Date", mono: true },
-      { key: "sts", label: "Sts", center: true },
+      { key: "reasonCode", label: "Reason Code", center: true, mono: true },
+      { key: "agentCode", label: "Agent Code", center: true, mono: true },
       { key: "newGpiId", label: "New GPI ID", mono: true },
-      { key: "newGpiName", label: "Term Reason", maxW: "220px" },
     ],
   },
   RCGCD003W: {
@@ -262,8 +266,33 @@ function getSchemaForReport(reportCode: string) {
 
 type ReportRowGeneric = Record<string, string> & { impactedNdcs: string[] }
 
+function buildMemberPAData(reportCode: string): ReportRowGeneric[] {
+  const isTermed = reportCode === "RCGCD002WT"
+  return [
+    // Carrier: 1656 (from WA report)
+    { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "84200007302000", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: isTermed ? "PA" : "OD", agentCode: isTermed ? "A" : "h", newGpiId: "84200007302000", impactedNdcs: ["67467018300", "67467018310"] },
+    { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802000", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: isTermed ? "PA" : "OD", agentCode: isTermed ? "A" : "h", newGpiId: "96525052802000", impactedNdcs: ["96525052800"] },
+    { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802900", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: isTermed ? "PA" : "OD", agentCode: isTermed ? "A" : "h", newGpiId: "96525052802900", impactedNdcs: ["96525052801"] },
+    { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "81259905400320", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: isTermed ? "PA" : "OD", agentCode: isTermed ? "A" : "h", newGpiId: "81259905400320", impactedNdcs: ["00065903573", "00065904072"] },
+    // Carrier: BAM (from WT report)
+    { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: isTermed ? "AA" : "OD", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901", "00591216910"] },
+    // Carrier: HCRGASA (from WT report)
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "84200007302000", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "84200007302000", impactedNdcs: ["67467018300"] },
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802000", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802000", impactedNdcs: ["96525052800"] },
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802900", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802900", impactedNdcs: ["96525052801"] },
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "81259905400320", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "81259905400320", impactedNdcs: ["00065903573"] },
+    // Carrier: TEST (from WT report)
+    { carrierId: "TEST", accountId: "ACC_TEST_1", groupId: "GRP_TEST_1", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: isTermed ? "AA" : "OD", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901"] },
+  ]
+}
+
 function buildReportData(reportCode: string): ReportRowGeneric[] {
-  // base data reused across report types
+  // Return report-specific data for Member Prior Authorization
+  if (reportCode === "RCGCD002WA" || reportCode === "RCGCD002WT") {
+    return buildMemberPAData(reportCode)
+  }
+
+  // base data reused across other report types
   const baseRows: ReportRowGeneric[] = [
     { listName: "*AAAAAAAAA", existingGpiId: "66109902200320", gpiName: "DICLOFENAC W/ MISOPROSTOL", msc: "*", effectiveDate: "11/11/02", termedDate: "", sts: "y", newGpiId: "66109902200620", newGpiName: "DICLOFENAC W/ MISOPROSTOL TAB DELAYED RELEASE 50-0.2 MG", impactedNdcs: ["00025151131", "00025151161", "00591345530"] },
     { listName: "*AAAAAAAAA", existingGpiId: "66109902200330", gpiName: "DICLOFENAC W/ MISOPROSTOL", msc: "*", effectiveDate: "11/11/02", termedDate: "", sts: "y", newGpiId: "66109902200630", newGpiName: "DICLOFENAC W/ MISOPROSTOL TAB DELAYED RELEASE 75-0.2 MG", impactedNdcs: ["00025152131", "00025152161"] },
@@ -349,12 +378,16 @@ function InlineReportViewer({
   application,
   listIdFrom,
   listIdThru,
+  carrierIdFrom,
+  carrierIdThru,
   onClose,
 }: {
   reportCode: string
   application: string
   listIdFrom: string
   listIdThru: string
+  carrierIdFrom: string
+  carrierIdThru: string
   onClose: () => void
 }) {
   const schema = useMemo(() => getSchemaForReport(reportCode), [reportCode])
@@ -410,8 +443,21 @@ function InlineReportViewer({
   const now = new Date()
   const timestamp = `${now.toLocaleDateString("en-US")} ${now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
   const totalNdcs = filteredRows.reduce((acc, r) => acc + r.impactedNdcs.length, 0)
+  const isMemberPA = reportCode.startsWith("RCGCD002")
   const firstColKey = schema.columns[0]?.key || "listName"
   const uniqueLists = new Set(filteredRows.map((r) => r[firstColKey])).size
+  const groupLabel = isMemberPA ? "Carriers" : "Lists"
+
+  // Compute per-carrier subtotals for Member PA reports
+  const carrierSubtotals = useMemo(() => {
+    if (!isMemberPA) return new Map<string, number>()
+    const map = new Map<string, number>()
+    for (const row of filteredRows) {
+      const cid = row.carrierId || ""
+      map.set(cid, (map.get(cid) || 0) + 1)
+    }
+    return map
+  }, [filteredRows, isMemberPA])
 
   const hasActiveFilters = Object.values(filters).some((v) => v !== "")
 
@@ -486,15 +532,15 @@ function InlineReportViewer({
           </div>
           <div className="flex justify-between mt-2 text-xs font-mono text-gray-400">
             <span>{schema.subtitle}</span>
-            <span>From: {listIdFrom || "BEGINNING"} &bull; To: {listIdThru || "END"}</span>
+            <span>{isMemberPA ? `From Carrier ID: ${carrierIdFrom || "BEGINNING"} To Carrier ID: ${carrierIdThru || "END"}` : `From: ${listIdFrom || "BEGINNING"} \u2022 To: ${listIdThru || "END"}`}</span>
           </div>
         </div>
 
         {/* Stats strip */}
         <div className="flex items-center gap-6 px-4 py-2.5 bg-secondary/60 border-b border-border text-xs">
           <span className="font-semibold text-foreground">{filteredRows.length} Records</span>
-          <span className="text-muted-foreground">{uniqueLists} Lists</span>
-          <span className="text-muted-foreground">{totalNdcs} Impacted NDCs</span>
+          <span className="text-muted-foreground">{uniqueLists} {groupLabel}</span>
+          <span className="text-muted-foreground">{isMemberPA ? `${filteredRows.length} Prior Authorizations` : `${totalNdcs} Impacted NDCs`}</span>
           {hasActiveFilters && (
             <button
               onClick={() => setFilters({ ...emptyFilters })}
@@ -551,17 +597,19 @@ function InlineReportViewer({
                   const globalIdx = (currentPage - 1) * ROWS_PER_PAGE + idx
                   const isExpanded = expandedRows.has(globalIdx)
                   const prevRow = idx > 0 ? paginatedRows[idx - 1] : null
-                  const isNewList = !prevRow || prevRow[firstColKey] !== row[firstColKey]
+                  const isNewGroup = !prevRow || prevRow[firstColKey] !== row[firstColKey]
+                  const nextRow = idx < paginatedRows.length - 1 ? paginatedRows[idx + 1] : null
+                  const isLastInGroup = !nextRow || nextRow[firstColKey] !== row[firstColKey]
                   const rows: React.ReactNode[] = []
 
-                  if (isNewList && idx !== 0) {
+                  if (isNewGroup && idx !== 0 && !isMemberPA) {
                     rows.push(
                       <tr key={`sep-${globalIdx}`}><td colSpan={schema.columns.length + 2} className="h-[2px] bg-[#00A758]/20" /></tr>
                     )
                   }
 
                   rows.push(
-                    <tr key={`row-${globalIdx}`} className={`border-b border-border/50 hover:bg-blue-50/40 transition-colors cursor-pointer ${isNewList ? "bg-secondary/20" : ""}`} onClick={() => toggleExpand(globalIdx)}>
+                    <tr key={`row-${globalIdx}`} className={`border-b border-border/50 hover:bg-blue-50/40 transition-colors cursor-pointer ${isNewGroup ? "bg-secondary/20" : ""}`} onClick={() => toggleExpand(globalIdx)}>
                       <td className="px-2 py-1.5 text-center">
                         <button className="text-muted-foreground hover:text-foreground">
                           {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -570,15 +618,15 @@ function InlineReportViewer({
                       {schema.columns.map((col, ci) => {
                         const val = row[col.key] || ""
                         const isFirst = ci === 0
-                        const isSts = col.key === "sts"
+                        const isSts = col.key === "sts" || col.key === "reasonCode" || col.key === "agentCode"
                         const isNewGpi = col.key === "newGpiId"
                         return (
                           <td
                             key={col.key}
-                            className={`px-2 py-1.5 whitespace-nowrap ${col.center ? "text-center" : ""} ${col.mono ? "font-mono" : ""} ${col.maxW ? `max-w-[${col.maxW}] truncate` : ""} ${isFirst && isNewList ? "font-semibold" : ""} ${isSts ? "" : isNewGpi ? "text-[#0066CC] font-semibold" : "text-foreground"}`}
+                            className={`px-2 py-1.5 whitespace-nowrap ${col.center ? "text-center" : ""} ${col.mono ? "font-mono" : ""} ${col.maxW ? `max-w-[${col.maxW}] truncate` : ""} ${isFirst && isNewGroup ? "font-semibold" : ""} ${isSts ? "" : isNewGpi ? "text-[#0066CC] font-semibold" : "text-foreground"}`}
                             title={col.maxW ? val : undefined}
                           >
-                            {isFirst ? (isNewList ? val : "") : isSts ? (
+                            {isFirst ? (isNewGroup ? val : "") : isSts ? (
                               <span className={`font-bold ${STS_COLORS[val] || "text-foreground"}`}>{val}</span>
                             ) : val}
                           </td>
@@ -608,12 +656,38 @@ function InlineReportViewer({
                     )
                   }
 
+                  // Add subtotal for the last carrier group on the last row of the page
+                  if (isMemberPA && isLastInGroup) {
+                    const currentCarrier = row[firstColKey]
+                    const subtotal = carrierSubtotals.get(currentCarrier) || 0
+                    rows.push(
+                      <tr key={`subtotal-end-${globalIdx}`} className="bg-[#F59E0B]/5 border-b-2 border-[#F59E0B]/30">
+                        <td></td>
+                        <td colSpan={schema.columns.length + 1} className="px-3 py-2 text-xs font-semibold text-foreground">
+                          Carrier <span className="font-mono font-bold">{currentCarrier}</span> Number of Prior Authorizations
+                          <span className="ml-3 font-mono font-bold text-[#0066CC]">{subtotal}</span>
+                        </td>
+                      </tr>
+                    )
+                  }
+
                   return rows
                 })
               )}
             </tbody>
           </table>
         </div>
+
+        {/* Grand total for Member PA reports */}
+        {isMemberPA && filteredRows.length > 0 && (
+          <div className="flex items-center gap-3 px-4 py-2.5 bg-[#0066CC]/5 border-t-2 border-[#0066CC]/30">
+            <span className="text-xs font-bold text-foreground">
+              Number of Prior Authorizations
+            </span>
+            <span className="text-sm font-mono font-bold text-[#0066CC]">{filteredRows.length}</span>
+            <span className="text-xs text-muted-foreground font-mono ml-auto">{'** END OF REPORT **'}</span>
+          </div>
+        )}
 
         {/* Footer with pagination */}
         <div className="flex items-center justify-between px-4 py-2.5 bg-secondary/50 border-t-2 border-border">
@@ -961,6 +1035,8 @@ export function ReportingCenter() {
           application={generatedReport.application}
           listIdFrom={listIdFrom}
           listIdThru={listIdThru}
+          carrierIdFrom={carrierIdFrom}
+          carrierIdThru={carrierIdThru}
           onClose={() => setGeneratedReport(null)}
         />
       )}
