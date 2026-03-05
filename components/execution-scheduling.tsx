@@ -4,345 +4,459 @@ import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
-  Plus,
-  Search,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  Play,
   CalendarDays,
   Clock,
-  Play,
-  Pause,
-  Edit,
-  Trash2,
-  Eye,
-  RefreshCw,
-  CheckCircle,
+  Shield,
+  Radio,
   AlertTriangle,
-  Timer,
+  FileText,
+  Mail,
+  FlaskConical,
+  ShieldAlert,
+  Lock,
+  Activity,
+  Bell,
+  Flag,
+  OctagonX,
 } from "lucide-react"
-import { scheduledExecutions } from "@/lib/mock-data"
 import { toast } from "sonner"
 
-function getTimeUntil(dateStr: string) {
-  const target = new Date(dateStr)
-  const now = new Date()
-  const diff = target.getTime() - now.getTime()
-  if (diff <= 0) return "Overdue"
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
-  if (days > 0) return `${days}d ${hours}h`
-  return `${hours}h`
-}
+const PROFILES = [
+  { name: "Aetna Q1 2026 Standard", carrier: "Aetna", gpis: 1247, duration: "~5 minutes" },
+  { name: "UnitedHealth Medicare Annual", carrier: "UnitedHealthcare", gpis: 3521, duration: "~12 minutes" },
+  { name: "BCBS Regional Update", carrier: "BCBS", gpis: 892, duration: "~3 minutes" },
+  { name: "Cigna MAC List Sync", carrier: "Cigna", gpis: 1580, duration: "~6 minutes" },
+  { name: "Humana Wildcard Level 8", carrier: "Humana", gpis: 2134, duration: "~8 minutes" },
+]
+
+const DAYS_OF_WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+const SCHEDULED_JOBS = [
+  {
+    id: "1",
+    name: "Aetna Q1 2026 Standard",
+    status: "active" as const,
+    nextRun: "2/4/2026 02:00 AM",
+    frequency: "Daily",
+  },
+  {
+    id: "2",
+    name: "UnitedHealth Medicare Annual",
+    status: "active" as const,
+    nextRun: "2/7/2026 01:00 AM",
+    frequency: "Weekly",
+  },
+  {
+    id: "3",
+    name: "BCBS Regional Update",
+    status: "paused" as const,
+    nextRun: "3/1/2026 03:00 AM",
+    frequency: "Monthly",
+  },
+]
 
 export function ExecutionScheduling() {
-  const [searchTerm, setSearchTerm] = useState("")
+  const [selectedProfile, setSelectedProfile] = useState(PROFILES[0].name)
+  const [executionType, setExecutionType] = useState<"now" | "schedule">("schedule")
+  const [frequency, setFrequency] = useState("Weekly")
+  const [time, setTime] = useState("02:00")
+  const [selectedDays, setSelectedDays] = useState<string[]>(["Mon"])
 
-  const filteredSchedules = scheduledExecutions.filter((s) =>
-    s.profileName.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  // Execution Options
+  const [generateAudit, setGenerateAudit] = useState(true)
+  const [sendEmail, setSendEmail] = useState(true)
+  const [dryRun, setDryRun] = useState(false)
+  const [preventDisruptive, setPreventDisruptive] = useState(true)
 
-  const activeCount = scheduledExecutions.filter((s) => s.status === "Active").length
-  const pausedCount = scheduledExecutions.filter((s) => s.status === "Paused").length
+  // Configuration Lock-down
+  const [enableLockdown, setEnableLockdown] = useState(true)
+  const [cutoffTime, setCutoffTime] = useState("72")
+
+  // Medi-Span DataFacts Monitoring
+  const [monitorDataFacts, setMonitorDataFacts] = useState(true)
+  const [alertUnexpected, setAlertUnexpected] = useState(true)
+  const [flagStructural, setFlagStructural] = useState(true)
+  const [haltCritical, setHaltCritical] = useState(false)
+
+  const profile = PROFILES.find((p) => p.name === selectedProfile) || PROFILES[0]
+
+  const toggleDay = (day: string) => {
+    setSelectedDays((prev) =>
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+    )
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-foreground">Execution & Scheduling</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Schedule and monitor automated execution runs across environments
-          </p>
-        </div>
-        <Button
-          className="bg-[#00A758] text-white hover:bg-[#008C48]"
-          onClick={() => toast.info("Schedule new execution modal would open")}
-        >
-          <Plus className="mr-2 h-4 w-4" /> Schedule New Execution
-        </Button>
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-semibold text-foreground">Execution & Scheduling</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Execute GPI reclassification jobs immediately or schedule for future runs
+        </p>
       </div>
 
-      {/* KPI Tiles */}
-      <div className="grid grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Total Schedules</p>
-                <p className="text-2xl font-bold text-foreground mt-1">{scheduledExecutions.length}</p>
+      {/* Two Column Layout */}
+      <div className="flex gap-6 items-start">
+        {/* Left Column - Configuration */}
+        <div className="flex-1 space-y-5 min-w-0">
+          {/* Select Profile */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-semibold">Select Profile</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Select value={selectedProfile} onValueChange={setSelectedProfile}>
+                <SelectTrigger className="h-9">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PROFILES.map((p) => (
+                    <SelectItem key={p.name} value={p.name}>
+                      {p.name} ({p.carrier})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <div className="flex gap-6 text-xs text-muted-foreground pt-1">
+                <div>
+                  <span className="text-muted-foreground">Carriers:</span>{" "}
+                  <span className="font-medium text-foreground">{profile.carrier}</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Estimated GPIs:</span>{" "}
+                  <span className="font-semibold text-foreground">{profile.gpis.toLocaleString()}</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Estimated Duration:</span>{" "}
+                  <span className="font-medium text-foreground">{profile.duration}</span>
+                </div>
               </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F7EF]">
-                <CalendarDays className="h-5 w-5 text-[#00A758]" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Active</p>
-                <p className="text-2xl font-bold text-[#00A758] mt-1">{activeCount}</p>
-              </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F7EF]">
-                <CheckCircle className="h-5 w-5 text-[#00A758]" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Paused</p>
-                <p className="text-2xl font-bold text-[#F59E0B] mt-1">{pausedCount}</p>
-              </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50">
-                <Pause className="h-5 w-5 text-[#F59E0B]" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Next Run</p>
-                <p className="text-2xl font-bold text-foreground mt-1" suppressHydrationWarning>
-                  {getTimeUntil(
-                    scheduledExecutions
-                      .filter((s) => s.status === "Active")
-                      .sort((a, b) => new Date(a.nextRun).getTime() - new Date(b.nextRun).getTime())[0]?.nextRun || ""
-                  )}
-                </p>
-              </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50">
-                <Timer className="h-5 w-5 text-[#0066CC]" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
 
-      {/* Search */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex items-center gap-4">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search schedules..."
-                className="pl-9 text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <span className="text-sm text-muted-foreground">{filteredSchedules.length} schedules</span>
-          </div>
-        </CardContent>
-      </Card>
+          {/* Execution Type */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-semibold">Execution Type</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Type Selector */}
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setExecutionType("now")}
+                  className={`flex items-center gap-3 rounded-lg border-2 px-5 py-3 transition-all flex-1 ${
+                    executionType === "now"
+                      ? "border-[#0066CC] bg-[#0066CC]/5"
+                      : "border-border hover:border-[#0066CC]/40"
+                  }`}
+                >
+                  <Play className={`h-5 w-5 ${executionType === "now" ? "text-[#0066CC]" : "text-muted-foreground"}`} />
+                  <div className="text-left">
+                    <p className={`text-sm font-semibold ${executionType === "now" ? "text-[#0066CC]" : "text-foreground"}`}>Run Now</p>
+                    <p className="text-[11px] text-muted-foreground">Execute immediately</p>
+                  </div>
+                </button>
+                <button
+                  onClick={() => setExecutionType("schedule")}
+                  className={`flex items-center gap-3 rounded-lg border-2 px-5 py-3 transition-all flex-1 ${
+                    executionType === "schedule"
+                      ? "border-[#0066CC] bg-[#0066CC]/5"
+                      : "border-border hover:border-[#0066CC]/40"
+                  }`}
+                >
+                  <CalendarDays className={`h-5 w-5 ${executionType === "schedule" ? "text-[#0066CC]" : "text-muted-foreground"}`} />
+                  <div className="text-left">
+                    <p className={`text-sm font-semibold ${executionType === "schedule" ? "text-[#0066CC]" : "text-foreground"}`}>Schedule</p>
+                    <p className="text-[11px] text-muted-foreground">Set up recurring job</p>
+                  </div>
+                </button>
+              </div>
 
-      {/* Schedules Table */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold">Scheduled Executions</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="border-b border-border bg-secondary/50">
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Profile Name</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Frequency</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Schedule Details</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Next Run</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Environments</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Status</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Active</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredSchedules.map((schedule) => (
-                  <tr
-                    key={schedule.id}
-                    className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors"
-                  >
-                    <td className="px-4 py-3">
-                      <span className="font-medium text-foreground">{schedule.profileName}</span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge
-                        variant="outline"
-                        className={
-                          schedule.scheduleType === "Daily"
-                            ? "bg-blue-50 text-[#0066CC] border-blue-200 hover:bg-blue-50"
-                            : schedule.scheduleType === "Weekly"
-                            ? "bg-[#E6F7EF] text-[#00A758] border-[#00A758]/20 hover:bg-[#E6F7EF]"
-                            : "bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-50"
-                        }
-                      >
-                        {schedule.scheduleType}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-xs text-muted-foreground">{schedule.frequency}</span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                        <div>
-                          <p className="text-xs text-foreground" suppressHydrationWarning>
-                            {new Date(schedule.nextRun).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                              timeZone: "UTC",
-                            })}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground" suppressHydrationWarning>
-                            {schedule.status === "Active" ? `in ${getTimeUntil(schedule.nextRun)}` : "Paused"}
-                          </p>
-                        </div>
+              {/* Schedule Options */}
+              {executionType === "schedule" && (
+                <div className="space-y-4 pt-1">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-muted-foreground">Frequency</label>
+                      <Select value={frequency} onValueChange={setFrequency}>
+                        <SelectTrigger className="h-9">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Daily">Daily</SelectItem>
+                          <SelectItem value="Weekly">Weekly</SelectItem>
+                          <SelectItem value="Monthly">Monthly</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-muted-foreground">Time</label>
+                      <div className="relative">
+                        <input
+                          type="time"
+                          value={time}
+                          onChange={(e) => setTime(e.target.value)}
+                          className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        />
                       </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-1">
-                        {schedule.environments.map((env) => (
-                          <Badge
-                            key={env}
-                            variant="outline"
-                            className={
-                              env === "Production"
-                                ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-50 text-[10px]"
-                                : env === "Staging"
-                                ? "bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-50 text-[10px]"
-                                : "bg-blue-50 text-[#0066CC] border-blue-200 hover:bg-blue-50 text-[10px]"
-                            }
+                    </div>
+                  </div>
+
+                  {/* Day of Week */}
+                  {frequency === "Weekly" && (
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-muted-foreground">Day of Week</label>
+                      <div className="flex gap-1">
+                        {DAYS_OF_WEEK.map((day) => (
+                          <button
+                            key={day}
+                            onClick={() => toggleDay(day)}
+                            className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-all border ${
+                              selectedDays.includes(day)
+                                ? "bg-[#0066CC] text-white border-[#0066CC]"
+                                : "bg-card text-foreground border-border hover:border-[#0066CC]/40"
+                            }`}
                           >
-                            {env}
-                          </Badge>
+                            {day}
+                          </button>
                         ))}
                       </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge
-                        className={
-                          schedule.status === "Active"
-                            ? "bg-[#E6F7EF] text-[#00A758] hover:bg-[#E6F7EF]"
-                            : "bg-amber-50 text-amber-600 hover:bg-amber-50"
-                        }
-                      >
-                        {schedule.status === "Active" ? (
-                          <span className="flex items-center gap-1">
-                            <CheckCircle className="h-3 w-3" />
-                            Active
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1">
-                            <AlertTriangle className="h-3 w-3" />
-                            Paused
-                          </span>
-                        )}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Switch checked={schedule.status === "Active"} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex gap-0.5">
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="View Details">
-                          <Eye className="h-3.5 w-3.5 text-muted-foreground" />
-                        </Button>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Edit Schedule">
-                          <Edit className="h-3.5 w-3.5 text-muted-foreground" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                          title="Run Now"
-                          onClick={() => toast.success(`Manually triggered: ${schedule.profileName}`)}
-                        >
-                          <Play className="h-3.5 w-3.5 text-[#00A758]" />
-                        </Button>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Refresh">
-                          <RefreshCw className="h-3.5 w-3.5 text-muted-foreground" />
-                        </Button>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Delete">
-                          <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
+                    </div>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
-      {/* Execution History */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-base font-semibold">Recent Execution History</CardTitle>
-            <Button variant="outline" size="sm" className="text-xs">
-              View All History
+          {/* Execution Options */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-semibold">Execution Options</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-start gap-3">
+                <Checkbox checked={generateAudit} onCheckedChange={(v) => setGenerateAudit(!!v)} id="exec-audit" />
+                <label htmlFor="exec-audit" className="cursor-pointer leading-none">
+                  <div className="flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-[#0066CC]" />
+                    <span className="text-sm font-semibold text-foreground">Generate Audit Report</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-1 ml-6">Create detailed execution report with all changes</p>
+                </label>
+              </div>
+              <div className="flex items-start gap-3">
+                <Checkbox checked={sendEmail} onCheckedChange={(v) => setSendEmail(!!v)} id="exec-email" />
+                <label htmlFor="exec-email" className="cursor-pointer leading-none">
+                  <div className="flex items-center gap-2">
+                    <Mail className="h-4 w-4 text-[#0066CC]" />
+                    <span className="text-sm font-semibold text-foreground">Send Email Notification</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-1 ml-6">Notify on completion, warnings, or failures</p>
+                </label>
+              </div>
+              <div className="flex items-start gap-3">
+                <Checkbox checked={dryRun} onCheckedChange={(v) => setDryRun(!!v)} id="exec-dry" />
+                <label htmlFor="exec-dry" className="cursor-pointer leading-none">
+                  <div className="flex items-center gap-2">
+                    <FlaskConical className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm font-semibold text-foreground">Dry Run Mode</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-1 ml-6">Preview changes without applying them</p>
+                </label>
+              </div>
+              <div className="flex items-start gap-3">
+                <Checkbox checked={preventDisruptive} onCheckedChange={(v) => setPreventDisruptive(!!v)} id="exec-prevent" />
+                <label htmlFor="exec-prevent" className="cursor-pointer leading-none">
+                  <div className="flex items-center gap-2">
+                    <ShieldAlert className="h-4 w-4 text-[#0066CC]" />
+                    <span className="text-sm font-semibold text-foreground">Prevent Disruptive Changes</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-1 ml-6">Block execution if major configuration changes detected</p>
+                </label>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Configuration Lock-down */}
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-2.5">
+                <Lock className="h-5 w-5 text-[#0066CC]" />
+                <CardTitle className="text-base font-semibold">Configuration Lock-down</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-start gap-3">
+                <Checkbox checked={enableLockdown} onCheckedChange={(v) => setEnableLockdown(!!v)} id="lockdown" />
+                <label htmlFor="lockdown" className="cursor-pointer leading-none">
+                  <span className="text-sm font-semibold text-foreground">Enable Configuration Lock-down</span>
+                  <p className="text-[11px] text-muted-foreground mt-1">Prevent changes before go-live cutoff time</p>
+                </label>
+              </div>
+              {enableLockdown && (
+                <div className="space-y-1.5 ml-7">
+                  <label className="text-xs font-medium text-muted-foreground">Cutoff Time (hours before execution)</label>
+                  <Select value={cutoffTime} onValueChange={setCutoffTime}>
+                    <SelectTrigger className="h-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="24">24 hours</SelectItem>
+                      <SelectItem value="48">48 hours</SelectItem>
+                      <SelectItem value="72">72 hours</SelectItem>
+                      <SelectItem value="96">96 hours</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-[11px] text-muted-foreground">
+                    Configuration changes will be locked {cutoffTime} hours before scheduled execution
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Medi-Span DataFacts Monitoring */}
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-2.5">
+                <Activity className="h-5 w-5 text-[#0066CC]" />
+                <CardTitle className="text-base font-semibold">Medi-Span DataFacts Monitoring</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-start gap-3">
+                <Checkbox checked={monitorDataFacts} onCheckedChange={(v) => setMonitorDataFacts(!!v)} id="monitor-df" />
+                <label htmlFor="monitor-df" className="cursor-pointer leading-none">
+                  <div className="flex items-center gap-2">
+                    <Radio className="h-4 w-4 text-[#00A758]" />
+                    <span className="text-sm font-semibold text-foreground">Monitor DataFacts Messages</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-1 ml-6">Detect unexpected GPI changes from Medi-Span</p>
+                </label>
+              </div>
+              <div className="flex items-start gap-3">
+                <Checkbox checked={alertUnexpected} onCheckedChange={(v) => setAlertUnexpected(!!v)} id="alert-unexpected" />
+                <label htmlFor="alert-unexpected" className="cursor-pointer leading-none">
+                  <div className="flex items-center gap-2">
+                    <Bell className="h-4 w-4 text-[#00A758]" />
+                    <span className="text-sm font-semibold text-foreground">Alert on Unexpected Changes</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-1 ml-6">Notify when DataFacts indicates significant GPI changes</p>
+                </label>
+              </div>
+              <div className="flex items-start gap-3">
+                <Checkbox checked={flagStructural} onCheckedChange={(v) => setFlagStructural(!!v)} id="flag-structural" />
+                <label htmlFor="flag-structural" className="cursor-pointer leading-none">
+                  <div className="flex items-center gap-2">
+                    <Flag className="h-4 w-4 text-[#F59E0B]" />
+                    <span className="text-sm font-semibold text-foreground">Flag Structural Changes</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-1 ml-6">Identify GPI hierarchy or classification changes</p>
+                </label>
+              </div>
+              <div className="flex items-start gap-3">
+                <Checkbox checked={haltCritical} onCheckedChange={(v) => setHaltCritical(!!v)} id="halt-critical" />
+                <label htmlFor="halt-critical" className="cursor-pointer leading-none">
+                  <div className="flex items-center gap-2">
+                    <OctagonX className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm font-semibold text-foreground">Halt on Critical Updates</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-1 ml-6">Pause execution if critical unplanned content updates detected</p>
+                </label>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-3 pb-4">
+            <Button
+              className="bg-[#0066CC] text-white hover:bg-[#0055AA] gap-2"
+              onClick={() => {
+                toast.success(
+                  executionType === "now"
+                    ? `Execution started: ${selectedProfile}`
+                    : `Job scheduled: ${selectedProfile} (${frequency})`
+                )
+              }}
+            >
+              <CalendarDays className="h-4 w-4" />
+              {executionType === "now" ? "Execute Now" : "Schedule Job"}
+            </Button>
+            <Button variant="outline" onClick={() => toast.info("Cancelled")}>
+              Cancel
             </Button>
           </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="border-b border-border bg-secondary/50">
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Profile</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Trigger</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Started</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Duration</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">NDCs Processed</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Status</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  { profile: "Medicare Part D Monthly Update", trigger: "Scheduled", started: "2026-03-04T06:00:00Z", duration: "2m 34s", ndcs: 2100, status: "Success" },
-                  { profile: "Q1 2026 Commercial Reclassification", trigger: "Manual", started: "2026-03-03T15:30:00Z", duration: "47s", ndcs: 3456, status: "Success" },
-                  { profile: "High-Risk Change Isolation", trigger: "Scheduled", started: "2026-03-03T22:00:00Z", duration: "12s", ndcs: 0, status: "Failed" },
-                  { profile: "CDUR Clinical Review Batch", trigger: "Scheduled", started: "2026-03-03T14:00:00Z", duration: "1m 15s", ndcs: 890, status: "Success" },
-                  { profile: "PAS Strength Level Processing", trigger: "Manual", started: "2026-02-25T09:00:00Z", duration: "3m 02s", ndcs: 4200, status: "Success" },
-                ].map((exec, i) => (
-                  <tr key={i} className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
-                    <td className="px-4 py-3 font-medium text-foreground">{exec.profile}</td>
-                    <td className="px-4 py-3">
-                      <Badge variant="outline" className={exec.trigger === "Scheduled" ? "bg-blue-50 text-[#0066CC] border-blue-200 hover:bg-blue-50" : "bg-secondary text-muted-foreground hover:bg-secondary"}>
-                        {exec.trigger}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-muted-foreground" suppressHydrationWarning>
-                      {new Date(exec.started).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC" })}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-muted-foreground">{exec.duration}</td>
-                    <td className="px-4 py-3 text-xs text-foreground">{exec.ndcs.toLocaleString()}</td>
-                    <td className="px-4 py-3">
-                      <Badge className={exec.status === "Success" ? "bg-[#E6F7EF] text-[#00A758] hover:bg-[#E6F7EF]" : "bg-red-50 text-red-600 hover:bg-red-50"}>
-                        {exec.status}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="View Details">
-                        <Eye className="h-3.5 w-3.5 text-muted-foreground" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+
+        {/* Right Column - Scheduled Jobs */}
+        <div className="w-80 shrink-0 sticky top-6">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-semibold">Scheduled Jobs</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {SCHEDULED_JOBS.map((job) => (
+                <div key={job.id} className="rounded-lg border border-border p-3.5 space-y-2">
+                  <div className="flex items-start justify-between">
+                    <h4 className="text-sm font-semibold text-foreground leading-tight">{job.name}</h4>
+                    <Badge
+                      variant="outline"
+                      className={`text-[10px] shrink-0 ml-2 ${
+                        job.status === "active"
+                          ? "bg-[#E6F7EF] text-[#00A758] border-[#00A758]/20"
+                          : "bg-amber-50 text-amber-600 border-amber-200"
+                      }`}
+                    >
+                      {job.status}
+                    </Badge>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      <span>Next run: {job.nextRun}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <CalendarDays className="h-3 w-3" />
+                      <span>{job.frequency}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 pt-1">
+                    <button
+                      className="text-xs text-[#0066CC] font-medium hover:underline"
+                      onClick={() => toast.info(`Editing: ${job.name}`)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="text-xs text-[#F59E0B] font-medium hover:underline"
+                      onClick={() => toast.info(`${job.status === "active" ? "Pausing" : "Resuming"}: ${job.name}`)}
+                    >
+                      {job.status === "active" ? "Pause" : "Resume"}
+                    </button>
+                    <button
+                      className="text-xs text-red-500 font-medium hover:underline"
+                      onClick={() => toast.info(`Deleting: ${job.name}`)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   )
 }
