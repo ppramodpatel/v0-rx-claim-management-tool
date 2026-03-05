@@ -231,18 +231,20 @@ export function AuditLogs() {
               <tbody>
                 {filtered.map((entry) => (
                   <tr key={entry.id} className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3" suppressHydrationWarning>
                       <div>
-                        <p className="text-xs text-foreground">
+                        <p className="text-xs text-foreground" suppressHydrationWarning>
                           {new Date(entry.timestamp).toLocaleDateString("en-US", {
                             month: "short",
                             day: "numeric",
+                            timeZone: "UTC",
                           })}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-[11px] text-muted-foreground" suppressHydrationWarning>
                           {new Date(entry.timestamp).toLocaleTimeString("en-US", {
                             hour: "numeric",
                             minute: "2-digit",
+                            timeZone: "UTC",
                             second: "2-digit",
                           })}
                         </p>

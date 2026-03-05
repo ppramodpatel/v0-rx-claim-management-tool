@@ -192,11 +192,12 @@ export function ExecutionScheduling() {
                       <div className="flex items-center gap-1.5">
                         <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                         <div>
-                          <p className="text-xs text-foreground">
+                          <p className="text-xs text-foreground" suppressHydrationWarning>
                             {new Date(schedule.nextRun).toLocaleDateString("en-US", {
                               month: "short",
                               day: "numeric",
                               year: "numeric",
+                              timeZone: "UTC",
                             })}
                           </p>
                           <p className="text-[11px] text-muted-foreground">
@@ -320,8 +321,8 @@ export function ExecutionScheduling() {
                         {exec.trigger}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-xs text-muted-foreground">
-                      {new Date(exec.started).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                    <td className="px-4 py-3 text-xs text-muted-foreground" suppressHydrationWarning>
+                      {new Date(exec.started).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC" })}
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">{exec.duration}</td>
                     <td className="px-4 py-3 text-xs text-foreground">{exec.ndcs.toLocaleString()}</td>

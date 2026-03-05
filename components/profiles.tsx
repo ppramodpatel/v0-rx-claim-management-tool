@@ -132,12 +132,13 @@ export function Profiles() {
                         ) : (
                           <XCircle className="h-3.5 w-3.5 text-red-500" />
                         )}
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-xs text-muted-foreground" suppressHydrationWarning>
                           {new Date(profile.lastRun).toLocaleDateString("en-US", {
                             month: "short",
                             day: "numeric",
                             hour: "numeric",
                             minute: "2-digit",
+                            timeZone: "UTC",
                           })}
                         </span>
                       </div>

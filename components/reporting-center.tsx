@@ -445,7 +445,7 @@ function InlineReportViewer({
   )
 
   const now = new Date()
-  const timestamp = `${now.toLocaleDateString("en-US")} ${now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
+  const timestamp = `${now.toLocaleDateString("en-US", { timeZone: "UTC" })} ${now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" })}`
   const totalNdcs = filteredRows.reduce((acc, r) => acc + r.impactedNdcs.length, 0)
   const isMemberPA = reportCode.startsWith("RCGCD002")
   const firstColKey = schema.columns[0]?.key || "listName"
