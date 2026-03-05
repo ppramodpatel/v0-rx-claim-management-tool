@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useMemo } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -12,6 +12,8 @@ import {
   FileText,
   X,
   Upload,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -562,174 +564,250 @@ export function IntakeChangeFiles() {
 
       {/* Step 3: Map & Confirm */}
       {currentStep === 3 && (
-        <>
-          {/* Summary Cards */}
-          {(() => {
-            const stats = computeSummary(ndcMappingData)
-            return (
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-                <Card>
-                  <CardContent className="p-4 text-center">
-                    <p className="text-2xl font-bold text-foreground">{stats.total}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Total Impacted NDCs</p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4 text-center">
-                    <p className="text-2xl font-bold text-[#00A758]">{stats.splitNdcs}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Split NDCs</p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4 text-center">
-                    <p className="text-2xl font-bold text-[#F59E0B]">{stats.mergeNdcs}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Merge NDCs</p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4 text-center">
-                    <p className="text-2xl font-bold text-[#0066CC]">{stats.moveNdcs}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Move NDCs</p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4 text-center">
-                    <p className="text-2xl font-bold text-foreground">{stats.uniqueOldGpis}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Unique Old GPIs</p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4 text-center">
-                    <p className="text-2xl font-bold text-foreground">{stats.uniqueNewGpis}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Unique New GPIs</p>
-                  </CardContent>
-                </Card>
-              </div>
-            )
-          })()}
+        <Step3Content
+          reviewNotes={reviewNotes}
+          setReviewNotes={setReviewNotes}
+          onBack={() => setCurrentStep(2)}
+          onReset={() => {
+            toast.success("GPI reclassification confirmed and submitted for processing!")
+            setCurrentStep(1)
+            setMediSpanFile(null)
+            setNdcFile(null)
+            setTechBulletinFile(null)
+            setPriorCycleFile(null)
+            setReviewNotes("")
+          }}
+        />
+      )}
+    </div>
+  )
+}
 
-          <Card>
-            <CardContent className="p-8">
-              <h2 className="text-lg font-semibold text-foreground mb-6">
-                GPI Mapping Table &mdash; Impacted NDCs
-              </h2>
-              <div className="overflow-x-auto">
-                <table className="w-full text-[13px]">
-                  <thead>
-                    <tr className="border-b-2 border-border">
-                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-xs">
-                        NDC
-                      </th>
-                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-xs">
-                        Old GPI
-                      </th>
-                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-xs">
-                        New GPI
-                      </th>
-                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-xs">
-                        Change Type
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ndcMappingData.map((row, idx) => {
-                      // Add a visual separator between change type groups
-                      const prevRow = idx > 0 ? ndcMappingData[idx - 1] : null
-                      const isNewGroup =
-                        prevRow &&
-                        (prevRow.changeType !== row.changeType ||
-                          (row.changeType === "Merge" && prevRow.newGpi !== row.newGpi) ||
-                          (row.changeType === "Split" && prevRow.oldGpi !== row.oldGpi))
+// ==================== STEP 3 GROUPED COMPONENT ====================
 
-                      return (
-                        <tr
-                          key={idx}
-                          className={`border-b border-border last:border-0 hover:bg-muted/30 transition-colors ${
-                            isNewGroup ? "border-t-2 border-t-border" : ""
-                          }`}
-                        >
-                          <td className="px-4 py-2.5 font-mono text-foreground">
-                            {row.ndc}
-                          </td>
-                          <td className="px-4 py-2.5 font-mono text-foreground">
-                            {row.oldGpi}
-                          </td>
-                          <td className="px-4 py-2.5 font-mono text-foreground">
-                            {row.newGpi}
-                          </td>
-                          <td className="px-4 py-2.5">
-                            <Badge
-                              className={`${changeTypeBgColors[row.changeType]} ${changeTypeColors[row.changeType]} hover:${changeTypeBgColors[row.changeType]} font-semibold`}
-                            >
-                              {row.changeType}
-                            </Badge>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <p className="text-xs text-muted-foreground mt-4">
-                Showing {ndcMappingData.length} impacted NDCs across{" "}
-                {new Set(ndcMappingData.map((r) => r.oldGpi)).size} old GPIs and{" "}
-                {new Set(ndcMappingData.map((r) => r.newGpi)).size} new GPIs
-              </p>
-            </CardContent>
-          </Card>
+type GpiGroup = {
+  oldGpi: string
+  changeType: "Split" | "Merge" | "Move"
+  newGpis: string[]
+  ndcs: { ndc: string; newGpi: string }[]
+}
 
-          {/* Review Notes */}
-          <Card>
-            <CardContent className="p-8">
-              <h2 className="text-lg font-semibold text-foreground mb-4">
-                Review Notes
-              </h2>
-              <Textarea
-                placeholder="Add any notes or comments about this import cycle..."
-                value={reviewNotes}
-                onChange={(e) => setReviewNotes(e.target.value)}
-                className="min-h-24"
-              />
-            </CardContent>
-          </Card>
+function buildGroups(data: NdcMapping[]): GpiGroup[] {
+  const map = new Map<string, GpiGroup>()
+  for (const row of data) {
+    const key = row.oldGpi
+    if (!map.has(key)) {
+      map.set(key, {
+        oldGpi: row.oldGpi,
+        changeType: row.changeType,
+        newGpis: [],
+        ndcs: [],
+      })
+    }
+    const group = map.get(key)!
+    if (!group.newGpis.includes(row.newGpi)) group.newGpis.push(row.newGpi)
+    group.ndcs.push({ ndc: row.ndc, newGpi: row.newGpi })
+  }
+  return Array.from(map.values())
+}
 
-          {/* Navigation */}
-          <div className="flex items-center justify-between">
-            <Button
-              variant="outline"
-              onClick={() => setCurrentStep(2)}
-              className="px-6"
-            >
-              Back
-            </Button>
-            <div className="flex gap-3">
-              <Button
-                variant="outline"
-                onClick={() => toast.success("Draft saved successfully")}
-                className="px-6 border-[#0066CC] text-[#0066CC] hover:bg-blue-50"
-              >
-                Save Draft
+function Step3Content({
+  reviewNotes,
+  setReviewNotes,
+  onBack,
+  onReset,
+}: {
+  reviewNotes: string
+  setReviewNotes: (v: string) => void
+  onBack: () => void
+  onReset: () => void
+}) {
+  const groups = useMemo(() => buildGroups(ndcMappingData), [])
+  const stats = useMemo(() => computeSummary(ndcMappingData), [])
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set())
+
+  const toggleGroup = (oldGpi: string) => {
+    setExpandedGroups((prev) => {
+      const next = new Set(prev)
+      if (next.has(oldGpi)) next.delete(oldGpi)
+      else next.add(oldGpi)
+      return next
+    })
+  }
+
+  const expandAll = () => setExpandedGroups(new Set(groups.map((g) => g.oldGpi)))
+  const collapseAll = () => setExpandedGroups(new Set())
+
+  return (
+    <>
+      {/* Summary Cards */}
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+        <Card>
+          <CardContent className="p-4 text-center">
+            <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+            <p className="text-xs text-muted-foreground mt-1">Total Impacted NDCs</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 text-center">
+            <p className="text-2xl font-bold text-[#00A758]">{stats.splitNdcs}</p>
+            <p className="text-xs text-muted-foreground mt-1">Split NDCs</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 text-center">
+            <p className="text-2xl font-bold text-[#F59E0B]">{stats.mergeNdcs}</p>
+            <p className="text-xs text-muted-foreground mt-1">Merge NDCs</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 text-center">
+            <p className="text-2xl font-bold text-[#0066CC]">{stats.moveNdcs}</p>
+            <p className="text-xs text-muted-foreground mt-1">Move NDCs</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 text-center">
+            <p className="text-2xl font-bold text-foreground">{stats.uniqueOldGpis}</p>
+            <p className="text-xs text-muted-foreground mt-1">Unique Old GPIs</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 text-center">
+            <p className="text-2xl font-bold text-foreground">{stats.uniqueNewGpis}</p>
+            <p className="text-xs text-muted-foreground mt-1">Unique New GPIs</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardContent className="p-8">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-lg font-semibold text-foreground">
+              GPI Mapping Table &mdash; Grouped by Old GPI
+            </h2>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={expandAll} className="text-xs h-7">
+                Expand All
               </Button>
-              <Button
-                onClick={() => {
-                  toast.success(
-                    "GPI reclassification confirmed and submitted for processing!"
-                  )
-                  setCurrentStep(1)
-                  setMediSpanFile(null)
-                  setNdcFile(null)
-                  setTechBulletinFile(null)
-                  setPriorCycleFile(null)
-                  setReviewNotes("")
-                }}
-                className="bg-[#00A758] text-white hover:bg-[#008C48] px-6"
-              >
-                Confirm & Process
+              <Button variant="outline" size="sm" onClick={collapseAll} className="text-xs h-7">
+                Collapse All
               </Button>
             </div>
           </div>
-        </>
-      )}
-    </div>
+
+          <div className="space-y-0 border border-border rounded-lg overflow-hidden">
+            {groups.map((group) => {
+              const isExpanded = expandedGroups.has(group.oldGpi)
+              // Sub-group by new GPI for display
+              const subGroups = new Map<string, string[]>()
+              for (const n of group.ndcs) {
+                if (!subGroups.has(n.newGpi)) subGroups.set(n.newGpi, [])
+                subGroups.get(n.newGpi)!.push(n.ndc)
+              }
+
+              return (
+                <div key={group.oldGpi} className="border-b border-border last:border-0">
+                  {/* Group header row */}
+                  <button
+                    onClick={() => toggleGroup(group.oldGpi)}
+                    className="w-full flex items-center gap-3 px-4 py-3 bg-secondary/40 hover:bg-secondary/70 transition-colors text-left"
+                  >
+                    {isExpanded ? (
+                      <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
+                    ) : (
+                      <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                    )}
+                    <span className="font-mono font-semibold text-sm text-foreground">{group.oldGpi}</span>
+                    <Badge className={`${changeTypeBgColors[group.changeType]} ${changeTypeColors[group.changeType]} font-semibold text-xs`}>
+                      {group.changeType}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground ml-auto">
+                      {group.ndcs.length} NDC{group.ndcs.length !== 1 ? "s" : ""} &rarr; {group.newGpis.length} New GPI{group.newGpis.length !== 1 ? "s" : ""}
+                    </span>
+                  </button>
+
+                  {/* Expanded detail */}
+                  {isExpanded && (
+                    <div className="px-4 pb-4 pt-2 bg-card">
+                      {Array.from(subGroups.entries()).map(([newGpi, ndcs]) => (
+                        <div key={newGpi} className="mb-4 last:mb-0">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-xs font-semibold text-muted-foreground">New GPI:</span>
+                            <span className="font-mono text-sm font-semibold text-[#0066CC]">{newGpi}</span>
+                          </div>
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-[13px]">
+                              <thead>
+                                <tr className="border-b border-border bg-secondary/30">
+                                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">NDC</th>
+                                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Old GPI</th>
+                                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">New GPI</th>
+                                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Change Type</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {ndcs.map((ndc) => (
+                                  <tr key={ndc} className="border-b border-border/50 last:border-0 hover:bg-muted/30 transition-colors">
+                                    <td className="px-3 py-2 font-mono text-foreground">{ndc}</td>
+                                    <td className="px-3 py-2 font-mono text-foreground">{group.oldGpi}</td>
+                                    <td className="px-3 py-2 font-mono text-[#0066CC] font-medium">{newGpi}</td>
+                                    <td className="px-3 py-2">
+                                      <Badge className={`${changeTypeBgColors[group.changeType]} ${changeTypeColors[group.changeType]} font-semibold text-xs`}>
+                                        {group.changeType}
+                                      </Badge>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+
+          <p className="text-xs text-muted-foreground mt-4">
+            Showing {ndcMappingData.length} impacted NDCs across{" "}
+            {groups.length} old GPIs and{" "}
+            {new Set(ndcMappingData.map((r) => r.newGpi)).size} new GPIs
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Review Notes */}
+      <Card>
+        <CardContent className="p-8">
+          <h2 className="text-lg font-semibold text-foreground mb-4">Review Notes</h2>
+          <Textarea
+            placeholder="Add any notes or comments about this import cycle..."
+            value={reviewNotes}
+            onChange={(e) => setReviewNotes(e.target.value)}
+            className="min-h-24"
+          />
+        </CardContent>
+      </Card>
+
+      {/* Navigation */}
+      <div className="flex items-center justify-between">
+        <Button variant="outline" onClick={onBack} className="px-6">Back</Button>
+        <div className="flex gap-3">
+          <Button
+            variant="outline"
+            onClick={() => toast.success("Draft saved successfully")}
+            className="px-6 border-[#0066CC] text-[#0066CC] hover:bg-blue-50"
+          >
+            Save Draft
+          </Button>
+          <Button onClick={onReset} className="bg-[#00A758] text-white hover:bg-[#008C48] px-6">
+            Confirm & Process
+          </Button>
+        </div>
+      </div>
+    </>
   )
 }

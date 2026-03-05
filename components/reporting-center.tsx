@@ -292,11 +292,37 @@ function InlineReportViewer({
 
   const hasActiveFilters = Object.values(filters).some((v) => v !== "")
 
+  const handlePrint = () => {
+    const el = document.getElementById("printable-report")
+    if (!el) return
+    const printWindow = window.open("", "_blank")
+    if (!printWindow) return
+    printWindow.document.write(`<!DOCTYPE html><html><head><title>${reportCode} - Report</title><style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 16px; color: #0F172A; font-size: 11px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 4px 8px; text-align: left; border-bottom: 1px solid #E2E8F0; }
+      th { background: #F3F4F6; font-weight: 700; font-size: 10px; text-transform: uppercase; }
+      .header-bar { background: #0F172A; color: white; padding: 12px 16px; border-radius: 4px; margin-bottom: 12px; }
+      .header-bar .badge { background: #00A758; color: white; padding: 2px 10px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+      .stats { display: flex; gap: 24px; margin-bottom: 12px; font-size: 11px; padding: 8px 0; border-bottom: 1px solid #E2E8F0; }
+      .ndc-row { background: #EFF6FF; }
+      .ndc-badge { display: inline-block; border: 1px solid #E2E8F0; border-radius: 3px; padding: 1px 6px; margin: 1px 3px; font-family: monospace; font-size: 10px; }
+      @media print { body { padding: 0; } }
+    </style></head><body>`)
+    printWindow.document.write(el.innerHTML)
+    printWindow.document.write("</body></html>")
+    printWindow.document.close()
+    printWindow.focus()
+    printWindow.print()
+    printWindow.close()
+  }
+
   return (
     <Card className="border-2 border-[#00A758]/30">
-      <CardContent className="p-0">
+      <CardContent className="p-0" id="printable-report">
         {/* Report header bar */}
-        <div className="bg-[#0F172A] text-white p-4 rounded-t-lg">
+        <div className="bg-[#0F172A] text-white p-4 rounded-t-lg header-bar">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Badge className="bg-[#00A758] text-white hover:bg-[#00A758] text-sm px-3 py-1">
@@ -310,7 +336,7 @@ function InlineReportViewer({
                 variant="outline"
                 size="sm"
                 className="h-8 border-gray-600 text-gray-300 hover:text-white hover:bg-white/10"
-                onClick={() => window.print()}
+                onClick={handlePrint}
               >
                 <Printer className="h-3.5 w-3.5 mr-1" />
                 Print
