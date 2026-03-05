@@ -42,11 +42,11 @@ const navItems: (
     id: "ndc-impact",
     label: "NDC Impact",
     icon: BarChart3,
-    autoNavigate: "ndc-impact-analysis",
+    autoNavigate: "reporting-center",
     children: [
+      { id: "reporting-center", label: "Reporting Center", icon: BarChart3 },
       { id: "ndc-impact-analysis", label: "NDC Impact Analysis", icon: Search },
       { id: "manual-override", label: "Manual Override & Exceptions", icon: FileEdit },
-      { id: "reporting-center", label: "Reporting Center", icon: BarChart3 },
     ],
   },
   {
