@@ -640,45 +640,85 @@ function Step3Content({
 
   return (
     <>
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-        <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold text-foreground">{stats.total}</p>
-            <p className="text-xs text-muted-foreground mt-1">Total Impacted NDCs</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold text-[#00A758]">{stats.splitNdcs}</p>
-            <p className="text-xs text-muted-foreground mt-1">Split NDCs</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold text-[#F59E0B]">{stats.mergeNdcs}</p>
-            <p className="text-xs text-muted-foreground mt-1">Merge NDCs</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold text-[#0066CC]">{stats.moveNdcs}</p>
-            <p className="text-xs text-muted-foreground mt-1">Move NDCs</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold text-foreground">{stats.uniqueOldGpis}</p>
-            <p className="text-xs text-muted-foreground mt-1">Unique Old GPIs</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold text-foreground">{stats.uniqueNewGpis}</p>
-            <p className="text-xs text-muted-foreground mt-1">Unique New GPIs</p>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Summary Table */}
+      <Card>
+        <CardContent className="p-6">
+          <h2 className="text-lg font-semibold text-foreground mb-4">Impact Summary</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b-2 border-border bg-secondary/50">
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Metric</th>
+                  <th className="px-4 py-3 text-right font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Count</th>
+                  <th className="px-4 py-3 text-right font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">% of Total</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-border bg-secondary/20 font-semibold">
+                  <td className="px-4 py-2.5 text-foreground">Total Impacted NDCs</td>
+                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{stats.total}</td>
+                  <td className="px-4 py-2.5 text-right font-mono text-foreground">100%</td>
+                  <td className="px-4 py-2.5">
+                    <span className="inline-block w-full max-w-[120px] h-2 rounded-full bg-foreground/20" />
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                  <td className="px-4 py-2.5 text-foreground flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#00A758]" />
+                    Split NDCs
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-[#00A758]">{stats.splitNdcs}</td>
+                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{stats.total > 0 ? Math.round((stats.splitNdcs / stats.total) * 100) : 0}%</td>
+                  <td className="px-4 py-2.5">
+                    <div className="w-full max-w-[120px] h-2 rounded-full bg-secondary overflow-hidden">
+                      <div className="h-full bg-[#00A758] rounded-full" style={{ width: `${stats.total > 0 ? (stats.splitNdcs / stats.total) * 100 : 0}%` }} />
+                    </div>
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                  <td className="px-4 py-2.5 text-foreground flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
+                    Merge NDCs
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-[#F59E0B]">{stats.mergeNdcs}</td>
+                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{stats.total > 0 ? Math.round((stats.mergeNdcs / stats.total) * 100) : 0}%</td>
+                  <td className="px-4 py-2.5">
+                    <div className="w-full max-w-[120px] h-2 rounded-full bg-secondary overflow-hidden">
+                      <div className="h-full bg-[#F59E0B] rounded-full" style={{ width: `${stats.total > 0 ? (stats.mergeNdcs / stats.total) * 100 : 0}%` }} />
+                    </div>
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                  <td className="px-4 py-2.5 text-foreground flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#0066CC]" />
+                    Move NDCs
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-[#0066CC]">{stats.moveNdcs}</td>
+                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{stats.total > 0 ? Math.round((stats.moveNdcs / stats.total) * 100) : 0}%</td>
+                  <td className="px-4 py-2.5">
+                    <div className="w-full max-w-[120px] h-2 rounded-full bg-secondary overflow-hidden">
+                      <div className="h-full bg-[#0066CC] rounded-full" style={{ width: `${stats.total > 0 ? (stats.moveNdcs / stats.total) * 100 : 0}%` }} />
+                    </div>
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                  <td className="px-4 py-2.5 text-foreground">Unique Old GPIs</td>
+                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-foreground">{stats.uniqueOldGpis}</td>
+                  <td className="px-4 py-2.5 text-right text-muted-foreground text-xs">--</td>
+                  <td className="px-4 py-2.5 text-muted-foreground text-xs">Source GPIs</td>
+                </tr>
+                <tr className="hover:bg-muted/30 transition-colors">
+                  <td className="px-4 py-2.5 text-foreground">Unique New GPIs</td>
+                  <td className="px-4 py-2.5 text-right font-mono font-semibold text-foreground">{stats.uniqueNewGpis}</td>
+                  <td className="px-4 py-2.5 text-right text-muted-foreground text-xs">--</td>
+                  <td className="px-4 py-2.5 text-muted-foreground text-xs">Target GPIs</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="p-8">
