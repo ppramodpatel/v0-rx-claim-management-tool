@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
-import { X, Search, Save, Users, FileText, DollarSign, Trash2 } from "lucide-react"
+import { X, Search, Save, Users, FileText, DollarSign, Trash2, ClipboardList, ListFilter } from "lucide-react"
 import { toast } from "sonner"
 
 const CARRIERS = [
@@ -57,11 +57,15 @@ const SAVED_FILTERS = [
 ]
 
 export function ClientFilters() {
-  const [filterMode, setFilterMode] = useState<"include" | "exclude">("include")
-  const [selectedCarriers, setSelectedCarriers] = useState<string[]>(["UnitedHealthcare (UHC)", "Aetna", "Blue Cross Blue Shield (BCBS)"])
-  const [selectedClients, setSelectedClients] = useState<string[]>(["Acme Corp", "GlobalHealth Inc"])
+  const [selectedCarriers, setSelectedCarriers] = useState<string[]>(["UnitedHealthcare (UHC)", "Aetna"])
+  const [selectedClients, setSelectedClients] = useState<string[]>([])
   const [selectedLists, setSelectedLists] = useState<string[]>(["Commercial Formulary", "Medicare Part D Standard"])
+  const [carrierSearch, setCarrierSearch] = useState("")
   const [clientSearch, setClientSearch] = useState("")
+  const [listSearch, setListSearch] = useState("")
+  const [excludeInactiveCarriers, setExcludeInactiveCarriers] = useState(true)
+  const [excludeInactiveClients, setExcludeInactiveClients] = useState(true)
+  const [excludeInactiveLists, setExcludeInactiveLists] = useState(false)
 
   const toggleItem = (item: string, selected: string[], setSelected: React.Dispatch<React.SetStateAction<string[]>>) => {
     setSelected((prev) =>
@@ -75,10 +79,16 @@ export function ClientFilters() {
     ...selectedLists.map((l) => ({ type: "List", value: l.split(" (")[0] })),
   ]
 
+  const filteredCarriers = CARRIERS.filter(
+    (c) => c.toLowerCase().includes(carrierSearch.toLowerCase())
+  )
   const filteredClients = CLIENTS.filter(
     (c) =>
       c.name.toLowerCase().includes(clientSearch.toLowerCase()) ||
       c.id.includes(clientSearch)
+  )
+  const filteredLists = DRUG_LISTS.filter(
+    (l) => l.toLowerCase().includes(listSearch.toLowerCase())
   )
 
   return (
@@ -90,64 +100,55 @@ export function ClientFilters() {
         </p>
       </div>
 
-      {/* Filter Mode Toggle */}
-      <Card>
+      {/* Exclude Inactive Toggle Bar */}
+      <Card className="border-border">
         <CardContent className="p-4">
-          <div className="flex items-center gap-4">
-            <Label className="text-sm font-medium">Filter Mode:</Label>
-            <div className="flex items-center gap-3">
-              <span className={`text-sm font-medium ${filterMode === "include" ? "text-[#00A758]" : "text-muted-foreground"}`}>
-                Include Selected
-              </span>
-              <Switch
-                checked={filterMode === "exclude"}
-                onCheckedChange={(checked) => setFilterMode(checked ? "exclude" : "include")}
-              />
-              <span className={`text-sm font-medium ${filterMode === "exclude" ? "text-red-500" : "text-muted-foreground"}`}>
-                Exclude Selected
-              </span>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-semibold text-foreground">Exclude Inactive Clients</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Only show and process active client accounts</p>
             </div>
-            <Badge className={filterMode === "include" ? "bg-[#E6F7EF] text-[#00A758] hover:bg-[#E6F7EF]" : "bg-red-50 text-red-600 hover:bg-red-50"}>
-              {filterMode === "include" ? "Include Mode" : "Exclude Mode"}
-            </Badge>
+            <Switch
+              checked={excludeInactiveClients}
+              onCheckedChange={setExcludeInactiveClients}
+            />
           </div>
         </CardContent>
       </Card>
 
       {/* Three Column Filter Panels */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {/* Carriers */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        {/* Carriers & Groups */}
         <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold">Carriers</CardTitle>
-              <span className="text-xs text-muted-foreground">
-                {selectedCarriers.length} of {CARRIERS.length} selected
-              </span>
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2.5">
+              <Building2 className="h-5 w-5 text-[#0066CC]" />
+              <CardTitle className="text-sm font-semibold">Carriers & Groups</CardTitle>
+            </div>
+            <div className="flex items-center justify-between mt-2">
+              <Label className="text-xs text-muted-foreground cursor-pointer flex items-center gap-2">
+                <Switch
+                  checked={excludeInactiveCarriers}
+                  onCheckedChange={setExcludeInactiveCarriers}
+                  className="scale-75 origin-left"
+                />
+                Exclude inactive
+              </Label>
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="flex gap-2 mb-3">
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs"
-                onClick={() => setSelectedCarriers([...CARRIERS])}
-              >
-                Select All
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs"
-                onClick={() => setSelectedCarriers([])}
-              >
-                Clear All
-              </Button>
+          <CardContent className="pt-0">
+            <div className="relative mb-3">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search carriers..."
+                className="pl-9 text-sm h-9"
+                value={carrierSearch}
+                onChange={(e) => setCarrierSearch(e.target.value)}
+              />
             </div>
-            <div className="space-y-2 max-h-72 overflow-y-auto">
-              {CARRIERS.map((carrier) => (
-                <div key={carrier} className="flex items-center gap-2.5">
+            <div className="space-y-1.5 max-h-56 overflow-y-auto">
+              {filteredCarriers.map((carrier) => (
+                <div key={carrier} className="flex items-center gap-2.5 py-0.5">
                   <Checkbox
                     checked={selectedCarriers.includes(carrier)}
                     onCheckedChange={() => toggleItem(carrier, selectedCarriers, setSelectedCarriers)}
@@ -159,78 +160,91 @@ export function ClientFilters() {
                 </div>
               ))}
             </div>
+            <p className="text-xs text-[#0066CC] mt-3 font-medium">
+              {selectedCarriers.length} of {CARRIERS.length} selected
+            </p>
           </CardContent>
         </Card>
 
         {/* Clients */}
         <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2.5">
+              <Users className="h-5 w-5 text-[#0066CC]" />
               <CardTitle className="text-sm font-semibold">Clients</CardTitle>
-              <span className="text-xs text-muted-foreground">
-                {selectedClients.length} selected
-              </span>
+            </div>
+            <div className="flex items-center justify-between mt-2">
+              <Label className="text-xs text-muted-foreground cursor-pointer flex items-center gap-2">
+                <Switch
+                  checked={excludeInactiveClients}
+                  onCheckedChange={setExcludeInactiveClients}
+                  className="scale-75 origin-left"
+                />
+                Exclude inactive
+              </Label>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-0">
             <div className="relative mb-3">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search clients..."
-                className="pl-9 text-sm"
+                className="pl-9 text-sm h-9"
                 value={clientSearch}
                 onChange={(e) => setClientSearch(e.target.value)}
               />
             </div>
-            <div className="space-y-2 max-h-72 overflow-y-auto">
+            <div className="space-y-1.5 max-h-56 overflow-y-auto">
               {filteredClients.map((client) => (
-                <div key={client.id} className="flex items-center gap-2.5">
+                <div key={client.id} className="flex items-center gap-2.5 py-0.5">
                   <Checkbox
                     checked={selectedClients.includes(client.name)}
                     onCheckedChange={() => toggleItem(client.name, selectedClients, setSelectedClients)}
                     id={`client-${client.id}`}
                   />
                   <label htmlFor={`client-${client.id}`} className="text-[13px] text-foreground cursor-pointer">
-                    {client.name} <span className="text-muted-foreground">(ID: {client.id})</span>
+                    {client.name} <span className="text-muted-foreground text-[11px]">({client.id})</span>
                   </label>
                 </div>
               ))}
             </div>
+            <p className="text-xs text-[#0066CC] mt-3 font-medium">
+              {selectedClients.length} of {CLIENTS.length} selected
+            </p>
           </CardContent>
         </Card>
 
-        {/* Drug Lists */}
+        {/* Lists */}
         <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold">Drug Lists</CardTitle>
-              <span className="text-xs text-muted-foreground">
-                {selectedLists.length} of {DRUG_LISTS.length} selected
-              </span>
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2.5">
+              <List className="h-5 w-5 text-[#0066CC]" />
+              <CardTitle className="text-sm font-semibold">Lists</CardTitle>
+            </div>
+            <div className="flex items-center justify-between mt-2">
+              <Label className="text-xs text-muted-foreground cursor-pointer flex items-center gap-2">
+                <Switch
+                  checked={excludeInactiveLists}
+                  onCheckedChange={setExcludeInactiveLists}
+                  className="scale-75 origin-left"
+                />
+                Exclude inactive
+              </Label>
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="flex gap-2 mb-3">
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs"
-                onClick={() => setSelectedLists([...DRUG_LISTS])}
-              >
-                Select All
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs"
-                onClick={() => setSelectedLists([])}
-              >
-                Clear All
-              </Button>
+          <CardContent className="pt-0">
+            <div className="relative mb-3">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search lists..."
+                className="pl-9 text-sm h-9"
+                value={listSearch}
+                onChange={(e) => setListSearch(e.target.value)}
+              />
             </div>
-            <div className="space-y-2 max-h-72 overflow-y-auto">
-              {DRUG_LISTS.map((list) => (
-                <div key={list} className="flex items-center gap-2.5">
+            <div className="space-y-1.5 max-h-56 overflow-y-auto">
+              {filteredLists.map((list) => (
+                <div key={list} className="flex items-center gap-2.5 py-0.5">
                   <Checkbox
                     checked={selectedLists.includes(list)}
                     onCheckedChange={() => toggleItem(list, selectedLists, setSelectedLists)}
@@ -242,6 +256,9 @@ export function ClientFilters() {
                 </div>
               ))}
             </div>
+            <p className="text-xs text-[#0066CC] mt-3 font-medium">
+              {selectedLists.length} of {DRUG_LISTS.length} selected
+            </p>
           </CardContent>
         </Card>
       </div>
