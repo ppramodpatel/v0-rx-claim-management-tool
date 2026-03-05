@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Switch } from "@/components/ui/switch"
-import { Slider } from "@/components/ui/slider"
+
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Info, ChevronUp, ChevronDown, Shield } from "lucide-react"
 import { toast } from "sonner"
@@ -21,7 +21,21 @@ const GPI_LEVELS = [
   { level: 14, label: "Strength", digits: "10", description: "Standard" },
 ]
 
-const TEAM_OPTIONS = ["FDS Team", "Analysts", "Formulary", "CDUR", "PAS"]
+const TEAM_OPTIONS = [
+  "Plan GPI Options",
+  "Member Prior Authorization",
+  "Preferred Formulary GPI",
+  "GPI Add/Name Update (Does not use From/Thru)",
+  "Prior Authorization GPI Lists",
+  "Network GPI Lists",
+  "DUR User Override Lists",
+  "Multi-Ingredient Compound GPI Lists",
+  "GPI Lists",
+  "Contingent Therapy Schedule",
+  "MAC List",
+  "RxInterACT Tables",
+  "RxAuth Tables",
+]
 
 const IMPACTED_GPIS = [
   { gpi: "65200820001010", description: "Atorvastatin 10mg Tablet", ndcs: 47 },
@@ -47,8 +61,7 @@ export function GPILevels() {
   const [oneToOneMapping, setOneToOneMapping] = useState(false)
   const [defaultWildcardLevel, setDefaultWildcardLevel] = useState("8")
   const [minWildcardLevel, setMinWildcardLevel] = useState("8")
-  const [wildcardDepth, setWildcardDepth] = useState([2])
-  const [selectedTeam, setSelectedTeam] = useState("FDS Team")
+  const [selectedTeams, setSelectedTeams] = useState<string[]>(["Plan GPI Options"])
   const [useTeamDefaults, setUseTeamDefaults] = useState(true)
   const [perListOverrides, setPerListOverrides] = useState(true)
   const [listOverrides, setListOverrides] = useState(LIST_OVERRIDES_DATA)
@@ -183,7 +196,7 @@ export function GPILevels() {
 
           {/* One-to-One Mapping */}
           <Card>
-            <CardContent className="p-5">
+            <CardContent className="p-5 space-y-0">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-semibold text-foreground">One-to-One Mapping</h3>
@@ -191,6 +204,14 @@ export function GPILevels() {
                 </div>
                 <Switch checked={oneToOneMapping} onCheckedChange={setOneToOneMapping} />
               </div>
+              {oneToOneMapping && (
+                <div className="mt-3 flex items-start gap-2 rounded-md border border-[#F59E0B]/30 bg-[#F59E0B]/5 px-3 py-2.5">
+                  <Info className="h-4 w-4 text-[#F59E0B] shrink-0 mt-0.5" />
+                  <p className="text-xs text-[#92400E] font-medium">
+                    Wildcarding will be disabled. All GPIs will replicate at level 14.
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -233,48 +254,59 @@ export function GPILevels() {
                 </Select>
                 <p className="text-[11px] text-muted-foreground">Wildcarding will not occur below this level</p>
               </div>
-              {/* Wildcard Depth Slider */}
-              <div className="space-y-2">
-                <label className="text-xs font-medium text-muted-foreground">
-                  Wildcard Depth: {wildcardDepth[0]} levels
-                </label>
-                <Slider
-                  value={wildcardDepth}
-                  onValueChange={setWildcardDepth}
-                  min={1}
-                  max={6}
-                  step={1}
-                  className="w-full"
-                />
-                <div className="flex justify-between text-[10px] text-muted-foreground">
-                  <span>1</span>
-                  <span>6</span>
-                </div>
-              </div>
+
             </CardContent>
           </Card>
 
           {/* Team Selection */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">Team Selection</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base font-semibold">Team Selection</CardTitle>
+                <Badge variant="outline" className="text-[10px] font-medium border-[#0066CC]/30 text-[#0066CC] bg-[#0066CC]/5">
+                  {selectedTeams.length} selected
+                </Badge>
+              </div>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-muted-foreground" />
-                <Select value={selectedTeam} onValueChange={setSelectedTeam}>
-                  <SelectTrigger className="h-9 flex-1">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TEAM_OPTIONS.map((t) => (
-                      <SelectItem key={t} value={t}>{t}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-[10px] h-6 px-2"
+                  onClick={() => setSelectedTeams([...TEAM_OPTIONS])}
+                >
+                  Select All
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-[10px] h-6 px-2"
+                  onClick={() => setSelectedTeams([])}
+                >
+                  Clear All
+                </Button>
+              </div>
+              <div className="space-y-1.5 max-h-52 overflow-y-auto border border-border rounded-md p-2.5">
+                {TEAM_OPTIONS.map((team) => (
+                  <div key={team} className="flex items-center gap-2.5 py-0.5">
+                    <Checkbox
+                      checked={selectedTeams.includes(team)}
+                      onCheckedChange={() => {
+                        setSelectedTeams((prev) =>
+                          prev.includes(team) ? prev.filter((t) => t !== team) : [...prev, team]
+                        )
+                      }}
+                      id={`team-${team}`}
+                    />
+                    <label htmlFor={`team-${team}`} className="text-[12px] text-foreground cursor-pointer leading-tight">
+                      {team}
+                    </label>
+                  </div>
+                ))}
               </div>
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-muted-foreground opacity-0" />
+                <Shield className="h-4 w-4 text-muted-foreground" />
                 <div className="flex items-center gap-2">
                   <Checkbox
                     checked={useTeamDefaults}
@@ -393,7 +425,7 @@ export function GPILevels() {
                 </div>
                 <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Team Default:</span>
-                  <span className="font-semibold text-foreground">{selectedTeam}</span>
+                  <span className="font-semibold text-foreground">{selectedTeams.length > 0 ? selectedTeams.slice(0, 2).join(", ") + (selectedTeams.length > 2 ? ` +${selectedTeams.length - 2}` : "") : "None"}</span>
                 </div>
                 <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Mode:</span>
