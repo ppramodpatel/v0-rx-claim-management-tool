@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Plus, Copy, Trash2, Save } from "lucide-react"
+import { Plus, Copy, Trash2, Save, Info } from "lucide-react"
 import { toast } from "sonner"
 
 // --- Types ---
@@ -262,6 +262,22 @@ export function ConditionalLogic() {
           Create no-code rules to control GPI inclusion, exclusion, and flagging
         </p>
       </div>
+
+      {/* Enabled rules status */}
+      {(() => {
+        const enabledCount = rules.filter((r) => r.enabled).length
+        return (
+          <div className={`flex items-center gap-2.5 px-4 py-2.5 rounded-md border ${enabledCount > 0 ? "bg-[#0066CC]/5 border-[#0066CC]/20" : "bg-muted/40 border-border"}`}>
+            <Info className={`h-4 w-4 shrink-0 ${enabledCount > 0 ? "text-[#0066CC]" : "text-muted-foreground"}`} />
+            <p className="text-sm text-foreground">
+              <span className={`font-semibold ${enabledCount > 0 ? "text-[#0066CC]" : "text-muted-foreground"}`}>{enabledCount}</span>
+              {" "}
+              {enabledCount === 1 ? "rule" : "rules"} enabled and ready for execution
+              {enabledCount === 0 && <span className="text-muted-foreground ml-1">-- toggle rules on to include them in processing</span>}
+            </p>
+          </div>
+        )
+      })()}
 
       {/* Two-panel layout */}
       <div className="flex gap-5 items-start">
