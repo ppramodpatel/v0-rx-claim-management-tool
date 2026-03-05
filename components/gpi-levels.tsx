@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, Fragment } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -38,17 +38,17 @@ const TEAM_OPTIONS = [
 ]
 
 const IMPACTED_GPIS = [
-  { gpi: "65200820001010", description: "Atorvastatin 10mg Tablet", ndcs: 47 },
-  { gpi: "65200820001020", description: "Atorvastatin 20mg Tablet", ndcs: 52 },
-  { gpi: "65200820001030", description: "Atorvastatin 40mg Tablet", ndcs: 38 },
-  { gpi: "65200820001040", description: "Atorvastatin 80mg Tablet", ndcs: 29 },
-  { gpi: "65200820002010", description: "Rosuvastatin 5mg Tablet", ndcs: 34 },
-  { gpi: "65200820002020", description: "Rosuvastatin 10mg Tablet", ndcs: 41 },
-  { gpi: "65200820002030", description: "Rosuvastatin 20mg Tablet", ndcs: 36 },
-  { gpi: "65200820002040", description: "Rosuvastatin 40mg Tablet", ndcs: 28 },
-  { gpi: "27100015001510", description: "Metformin 500mg Tablet", ndcs: 156 },
-  { gpi: "27100015001520", description: "Metformin 850mg Tablet", ndcs: 134 },
-]
+  { gpi: "65200820001010", description: "Atorvastatin 10mg Tablet", ndcList: ["00071015523", "00071015540", "00378202077", "00378202093", "00591370110", "00591370130", "16714068201", "16714068202", "31722070210", "31722070290"] },
+  { gpi: "65200820001020", description: "Atorvastatin 20mg Tablet", ndcList: ["00071015623", "00071015640", "00378202177", "00378202193", "00591370210", "00591370230", "16714068301", "16714068302", "31722070310", "31722070390", "43547035150", "43547035190"] },
+  { gpi: "65200820001030", description: "Atorvastatin 40mg Tablet", ndcList: ["00071015723", "00071015740", "00378202277", "00591370310", "00591370330", "16714068401", "31722070410", "31722070490"] },
+  { gpi: "65200820001040", description: "Atorvastatin 80mg Tablet", ndcList: ["00071015823", "00071015840", "00378202377", "00591370410", "16714068501", "31722070510"] },
+  { gpi: "65200820002010", description: "Rosuvastatin 5mg Tablet", ndcList: ["00310075190", "00310075139", "16714089701", "31722094810", "43547043050", "43547043090", "62332004531", "62332004590"] },
+  { gpi: "65200820002020", description: "Rosuvastatin 10mg Tablet", ndcList: ["00310075290", "00310075239", "16714089801", "31722094910", "43547043150", "43547043190", "62332004631", "62332004690", "68180072103", "68180072106"] },
+  { gpi: "65200820002030", description: "Rosuvastatin 20mg Tablet", ndcList: ["00310075390", "00310075339", "16714089901", "31722095010", "43547043250", "62332004731", "62332004790"] },
+  { gpi: "65200820002040", description: "Rosuvastatin 40mg Tablet", ndcList: ["00310075490", "00310075439", "16714090001", "31722095110", "43547043350", "62332004831"] },
+  { gpi: "27100015001510", description: "Metformin 500mg Tablet", ndcList: ["00003016311", "00003016321", "00093107201", "00093107210", "00378718201", "00378718210", "00591250601", "00591250610", "16714060201", "16714060202", "31722053001", "31722053010", "43547035650", "43547035690", "62332002531", "62332002590"] },
+  { gpi: "27100015001520", description: "Metformin 850mg Tablet", ndcList: ["00003016421", "00093107301", "00093107310", "00378718301", "00591250701", "00591250710", "16714060301", "31722053101", "31722053110", "43547035750", "43547035790", "62332002631", "62332002690"] },
+  ]
 
 const LIST_OVERRIDES_DATA = [
   { id: "1", name: "Standard Formulary A", desc: "Custom wildcard configuration", level: "Level 10" },
@@ -105,7 +105,8 @@ export function GPILevels() {
     return GPI_LEVELS.map((g) => (g.level > lvl ? "**" : g.digits)).join("")
   }, [defaultWildcardLevel])
 
-  const totalNDCs = IMPACTED_GPIS.reduce((sum, g) => sum + g.ndcs, 0)
+  const totalNDCs = IMPACTED_GPIS.reduce((sum, g) => sum + g.ndcList.length, 0)
+  const [expandedGPIs, setExpandedGPIs] = useState<string[]>([])
 
   return (
     <div className="space-y-6">
@@ -439,44 +440,61 @@ export function GPILevels() {
                 )}
               </div>
 
-              {/* Impacted GPIs Table */}
-              <div className="border border-border rounded-md overflow-hidden">
+              {/* Impacted GPIs Table with expandable NDC lists */}
+              <div className="border border-border rounded-md overflow-hidden max-h-[420px] overflow-y-auto">
                 <table className="w-full text-xs">
-                  <thead>
-                    <tr className="bg-secondary/50 border-b border-border">
+                  <thead className="sticky top-0 z-10">
+                    <tr className="bg-secondary/80 border-b border-border">
+                      <th className="text-left px-3 py-2 font-semibold text-muted-foreground w-6"></th>
                       <th className="text-left px-3 py-2 font-semibold text-muted-foreground">GPI</th>
                       <th className="text-left px-3 py-2 font-semibold text-muted-foreground">Description</th>
-                      <th className="text-right px-3 py-2 font-semibold text-muted-foreground">
-                        <span className="inline-flex items-center gap-1">
-                          NDCs
-                          <span className="inline-flex flex-col -space-y-0.5">
-                            <ChevronUp className="h-2.5 w-2.5 text-muted-foreground/60" />
-                            <ChevronDown className="h-2.5 w-2.5 text-muted-foreground/60" />
-                          </span>
-                        </span>
-                      </th>
+                      <th className="text-right px-3 py-2 font-semibold text-muted-foreground">NDCs</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {IMPACTED_GPIS.map((row) => (
-                      <tr key={row.gpi} className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
-                        <td className="px-3 py-2.5 font-mono text-foreground font-medium">{row.gpi}</td>
-                        <td className="px-3 py-2.5 text-muted-foreground">{row.description}</td>
-                        <td className="px-3 py-2.5 text-right font-semibold text-foreground">{row.ndcs}</td>
-                      </tr>
-                    ))}
+                    {IMPACTED_GPIS.map((row) => {
+                      const isExpanded = expandedGPIs.includes(row.gpi)
+                      return (
+                        <Fragment key={row.gpi}>
+                          <tr
+                            className="border-b border-border hover:bg-secondary/30 transition-colors cursor-pointer"
+                            onClick={() =>
+                              setExpandedGPIs((prev) =>
+                                prev.includes(row.gpi) ? prev.filter((g) => g !== row.gpi) : [...prev, row.gpi]
+                              )
+                            }
+                          >
+                            <td className="px-2 py-2.5 text-center">
+                              <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${isExpanded ? "rotate-0" : "-rotate-90"}`} />
+                            </td>
+                            <td className="px-3 py-2.5 font-mono text-foreground font-medium">{row.gpi}</td>
+                            <td className="px-3 py-2.5 text-muted-foreground">{row.description}</td>
+                            <td className="px-3 py-2.5 text-right">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#0C55B8]/10 text-[#0C55B8] px-2 py-0.5 text-[10px] font-semibold">
+                                {row.ndcList.length}
+                              </span>
+                            </td>
+                          </tr>
+                          {isExpanded && (
+                            <tr className="bg-secondary/20">
+                              <td colSpan={4} className="px-4 py-2">
+                                <div className="grid grid-cols-3 gap-x-4 gap-y-1 pl-4">
+                                  {row.ndcList.map((ndc) => (
+                                    <span key={ndc} className="font-mono text-[11px] text-foreground/80">{ndc}</span>
+                                  ))}
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>
 
-              {/* Totals */}
+              {/* Total NDCs only */}
               <div className="flex justify-between pt-1">
-                <div className="text-xs">
-                  <span className="text-muted-foreground">Total Matches:</span>
-                </div>
-                <span className="text-xs font-semibold text-[#0C55B8]">20 GPIs</span>
-              </div>
-              <div className="flex justify-between">
                 <div className="text-xs">
                   <span className="text-muted-foreground">Total NDCs:</span>
                 </div>
