@@ -36,18 +36,7 @@ const navItems: (
   | (NavGroup & { type: "group" })
 )[] = [
   { type: "item", id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  {
-    type: "group",
-    id: "configuration",
-    label: "Configuration",
-    icon: Settings,
-    children: [
-      { id: "intake-change-files", label: "Intake Change Files", icon: FolderOpen },
-      { id: "gpi-levels", label: "GPI Levels & Wildcarding", icon: Hash },
-      { id: "client-filters", label: "Client/List Filters", icon: Target },
-      { id: "conditional-logic", label: "Conditional Logic Builder", icon: GitBranch },
-    ],
-  },
+  { type: "item", id: "intake-change-files", label: "Intake & Change Files", icon: FolderOpen },
   {
     type: "group",
     id: "ndc-impact",
@@ -55,9 +44,20 @@ const navItems: (
     icon: BarChart3,
     autoNavigate: "ndc-impact-analysis",
     children: [
-      { id: "reporting-center", label: "Reporting Center", icon: BarChart3 },
-      { id: "manual-override", label: "Manual Override & Exceptions", icon: FileEdit },
       { id: "ndc-impact-analysis", label: "NDC Impact Analysis", icon: Search },
+      { id: "manual-override", label: "Manual Override & Exceptions", icon: FileEdit },
+      { id: "reporting-center", label: "Reporting Center", icon: BarChart3 },
+    ],
+  },
+  {
+    type: "group",
+    id: "configuration",
+    label: "Configuration",
+    icon: Settings,
+    children: [
+      { id: "gpi-levels", label: "GPI Levels & Wildcarding", icon: Hash },
+      { id: "client-filters", label: "Client/List Filters", icon: Target },
+      { id: "conditional-logic", label: "Conditional Logic Builder", icon: GitBranch },
     ],
   },
   {
