@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
@@ -83,6 +83,45 @@ const APPLICATION_OPTIONS = [
   "RxAuth Tables",
 ]
 
+// Mapping of Application -> Report Name codes
+const REPORT_NAME_MAP: Record<string, string[]> = {
+  "Plan GPI Options": ["RCGCD001WU"],
+  "Member Prior Authorization": ["RCGCD002WA", "RCGCD002WT"],
+  "Preferred Formulary GPI": ["RCGCD003W"],
+  "GPI Add/Name Update (Does not use From/Thru)": [],
+  "Prior Authorization GPI Lists": ["RCGCD010WU", "RCGCD011W"],
+  "Network GPI Lists": [],
+  "DUR User Override Lists": [
+    "RCGCD012W",
+    "RCGCD013W",
+    "RCGCD014W",
+    "RCGCD015W",
+    "RCGCD020W",
+    "RCGCD021W",
+    "RCGCD022W",
+    "RCGCD023W",
+    "RCGCD024W",
+    "RCGCD025W",
+    "RCGCD026W",
+    "RCGCD027W",
+    "RCGCD028W",
+    "RCGCD029W",
+    "RCGCD030W",
+  ],
+  "Multi-Ingredient Compound GPI Lists": [],
+  "GPI Lists": ["RCGCD019"],
+  "Contingent Therapy Schedule": [
+    "RCGC1016A",
+    "RCGC1016B",
+    "RCGC1016E",
+    "RCGC1016M",
+    "RCGC1016O",
+  ],
+  "MAC List": ["RCGCD006"],
+  "RxInterACT Tables": [],
+  "RxAuth Tables": [],
+}
+
 // These applications only require Carrier ID and List ID
 const CARRIER_LIST_ONLY_APPS = [
   "GPI Add/Name Update (Does not use From/Thru)",
@@ -128,13 +167,6 @@ function getMaxDate(fromDate: string): string {
   return d.toISOString().split("T")[0]
 }
 
-function getMinDate(thruDate: string): string {
-  if (!thruDate) return ""
-  const d = new Date(thruDate)
-  d.setFullYear(d.getFullYear() - 10)
-  return d.toISOString().split("T")[0]
-}
-
 function validateDateRange(from: string, thru: string): string | null {
   if (!from || !thru) return null
   const fromDate = new Date(from)
@@ -155,6 +187,7 @@ function validateDateRange(from: string, thru: string): string | null {
 export function ReportingCenter() {
   const [selectedReport, setSelectedReport] = useState<string>("pre-load")
   const [application, setApplication] = useState("all")
+  const [reportName, setReportName] = useState("all")
   const [carrierIdFrom, setCarrierIdFrom] = useState("")
   const [carrierIdThru, setCarrierIdThru] = useState("")
   const [listIdFrom, setListIdFrom] = useState("")
@@ -167,11 +200,31 @@ export function ReportingCenter() {
 
   const isCarrierListOnly = CARRIER_LIST_ONLY_APPS.includes(application)
 
-  const dateError = useMemo(() => validateDateRange(dateFrom, dateThru), [dateFrom, dateThru])
+  // Get available report names for the selected application
+  const availableReportNames = useMemo(() => {
+    if (application === "all") return []
+    return REPORT_NAME_MAP[application] || []
+  }, [application])
+
+  // Reset report name when application changes
+  useEffect(() => {
+    setReportName("all")
+  }, [application])
+
+  // Auto-select if only one report name exists
+  useEffect(() => {
+    if (availableReportNames.length === 1) {
+      setReportName(availableReportNames[0])
+    }
+  }, [availableReportNames])
+
+  const dateError = useMemo(
+    () => validateDateRange(dateFrom, dateThru),
+    [dateFrom, dateThru]
+  )
 
   const handleDateFromChange = (value: string) => {
     setDateFrom(value)
-    // If thru date is set and new range exceeds 10 years, clear thru
     if (dateThru) {
       const err = validateDateRange(value, dateThru)
       if (err) setDateThru("")
@@ -208,39 +261,79 @@ export function ReportingCenter() {
             </CardHeader>
             <CardContent>
               <div className="space-y-5">
-                {/* Application (full width) */}
-                <div>
-                  <Label className="text-xs font-medium text-foreground">
-                    Application
-                  </Label>
-                  <Select value={application} onValueChange={(val) => {
-                    setApplication(val)
-                    // Clear fields that won't be visible for carrier-list-only apps
-                    if (CARRIER_LIST_ONLY_APPS.includes(val)) {
-                      setDateFrom("")
-                      setDateThru("")
-                      setGpiLevel("all")
-                    }
-                  }}>
-                    <SelectTrigger className="mt-1.5">
-                      <SelectValue placeholder="Select Application" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Applications</SelectItem>
-                      {APPLICATION_OPTIONS.map((opt) => (
-                        <SelectItem key={opt} value={opt}>
-                          {opt}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {isCarrierListOnly && (
-                    <p className="text-xs text-[#0066CC] mt-1.5 flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3" />
-                      This application only requires Carrier ID and List ID
-                    </p>
-                  )}
+                {/* Application & Report Name - side by side */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-xs font-medium text-foreground">
+                      Application
+                    </Label>
+                    <Select
+                      value={application}
+                      onValueChange={(val) => {
+                        setApplication(val)
+                        if (CARRIER_LIST_ONLY_APPS.includes(val)) {
+                          setDateFrom("")
+                          setDateThru("")
+                          setGpiLevel("all")
+                        }
+                      }}
+                    >
+                      <SelectTrigger className="mt-1.5">
+                        <SelectValue placeholder="Select Application" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Applications</SelectItem>
+                        {APPLICATION_OPTIONS.map((opt) => (
+                          <SelectItem key={opt} value={opt}>
+                            {opt}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label className="text-xs font-medium text-foreground">
+                      Report Name
+                    </Label>
+                    <Select
+                      value={reportName}
+                      onValueChange={setReportName}
+                      disabled={
+                        application === "all" ||
+                        availableReportNames.length === 0
+                      }
+                    >
+                      <SelectTrigger className="mt-1.5">
+                        <SelectValue
+                          placeholder={
+                            application === "all"
+                              ? "Select Application first"
+                              : availableReportNames.length === 0
+                                ? "No reports available"
+                                : "Select Report Name"
+                          }
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableReportNames.length > 1 && (
+                          <SelectItem value="all">All Reports</SelectItem>
+                        )}
+                        {availableReportNames.map((code) => (
+                          <SelectItem key={code} value={code}>
+                            {code}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
+
+                {isCarrierListOnly && (
+                  <p className="text-xs text-[#0066CC] flex items-center gap-1 -mt-2">
+                    <AlertCircle className="h-3 w-3" />
+                    This application only requires Carrier ID and List ID
+                  </p>
+                )}
 
                 {/* Carrier ID - From / Through */}
                 <div>
@@ -307,7 +400,7 @@ export function ReportingCenter() {
                 {/* Algorithm (Date Range) & GPI Level - hidden for carrier-list-only apps */}
                 {!isCarrierListOnly && (
                   <>
-                    {/* Algorithm as Date Range - From / Through with 10yr max */}
+                    {/* Algorithm as Date Range */}
                     <div>
                       <Label className="text-xs font-medium text-foreground">
                         Algorithm
@@ -323,7 +416,9 @@ export function ReportingCenter() {
                           <Input
                             type="date"
                             value={dateFrom}
-                            onChange={(e) => handleDateFromChange(e.target.value)}
+                            onChange={(e) =>
+                              handleDateFromChange(e.target.value)
+                            }
                             max={dateThru || undefined}
                             className="mt-1"
                           />
@@ -335,7 +430,9 @@ export function ReportingCenter() {
                           <Input
                             type="date"
                             value={dateThru}
-                            onChange={(e) => handleDateThruChange(e.target.value)}
+                            onChange={(e) =>
+                              handleDateThruChange(e.target.value)
+                            }
                             min={dateFrom || undefined}
                             max={dateFrom ? getMaxDate(dateFrom) : undefined}
                             className="mt-1"
@@ -371,7 +468,9 @@ export function ReportingCenter() {
                           <SelectItem value="12">
                             GPI-12 (Dosage Form)
                           </SelectItem>
-                          <SelectItem value="14">GPI-14 (Strength)</SelectItem>
+                          <SelectItem value="14">
+                            GPI-14 (Strength)
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -458,45 +557,7 @@ export function ReportingCenter() {
 
         {/* Right Column */}
         <div className="w-[340px] shrink-0 space-y-6">
-          {/* Recent Reports */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">
-                Recent Reports
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              {RECENT_REPORTS.map((report) => (
-                <div
-                  key={report.id}
-                  className="flex items-start gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors"
-                >
-                  <FileText className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[#0066CC]">
-                      {report.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {report.date} &bull; {report.size}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Generated by {report.generatedBy}
-                    </p>
-                  </div>
-                  <button
-                    className="text-xs font-medium text-[#0066CC] hover:underline shrink-0 mt-0.5"
-                    onClick={() =>
-                      toast.success(`Downloading ${report.name}...`)
-                    }
-                  >
-                    Download
-                  </button>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          {/* Report Summary */}
+          {/* Report Summary - moved above Recent Reports */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-semibold">
@@ -515,6 +576,18 @@ export function ReportingCenter() {
                   <span className="text-muted-foreground">Application:</span>
                   <span className="font-medium text-foreground text-right max-w-[180px] truncate">
                     {application === "all" ? "All" : application}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Report Name:</span>
+                  <span className="font-medium text-foreground text-right">
+                    {reportName === "all"
+                      ? application === "all"
+                        ? "All"
+                        : availableReportNames.length === 0
+                          ? "N/A"
+                          : "All"
+                      : reportName}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
@@ -552,6 +625,44 @@ export function ReportingCenter() {
                   </>
                 )}
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Recent Reports */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-semibold">
+                Recent Reports
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1">
+              {RECENT_REPORTS.map((report) => (
+                <div
+                  key={report.id}
+                  className="flex items-start gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors"
+                >
+                  <FileText className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-[#0066CC]">
+                      {report.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {report.date} &bull; {report.size}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Generated by {report.generatedBy}
+                    </p>
+                  </div>
+                  <button
+                    className="text-xs font-medium text-[#0066CC] hover:underline shrink-0 mt-0.5"
+                    onClick={() =>
+                      toast.success(`Downloading ${report.name}...`)
+                    }
+                  >
+                    Download
+                  </button>
+                </div>
+              ))}
             </CardContent>
           </Card>
         </div>
