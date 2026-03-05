@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef, useMemo } from "react"
+import { useState, useRef, useMemo, useCallback } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -12,8 +12,6 @@ import {
   FileText,
   X,
   Upload,
-  ChevronDown,
-  ChevronRight,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -51,18 +49,6 @@ const ndcMappingData: NdcMapping[] = [
   { ndc: "00093311001", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move" },
 ]
 
-const changeTypeColors: Record<string, string> = {
-  Split: "text-[#00A758]",
-  Move: "text-[#0066CC]",
-  Merge: "text-[#F59E0B]",
-}
-
-const changeTypeBgColors: Record<string, string> = {
-  Split: "bg-[#E6F7EF]",
-  Move: "bg-blue-50",
-  Merge: "bg-amber-50",
-}
-
 // Helper to compute summary stats from NDC data
 function computeSummary(data: NdcMapping[]) {
   const mergeNdcs = data.filter((r) => r.changeType === "Merge").length
@@ -94,6 +80,8 @@ export function IntakeChangeFiles() {
   const techRef = useRef<HTMLInputElement>(null)
   const priorRef = useRef<HTMLInputElement>(null)
 
+  const [dragOverTarget, setDragOverTarget] = useState<string | null>(null)
+
   const canProceedToStep2 = mediSpanFile && ndcFile
 
   const handleFileSelect = (
@@ -109,6 +97,35 @@ export function IntakeChangeFiles() {
       toast.success(`${file.name} uploaded successfully`)
     }
   }
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent, setter: (f: UploadedFile | null) => void, targetId: string) => {
+      e.preventDefault()
+      e.stopPropagation()
+      setDragOverTarget(null)
+      const file = e.dataTransfer.files?.[0]
+      if (file) {
+        setter({
+          name: file.name,
+          size: `${(file.size / 1024).toFixed(2)} KB`,
+        })
+        toast.success(`${file.name} uploaded successfully`)
+      }
+    },
+    []
+  )
+
+  const handleDragOver = useCallback((e: React.DragEvent, targetId: string) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragOverTarget(targetId)
+  }, [])
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragOverTarget(null)
+  }, [])
 
   const steps = [
     { number: 1, label: "Upload", sublabel: "Upload change files" },
@@ -226,12 +243,22 @@ export function IntakeChangeFiles() {
               ) : (
                 <div
                   onClick={() => mediSpanRef.current?.click()}
-                  className="flex h-20 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-input bg-muted/30 transition-colors hover:border-[#0066CC] hover:bg-muted/50"
+                  onDrop={(e) => handleDrop(e, setMediSpanFile, "medispan")}
+                  onDragOver={(e) => handleDragOver(e, "medispan")}
+                  onDragLeave={handleDragLeave}
+                  className={`flex h-24 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
+                    dragOverTarget === "medispan"
+                      ? "border-[#0066CC] bg-blue-50/60 scale-[1.01]"
+                      : "border-input bg-muted/30 hover:border-[#0066CC] hover:bg-muted/50"
+                  }`}
                 >
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Upload className="h-4 w-4" />
-                    Click to upload Medi-Span Change File
+                    {dragOverTarget === "medispan"
+                      ? "Drop file here"
+                      : "Drag & drop or click to upload Medi-Span Change File"}
                   </div>
+                  <p className="text-xs text-muted-foreground/70 mt-1">CSV, XLSX, XLS</p>
                 </div>
               )}
             </div>
@@ -271,12 +298,22 @@ export function IntakeChangeFiles() {
               ) : (
                 <div
                   onClick={() => ndcRef.current?.click()}
-                  className="flex h-20 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-input bg-muted/30 transition-colors hover:border-[#0066CC] hover:bg-muted/50"
+                  onDrop={(e) => handleDrop(e, setNdcFile, "ndc")}
+                  onDragOver={(e) => handleDragOver(e, "ndc")}
+                  onDragLeave={handleDragLeave}
+                  className={`flex h-24 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
+                    dragOverTarget === "ndc"
+                      ? "border-[#0066CC] bg-blue-50/60 scale-[1.01]"
+                      : "border-input bg-muted/30 hover:border-[#0066CC] hover:bg-muted/50"
+                  }`}
                 >
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Upload className="h-4 w-4" />
-                    Click to upload NDC Affected List
+                    {dragOverTarget === "ndc"
+                      ? "Drop file here"
+                      : "Drag & drop or click to upload NDC Affected List"}
                   </div>
+                  <p className="text-xs text-muted-foreground/70 mt-1">CSV, XLSX, XLS</p>
                 </div>
               )}
             </div>
@@ -316,14 +353,21 @@ export function IntakeChangeFiles() {
               ) : (
                 <div
                   onClick={() => techRef.current?.click()}
-                  className="flex h-32 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-input bg-muted/30 transition-colors hover:border-[#0066CC] hover:bg-muted/50"
+                  onDrop={(e) => handleDrop(e, setTechBulletinFile, "tech")}
+                  onDragOver={(e) => handleDragOver(e, "tech")}
+                  onDragLeave={handleDragLeave}
+                  className={`flex h-32 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
+                    dragOverTarget === "tech"
+                      ? "border-[#0066CC] bg-blue-50/60 scale-[1.01]"
+                      : "border-input bg-muted/30 hover:border-[#0066CC] hover:bg-muted/50"
+                  }`}
                 >
                   <FileText className="mb-2 h-8 w-8 text-muted-foreground" />
                   <p className="text-sm font-medium text-foreground">
-                    Optional: Technical Bulletin (PDF)
+                    {dragOverTarget === "tech" ? "Drop file here" : "Optional: Technical Bulletin (PDF)"}
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Upload technical documentation
+                    Drag & drop or click to upload
                   </p>
                   <Button
                     variant="outline"
@@ -375,14 +419,23 @@ export function IntakeChangeFiles() {
               ) : (
                 <div
                   onClick={() => priorRef.current?.click()}
-                  className="flex h-32 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-input bg-muted/30 transition-colors hover:border-[#0066CC] hover:bg-muted/50"
+                  onDrop={(e) => handleDrop(e, setPriorCycleFile, "prior")}
+                  onDragOver={(e) => handleDragOver(e, "prior")}
+                  onDragLeave={handleDragLeave}
+                  className={`flex h-32 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
+                    dragOverTarget === "prior"
+                      ? "border-[#0066CC] bg-blue-50/60 scale-[1.01]"
+                      : "border-input bg-muted/30 hover:border-[#0066CC] hover:bg-muted/50"
+                  }`}
                 >
                   <FileText className="mb-2 h-8 w-8 text-muted-foreground" />
                   <p className="text-sm font-medium text-foreground">
-                    Optional: <span className="font-semibold">Prior cycle edited file</span>
+                    {dragOverTarget === "prior"
+                      ? "Drop file here"
+                      : <span>Optional: <span className="font-semibold">Prior cycle edited file</span></span>}
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Upload previous cycle file for comparison
+                    Drag & drop or click to upload
                   </p>
                   <Button
                     variant="outline"
@@ -583,33 +636,7 @@ export function IntakeChangeFiles() {
   )
 }
 
-// ==================== STEP 3 GROUPED COMPONENT ====================
-
-type GpiGroup = {
-  oldGpi: string
-  changeType: "Split" | "Merge" | "Move"
-  newGpis: string[]
-  ndcs: { ndc: string; newGpi: string }[]
-}
-
-function buildGroups(data: NdcMapping[]): GpiGroup[] {
-  const map = new Map<string, GpiGroup>()
-  for (const row of data) {
-    const key = row.oldGpi
-    if (!map.has(key)) {
-      map.set(key, {
-        oldGpi: row.oldGpi,
-        changeType: row.changeType,
-        newGpis: [],
-        ndcs: [],
-      })
-    }
-    const group = map.get(key)!
-    if (!group.newGpis.includes(row.newGpi)) group.newGpis.push(row.newGpi)
-    group.ndcs.push({ ndc: row.ndc, newGpi: row.newGpi })
-  }
-  return Array.from(map.values())
-}
+// ==================== STEP 3 TABLE COMPONENT ====================
 
 function Step3Content({
   reviewNotes,
@@ -622,25 +649,15 @@ function Step3Content({
   onBack: () => void
   onReset: () => void
 }) {
-  const groups = useMemo(() => buildGroups(ndcMappingData), [])
   const stats = useMemo(() => computeSummary(ndcMappingData), [])
-  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set())
 
-  const toggleGroup = (oldGpi: string) => {
-    setExpandedGroups((prev) => {
-      const next = new Set(prev)
-      if (next.has(oldGpi)) next.delete(oldGpi)
-      else next.add(oldGpi)
-      return next
-    })
-  }
-
-  const expandAll = () => setExpandedGroups(new Set(groups.map((g) => g.oldGpi)))
-  const collapseAll = () => setExpandedGroups(new Set())
+  const splitRows = useMemo(() => ndcMappingData.filter((r) => r.changeType === "Split"), [])
+  const mergeRows = useMemo(() => ndcMappingData.filter((r) => r.changeType === "Merge"), [])
+  const moveRows = useMemo(() => ndcMappingData.filter((r) => r.changeType === "Move"), [])
 
   return (
     <>
-      {/* Summary Table */}
+      {/* Impact Summary - kept as-is */}
       <Card>
         <CardContent className="p-6">
           <h2 className="text-lg font-semibold text-foreground mb-4">Impact Summary</h2>
@@ -720,104 +737,138 @@ function Step3Content({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardContent className="p-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-foreground">
-              GPI Mapping Table &mdash; Grouped by Old GPI
-            </h2>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={expandAll} className="text-xs h-7">
-                Expand All
-              </Button>
-              <Button variant="outline" size="sm" onClick={collapseAll} className="text-xs h-7">
-                Collapse All
-              </Button>
+      {/* Split GPI Table */}
+      {splitRows.length > 0 && (
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E6F7EF]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#00A758]" />
+              </span>
+              <h2 className="text-lg font-semibold text-foreground">Split GPI Mappings</h2>
+              <Badge className="bg-[#E6F7EF] text-[#00A758] font-semibold text-xs">
+                {splitRows.length} NDCs
+              </Badge>
             </div>
-          </div>
+            <div className="overflow-x-auto border border-border rounded-lg">
+              <table className="w-full text-[13px]">
+                <thead>
+                  <tr className="border-b-2 border-border bg-[#E6F7EF]/40">
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">#</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">NDC</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Old GPI</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">New GPI</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Change Type</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {splitRows.map((row, idx) => (
+                    <tr key={`split-${row.ndc}`} className="border-b border-border/50 last:border-0 hover:bg-[#E6F7EF]/20 transition-colors">
+                      <td className="px-4 py-2.5 text-muted-foreground text-xs">{idx + 1}</td>
+                      <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
+                      <td className="px-4 py-2.5 font-mono text-foreground">{row.oldGpi}</td>
+                      <td className="px-4 py-2.5 font-mono text-[#00A758] font-medium">{row.newGpi}</td>
+                      <td className="px-4 py-2.5">
+                        <Badge className="bg-[#E6F7EF] text-[#00A758] font-semibold text-xs">Split</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-          <div className="space-y-0 border border-border rounded-lg overflow-hidden">
-            {groups.map((group) => {
-              const isExpanded = expandedGroups.has(group.oldGpi)
-              // Sub-group by new GPI for display
-              const subGroups = new Map<string, string[]>()
-              for (const n of group.ndcs) {
-                if (!subGroups.has(n.newGpi)) subGroups.set(n.newGpi, [])
-                subGroups.get(n.newGpi)!.push(n.ndc)
-              }
+      {/* Merge GPI Table */}
+      {mergeRows.length > 0 && (
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-50">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
+              </span>
+              <h2 className="text-lg font-semibold text-foreground">Merge GPI Mappings</h2>
+              <Badge className="bg-amber-50 text-[#F59E0B] font-semibold text-xs">
+                {mergeRows.length} NDCs
+              </Badge>
+            </div>
+            <div className="overflow-x-auto border border-border rounded-lg">
+              <table className="w-full text-[13px]">
+                <thead>
+                  <tr className="border-b-2 border-border bg-amber-50/40">
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">#</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">NDC</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Old GPI</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">New GPI</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Change Type</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mergeRows.map((row, idx) => (
+                    <tr key={`merge-${row.ndc}`} className="border-b border-border/50 last:border-0 hover:bg-amber-50/20 transition-colors">
+                      <td className="px-4 py-2.5 text-muted-foreground text-xs">{idx + 1}</td>
+                      <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
+                      <td className="px-4 py-2.5 font-mono text-foreground">{row.oldGpi}</td>
+                      <td className="px-4 py-2.5 font-mono text-[#F59E0B] font-medium">{row.newGpi}</td>
+                      <td className="px-4 py-2.5">
+                        <Badge className="bg-amber-50 text-[#F59E0B] font-semibold text-xs">Merge</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-              return (
-                <div key={group.oldGpi} className="border-b border-border last:border-0">
-                  {/* Group header row */}
-                  <button
-                    onClick={() => toggleGroup(group.oldGpi)}
-                    className="w-full flex items-center gap-3 px-4 py-3 bg-secondary/40 hover:bg-secondary/70 transition-colors text-left"
-                  >
-                    {isExpanded ? (
-                      <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
-                    ) : (
-                      <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                    )}
-                    <span className="font-mono font-semibold text-sm text-foreground">{group.oldGpi}</span>
-                    <Badge className={`${changeTypeBgColors[group.changeType]} ${changeTypeColors[group.changeType]} font-semibold text-xs`}>
-                      {group.changeType}
-                    </Badge>
-                    <span className="text-xs text-muted-foreground ml-auto">
-                      {group.ndcs.length} NDC{group.ndcs.length !== 1 ? "s" : ""} &rarr; {group.newGpis.length} New GPI{group.newGpis.length !== 1 ? "s" : ""}
-                    </span>
-                  </button>
+      {/* Move GPI Table */}
+      {moveRows.length > 0 && (
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-50">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0066CC]" />
+              </span>
+              <h2 className="text-lg font-semibold text-foreground">Move GPI Mappings</h2>
+              <Badge className="bg-blue-50 text-[#0066CC] font-semibold text-xs">
+                {moveRows.length} NDCs
+              </Badge>
+            </div>
+            <div className="overflow-x-auto border border-border rounded-lg">
+              <table className="w-full text-[13px]">
+                <thead>
+                  <tr className="border-b-2 border-border bg-blue-50/40">
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">#</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">NDC</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Old GPI</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">New GPI</th>
+                    <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Change Type</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {moveRows.map((row, idx) => (
+                    <tr key={`move-${row.ndc}`} className="border-b border-border/50 last:border-0 hover:bg-blue-50/20 transition-colors">
+                      <td className="px-4 py-2.5 text-muted-foreground text-xs">{idx + 1}</td>
+                      <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
+                      <td className="px-4 py-2.5 font-mono text-foreground">{row.oldGpi}</td>
+                      <td className="px-4 py-2.5 font-mono text-[#0066CC] font-medium">{row.newGpi}</td>
+                      <td className="px-4 py-2.5">
+                        <Badge className="bg-blue-50 text-[#0066CC] font-semibold text-xs">Move</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-                  {/* Expanded detail */}
-                  {isExpanded && (
-                    <div className="px-4 pb-4 pt-2 bg-card">
-                      {Array.from(subGroups.entries()).map(([newGpi, ndcs]) => (
-                        <div key={newGpi} className="mb-4 last:mb-0">
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className="text-xs font-semibold text-muted-foreground">New GPI:</span>
-                            <span className="font-mono text-sm font-semibold text-[#0066CC]">{newGpi}</span>
-                          </div>
-                          <div className="overflow-x-auto">
-                            <table className="w-full text-[13px]">
-                              <thead>
-                                <tr className="border-b border-border bg-secondary/30">
-                                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">NDC</th>
-                                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Old GPI</th>
-                                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">New GPI</th>
-                                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Change Type</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {ndcs.map((ndc) => (
-                                  <tr key={ndc} className="border-b border-border/50 last:border-0 hover:bg-muted/30 transition-colors">
-                                    <td className="px-3 py-2 font-mono text-foreground">{ndc}</td>
-                                    <td className="px-3 py-2 font-mono text-foreground">{group.oldGpi}</td>
-                                    <td className="px-3 py-2 font-mono text-[#0066CC] font-medium">{newGpi}</td>
-                                    <td className="px-3 py-2">
-                                      <Badge className={`${changeTypeBgColors[group.changeType]} ${changeTypeColors[group.changeType]} font-semibold text-xs`}>
-                                        {group.changeType}
-                                      </Badge>
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-
-          <p className="text-xs text-muted-foreground mt-4">
-            Showing {ndcMappingData.length} impacted NDCs across{" "}
-            {groups.length} old GPIs and{" "}
-            {new Set(ndcMappingData.map((r) => r.newGpi)).size} new GPIs
-          </p>
-        </CardContent>
-      </Card>
+      <p className="text-xs text-muted-foreground">
+        Showing {ndcMappingData.length} total impacted NDCs: {splitRows.length} Split, {mergeRows.length} Merge, {moveRows.length} Move
+      </p>
 
       {/* Review Notes */}
       <Card>
