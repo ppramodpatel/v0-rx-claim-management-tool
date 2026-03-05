@@ -71,6 +71,7 @@ export function ExecutionScheduling() {
   const [frequency, setFrequency] = useState("Weekly")
   const [time, setTime] = useState("02:00")
   const [selectedDays, setSelectedDays] = useState<string[]>(["Mon"])
+  const [dayOfMonth, setDayOfMonth] = useState("1")
 
   // Execution Options
   const [generateAudit, setGenerateAudit] = useState(true)
@@ -213,7 +214,7 @@ export function ExecutionScheduling() {
                     </div>
                   </div>
 
-                  {/* Day of Week */}
+                  {/* Day of Week (Weekly) */}
                   {frequency === "Weekly" && (
                     <div className="space-y-1.5">
                       <label className="text-xs font-medium text-muted-foreground">Day of Week</label>
@@ -232,6 +233,28 @@ export function ExecutionScheduling() {
                           </button>
                         ))}
                       </div>
+                    </div>
+                  )}
+
+                  {/* Day of Month (Monthly) */}
+                  {frequency === "Monthly" && (
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-muted-foreground">Day of Month</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={31}
+                        value={dayOfMonth}
+                        onChange={(e) => {
+                          const val = parseInt(e.target.value, 10)
+                          if (!isNaN(val) && val >= 1 && val <= 31) {
+                            setDayOfMonth(String(val))
+                          } else if (e.target.value === "") {
+                            setDayOfMonth("")
+                          }
+                        }}
+                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      />
                     </div>
                   )}
                 </div>
