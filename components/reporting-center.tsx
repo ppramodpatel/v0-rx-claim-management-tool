@@ -592,9 +592,9 @@ export function ReportingCenter() {
       </div>
 
       {/* Main 2-column layout */}
-      <div className="flex gap-6 items-start">
+      <div className="flex gap-5 items-start">
         {/* Left Column */}
-        <div className="flex-1 space-y-6">
+        <div className="flex-1 min-w-0 space-y-6">
           {/* Report Filters */}
           <Card>
             <CardHeader className="pb-3">
@@ -889,7 +889,7 @@ export function ReportingCenter() {
         </div>
 
         {/* Right Column */}
-        <div className="w-[340px] shrink-0 space-y-6">
+        <div className="w-[300px] shrink-0 space-y-5">
           {/* Report Summary */}
           <Card>
             <CardHeader className="pb-3">
@@ -959,31 +959,33 @@ export function ReportingCenter() {
                 )}
               </div>
 
-              <Separator className="my-4" />
+              <Separator className="my-3" />
 
               {/* Generate Report Button */}
-              <Button
-                className="w-full bg-[#0066CC] hover:bg-[#0052A3] text-white h-11 font-semibold"
-                onClick={handleGenerateReport}
-                disabled={isGenerating || application === "all"}
-              >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Generating Report...
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-4 w-4 mr-2" />
-                    Generate Report
-                  </>
+              <div className="pt-1">
+                <Button
+                  className="w-full bg-[#00A758] hover:bg-[#008a49] text-white h-12 font-bold text-sm shadow-md"
+                  onClick={handleGenerateReport}
+                  disabled={isGenerating || application === "all"}
+                >
+                  {isGenerating ? (
+                    <>
+                      <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-5 w-5 mr-2" />
+                      Generate Report
+                    </>
+                  )}
+                </Button>
+                {application === "all" && (
+                  <p className="text-[11px] text-muted-foreground mt-2 text-center">
+                    Select an Application to generate
+                  </p>
                 )}
-              </Button>
-              {application === "all" && (
-                <p className="text-[11px] text-muted-foreground mt-2 text-center">
-                  Select an Application to generate a report
-                </p>
-              )}
+              </div>
             </CardContent>
           </Card>
 
