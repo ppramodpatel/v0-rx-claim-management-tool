@@ -12,42 +12,42 @@ import { X, Search, Save, Users, FileText, DollarSign, Trash2, ClipboardList, Li
 import { toast } from "sonner"
 
 const CARRIERS = [
-  "UnitedHealthcare (UHC)",
-  "Aetna",
-  "Cigna",
-  "Blue Cross Blue Shield (BCBS)",
-  "Humana",
-  "Anthem",
-  "Centene",
-  "CVS Health",
-  "Kaiser Permanente",
-  "Molina Healthcare",
+  { name: "UnitedHealthcare (UHC)", active: true },
+  { name: "Aetna", active: true },
+  { name: "Cigna", active: true },
+  { name: "Blue Cross Blue Shield (BCBS)", active: true },
+  { name: "Humana", active: true },
+  { name: "Anthem", active: false },
+  { name: "Centene", active: true },
+  { name: "CVS Health", active: false },
+  { name: "Kaiser Permanente", active: true },
+  { name: "Molina Healthcare", active: false },
 ]
 
 const CLIENTS = [
-  { name: "Acme Corp", id: "12345" },
-  { name: "GlobalHealth Inc", id: "12346" },
-  { name: "TechCare Solutions", id: "12347" },
-  { name: "MedFirst Group", id: "12348" },
-  { name: "PharmaLink Systems", id: "12349" },
-  { name: "WellPath Networks", id: "12350" },
-  { name: "HealthBridge LLC", id: "12351" },
-  { name: "CarePoint Health", id: "12352" },
-  { name: "Meridian Benefits", id: "12353" },
-  { name: "Pacific Health Plan", id: "12354" },
-  { name: "Sunrise Medical Group", id: "12355" },
-  { name: "Northwest Health Systems", id: "12356" },
+  { name: "Acme Corp", id: "12345", active: true },
+  { name: "GlobalHealth Inc", id: "12346", active: true },
+  { name: "TechCare Solutions", id: "12347", active: false },
+  { name: "MedFirst Group", id: "12348", active: true },
+  { name: "PharmaLink Systems", id: "12349", active: true },
+  { name: "WellPath Networks", id: "12350", active: false },
+  { name: "HealthBridge LLC", id: "12351", active: true },
+  { name: "CarePoint Health", id: "12352", active: true },
+  { name: "Meridian Benefits", id: "12353", active: false },
+  { name: "Pacific Health Plan", id: "12354", active: true },
+  { name: "Sunrise Medical Group", id: "12355", active: true },
+  { name: "Northwest Health Systems", id: "12356", active: false },
 ]
 
 const DRUG_LISTS = [
-  { name: "Preferred Drug List (PDL)", owner: "Optum Owned" as const },
-  { name: "Medicare Part D Standard", owner: "Optum Owned" as const },
-  { name: "Commercial Formulary", owner: "Client Owned" as const },
-  { name: "Medicaid Formulary", owner: "Optum Owned" as const },
-  { name: "Specialty Pharmacy", owner: "Client Owned" as const },
-  { name: "Mail Order", owner: "Optum Owned" as const },
-  { name: "High Performance Network", owner: "Client Owned" as const },
-  { name: "Value-Based Formulary", owner: "Client Owned" as const },
+  { name: "Preferred Drug List (PDL)", owner: "Optum Owned" as const, active: true },
+  { name: "Medicare Part D Standard", owner: "Optum Owned" as const, active: true },
+  { name: "Commercial Formulary", owner: "Client Owned" as const, active: true },
+  { name: "Medicaid Formulary", owner: "Optum Owned" as const, active: false },
+  { name: "Specialty Pharmacy", owner: "Client Owned" as const, active: true },
+  { name: "Mail Order", owner: "Optum Owned" as const, active: false },
+  { name: "High Performance Network", owner: "Client Owned" as const, active: true },
+  { name: "Value-Based Formulary", owner: "Client Owned" as const, active: false },
 ]
 
 const SAVED_FILTERS = [
@@ -74,22 +74,20 @@ export function ClientFilters() {
   }
 
   const allFilters = [
-    ...selectedCarriers.map((c) => ({ type: "Carrier", value: c.split(" (")[0] })),
+    ...selectedCarriers.map((c) => ({ type: "Carrier", value: c.replace(/ \(.*\)/, "") })),
     ...selectedClients.map((c) => ({ type: "Client", value: c })),
     ...selectedLists.map((l) => ({ type: "List", value: l.replace(/ \(.*\)/, "") })),
   ]
 
-  const filteredCarriers = CARRIERS.filter(
-    (c) => c.toLowerCase().includes(carrierSearch.toLowerCase())
-  )
-  const filteredClients = CLIENTS.filter(
-    (c) =>
-      c.name.toLowerCase().includes(clientSearch.toLowerCase()) ||
-      c.id.includes(clientSearch)
-  )
-  const filteredLists = DRUG_LISTS.filter(
-    (l) => l.name.toLowerCase().includes(listSearch.toLowerCase()) || l.owner.toLowerCase().includes(listSearch.toLowerCase())
-  )
+  const filteredCarriers = CARRIERS
+    .filter((c) => !excludeInactiveCarriers || c.active)
+    .filter((c) => c.name.toLowerCase().includes(carrierSearch.toLowerCase()))
+  const filteredClients = CLIENTS
+    .filter((c) => !excludeInactiveClients || c.active)
+    .filter((c) => c.name.toLowerCase().includes(clientSearch.toLowerCase()) || c.id.includes(clientSearch))
+  const filteredLists = DRUG_LISTS
+    .filter((l) => !excludeInactiveLists || l.active)
+    .filter((l) => l.name.toLowerCase().includes(listSearch.toLowerCase()) || l.owner.toLowerCase().includes(listSearch.toLowerCase()))
 
   return (
     <div className="space-y-6">
@@ -100,50 +98,29 @@ export function ClientFilters() {
         </p>
       </div>
 
-      {/* Exclude Inactive Toggles */}
-      <Card className="border-border">
-        <CardContent className="p-0 divide-y divide-border">
-          <div className="flex items-center justify-between px-5 py-3.5">
-            <div className="flex items-center gap-3">
-              <ClipboardList className="h-4 w-4 text-[#0066CC]" />
-              <div>
-                <p className="text-sm font-semibold text-foreground">Exclude Inactive Carriers</p>
-                <p className="text-xs text-muted-foreground">Only show and process active carrier accounts</p>
-              </div>
-            </div>
-            <Switch checked={excludeInactiveCarriers} onCheckedChange={setExcludeInactiveCarriers} />
-          </div>
-          <div className="flex items-center justify-between px-5 py-3.5">
-            <div className="flex items-center gap-3">
-              <Users className="h-4 w-4 text-[#0066CC]" />
-              <div>
-                <p className="text-sm font-semibold text-foreground">Exclude Inactive Clients</p>
-                <p className="text-xs text-muted-foreground">Only show and process active client accounts</p>
-              </div>
-            </div>
-            <Switch checked={excludeInactiveClients} onCheckedChange={setExcludeInactiveClients} />
-          </div>
-          <div className="flex items-center justify-between px-5 py-3.5">
-            <div className="flex items-center gap-3">
-              <ListFilter className="h-4 w-4 text-[#0066CC]" />
-              <div>
-                <p className="text-sm font-semibold text-foreground">Exclude Inactive Drug Lists</p>
-                <p className="text-xs text-muted-foreground">Only show and process active drug lists</p>
-              </div>
-            </div>
-            <Switch checked={excludeInactiveLists} onCheckedChange={setExcludeInactiveLists} />
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Three Column Filter Panels */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Carriers & Groups */}
         <Card>
           <CardHeader className="pb-3">
-            <div className="flex items-center gap-2.5">
-              <ClipboardList className="h-5 w-5 text-[#0066CC]" />
-              <CardTitle className="text-sm font-semibold">Carriers & Groups</CardTitle>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <ClipboardList className="h-5 w-5 text-[#0066CC]" />
+                <CardTitle className="text-sm font-semibold">Carriers & Groups</CardTitle>
+              </div>
+            </div>
+            <div className="flex items-center justify-between mt-2 pt-2 border-t border-border">
+              <span className="text-xs text-muted-foreground">Exclude Inactive</span>
+              <Switch
+                checked={excludeInactiveCarriers}
+                onCheckedChange={(checked) => {
+                  setExcludeInactiveCarriers(checked)
+                  if (checked) {
+                    const inactiveNames = CARRIERS.filter((c) => !c.active).map((c) => c.name)
+                    setSelectedCarriers((prev) => prev.filter((c) => !inactiveNames.includes(c)))
+                  }
+                }}
+              />
             </div>
           </CardHeader>
           <CardContent className="pt-0">
@@ -158,20 +135,23 @@ export function ClientFilters() {
             </div>
             <div className="space-y-1.5 max-h-56 overflow-y-auto">
               {filteredCarriers.map((carrier) => (
-                <div key={carrier} className="flex items-center gap-2.5 py-0.5">
+                <div key={carrier.name} className="flex items-center gap-2.5 py-0.5">
                   <Checkbox
-                    checked={selectedCarriers.includes(carrier)}
-                    onCheckedChange={() => toggleItem(carrier, selectedCarriers, setSelectedCarriers)}
-                    id={`carrier-${carrier}`}
+                    checked={selectedCarriers.includes(carrier.name)}
+                    onCheckedChange={() => toggleItem(carrier.name, selectedCarriers, setSelectedCarriers)}
+                    id={`carrier-${carrier.name}`}
                   />
-                  <label htmlFor={`carrier-${carrier}`} className="text-[13px] text-foreground cursor-pointer">
-                    {carrier}
+                  <label htmlFor={`carrier-${carrier.name}`} className="text-[13px] text-foreground cursor-pointer flex items-center gap-2">
+                    {carrier.name}
+                    {!carrier.active && (
+                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 font-medium border-red-200 text-red-500 bg-red-50">Inactive</Badge>
+                    )}
                   </label>
                 </div>
               ))}
             </div>
             <p className="text-xs text-[#0066CC] mt-3 font-medium">
-              {selectedCarriers.length} of {CARRIERS.length} selected
+              {selectedCarriers.length} of {filteredCarriers.length} selected
             </p>
           </CardContent>
         </Card>
@@ -179,9 +159,24 @@ export function ClientFilters() {
         {/* Clients */}
         <Card>
           <CardHeader className="pb-3">
-            <div className="flex items-center gap-2.5">
-              <Users className="h-5 w-5 text-[#0066CC]" />
-              <CardTitle className="text-sm font-semibold">Clients</CardTitle>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Users className="h-5 w-5 text-[#0066CC]" />
+                <CardTitle className="text-sm font-semibold">Clients</CardTitle>
+              </div>
+            </div>
+            <div className="flex items-center justify-between mt-2 pt-2 border-t border-border">
+              <span className="text-xs text-muted-foreground">Exclude Inactive</span>
+              <Switch
+                checked={excludeInactiveClients}
+                onCheckedChange={(checked) => {
+                  setExcludeInactiveClients(checked)
+                  if (checked) {
+                    const inactiveNames = CLIENTS.filter((c) => !c.active).map((c) => c.name)
+                    setSelectedClients((prev) => prev.filter((c) => !inactiveNames.includes(c)))
+                  }
+                }}
+              />
             </div>
           </CardHeader>
           <CardContent className="pt-0">
@@ -202,14 +197,17 @@ export function ClientFilters() {
                     onCheckedChange={() => toggleItem(client.name, selectedClients, setSelectedClients)}
                     id={`client-${client.id}`}
                   />
-                  <label htmlFor={`client-${client.id}`} className="text-[13px] text-foreground cursor-pointer">
+                  <label htmlFor={`client-${client.id}`} className="text-[13px] text-foreground cursor-pointer flex items-center gap-2">
                     {client.name} <span className="text-muted-foreground text-[11px]">({client.id})</span>
+                    {!client.active && (
+                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 font-medium border-red-200 text-red-500 bg-red-50">Inactive</Badge>
+                    )}
                   </label>
                 </div>
               ))}
             </div>
             <p className="text-xs text-[#0066CC] mt-3 font-medium">
-              {selectedClients.length} of {CLIENTS.length} selected
+              {selectedClients.length} of {filteredClients.length} selected
             </p>
           </CardContent>
         </Card>
@@ -217,9 +215,24 @@ export function ClientFilters() {
         {/* Lists */}
         <Card>
           <CardHeader className="pb-3">
-            <div className="flex items-center gap-2.5">
-              <ListFilter className="h-5 w-5 text-[#0066CC]" />
-              <CardTitle className="text-sm font-semibold">Lists</CardTitle>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <ListFilter className="h-5 w-5 text-[#0066CC]" />
+                <CardTitle className="text-sm font-semibold">Lists</CardTitle>
+              </div>
+            </div>
+            <div className="flex items-center justify-between mt-2 pt-2 border-t border-border">
+              <span className="text-xs text-muted-foreground">Exclude Inactive</span>
+              <Switch
+                checked={excludeInactiveLists}
+                onCheckedChange={(checked) => {
+                  setExcludeInactiveLists(checked)
+                  if (checked) {
+                    const inactiveNames = DRUG_LISTS.filter((l) => !l.active).map((l) => l.name)
+                    setSelectedLists((prev) => prev.filter((l) => !inactiveNames.includes(l)))
+                  }
+                }}
+              />
             </div>
           </CardHeader>
           <CardContent className="pt-0">
@@ -240,7 +253,7 @@ export function ClientFilters() {
                     onCheckedChange={() => toggleItem(list.name, selectedLists, setSelectedLists)}
                     id={`list-${list.name}`}
                   />
-                  <label htmlFor={`list-${list.name}`} className="text-[13px] text-foreground cursor-pointer flex items-center gap-2">
+                  <label htmlFor={`list-${list.name}`} className="text-[13px] text-foreground cursor-pointer flex items-center gap-2 flex-wrap">
                     <span>{list.name}</span>
                     <Badge
                       variant="outline"
@@ -252,12 +265,15 @@ export function ClientFilters() {
                     >
                       {list.owner}
                     </Badge>
+                    {!list.active && (
+                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 font-medium border-red-200 text-red-500 bg-red-50">Inactive</Badge>
+                    )}
                   </label>
                 </div>
               ))}
             </div>
             <p className="text-xs text-[#0066CC] mt-3 font-medium">
-              {selectedLists.length} of {DRUG_LISTS.length} selected
+              {selectedLists.length} of {filteredLists.length} selected
             </p>
           </CardContent>
         </Card>
