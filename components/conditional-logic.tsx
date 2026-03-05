@@ -34,7 +34,7 @@ const FIELD_OPTIONS = [
   "Exception Type",
   "Client",
   "Carrier",
-  "GPI Class",
+  "GPI Level",
   "Drug Name",
   "Formulary",
   "Therapeutic Class",
@@ -55,9 +55,25 @@ const OPERATOR_OPTIONS = [
 ]
 
 const VALUE_PRESETS: Record<string, string[]> = {
-  "Exception Type": ["International GPIs", "Domestic GPIs", "Specialty", "Generic", "Brand"],
+  "Exception Type": [
+    "International GPIs",
+    "Partial GPIs",
+    "Name Changes",
+    "Client Opt-Out",
+    "Discontinued",
+    "New GPI with Existing Product",
+    "Reclassification Only (No New Product)",
+  ],
   "Prior Auth Status": ["Approved", "Denied", "Pending", "Expired"],
-  "GPI Class": ["Cardiovascular", "Oncology", "Diabetes", "Respiratory", "CNS"],
+  "GPI Level": [
+    "Level 2 - Class",
+    "Level 4 - Subclass",
+    "Level 6 - Name",
+    "Level 8 - Name Extension",
+    "Level 10 - Dosage",
+    "Level 12 - Strength",
+    "Level 14 - Strength Extension",
+  ],
   "Formulary": ["Commercial", "Medicare", "Medicaid", "Exchange"],
 }
 
@@ -82,7 +98,7 @@ const SEED_RULES: Rule[] = [
     enabled: true,
     action: "FLAG",
     conditions: [
-      { id: "c4", field: "GPI Class", operator: "Contains", value: "Partial" },
+      { id: "c4", field: "Exception Type", operator: "Equals", value: "Partial GPIs" },
     ],
   },
   {
