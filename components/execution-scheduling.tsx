@@ -108,7 +108,7 @@ export function ExecutionScheduling() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Next Run</p>
-                <p className="text-2xl font-bold text-foreground mt-1">
+                <p className="text-2xl font-bold text-foreground mt-1" suppressHydrationWarning>
                   {getTimeUntil(
                     scheduledExecutions
                       .filter((s) => s.status === "Active")
@@ -200,7 +200,7 @@ export function ExecutionScheduling() {
                               timeZone: "UTC",
                             })}
                           </p>
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-[11px] text-muted-foreground" suppressHydrationWarning>
                             {schedule.status === "Active" ? `in ${getTimeUntil(schedule.nextRun)}` : "Paused"}
                           </p>
                         </div>

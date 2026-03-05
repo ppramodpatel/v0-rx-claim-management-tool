@@ -243,15 +243,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                     <td className="px-4 py-3 font-medium text-foreground">
                       {exec.profileName}
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground" suppressHydrationWarning>
-                      {new Date(exec.nextRun).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                        hour: "numeric",
-                        minute: "2-digit",
-                        timeZone: "UTC",
-                      })}
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {exec.nextRun.replace(/T.*$/, "")}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex gap-1">
