@@ -99,53 +99,44 @@ export function GPILevels() {
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-semibold">Select GPI Levels</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Visual hierarchy blocks */}
-              <div className="flex items-stretch gap-0 rounded-lg border border-border overflow-hidden">
+            <CardContent className="space-y-3">
+              {/* Compact visual hierarchy blocks */}
+              <div className="flex items-stretch gap-0 rounded-md overflow-hidden border border-border">
                 {GPI_LEVELS.map((level, i) => {
-                  const isSelected = selectedLevels.includes(level.level)
-                  const isActiveHierarchy = level.level === hierarchyLevel
-                  const isWildcard = wildcardLevels.includes(level.level)
+                  const isWildcard = level.level > hierarchyLevel
+                  const isActive = level.level === hierarchyLevel
+                  const isBelow = level.level <= hierarchyLevel
                   return (
                     <button
                       key={level.level}
                       onClick={() => {
-                        toggleLevel(level.level)
                         setHierarchyLevel(level.level)
+                        const selected = GPI_LEVELS.filter((g) => g.level <= level.level).map((g) => g.level)
+                        setSelectedLevels(selected)
                         const wc = GPI_LEVELS.filter((g) => g.level > level.level).map((g) => g.level)
                         setWildcardLevels(wc)
                       }}
-                      className={`flex-1 flex flex-col items-center justify-center py-4 px-2 transition-all relative ${
-                        i < GPI_LEVELS.length - 1 ? "border-r border-border" : ""
+                      className={`flex-1 flex flex-col items-center justify-center py-2.5 px-1 transition-all ${
+                        i < GPI_LEVELS.length - 1 ? "border-r border-white/20" : ""
                       } ${
-                        isSelected && isActiveHierarchy
-                          ? "bg-[#0066CC] text-white"
-                          : isSelected
-                            ? "bg-[#0066CC]/10 text-[#0066CC]"
-                            : isWildcard
-                              ? "bg-muted/40 text-muted-foreground"
-                              : "bg-card text-foreground hover:bg-[#0066CC]/5"
+                        isActive
+                          ? "bg-[#3B6CB5] text-white"
+                          : isBelow
+                            ? "bg-[#4A7DC7] text-white"
+                            : "bg-[#E8ECF0] text-muted-foreground"
                       }`}
                       title={`Level ${level.level}: ${level.description}`}
                     >
-                      <span className={`text-sm font-bold leading-tight text-center ${isSelected && isActiveHierarchy ? "text-white" : ""}`}>
+                      <span className={`text-[11px] font-bold leading-tight text-center ${isWildcard ? "text-foreground/70" : "text-white"}`}>
                         {level.label}
                       </span>
-                      <span className={`text-[10px] mt-0.5 ${isSelected && isActiveHierarchy ? "text-white/70" : "text-muted-foreground"}`}>
+                      <span className={`text-[9px] ${isWildcard ? "text-muted-foreground" : "text-white/70"}`}>
                         Lvl {level.level}
                       </span>
-                      <span className={`font-mono text-lg font-bold mt-1.5 ${
-                        isWildcard
-                          ? "text-muted-foreground/50"
-                          : isSelected && isActiveHierarchy
-                            ? "text-white/90"
-                            : isSelected
-                              ? "text-[#0066CC]/70"
-                              : "text-foreground/60"
-                      }`}>
+                      <span className={`font-mono text-sm font-bold mt-1 ${isWildcard ? "text-muted-foreground/60" : "text-white/90"}`}>
                         {isWildcard ? "XX" : level.digits}
                       </span>
-                      <span className={`text-[9px] mt-0.5 truncate max-w-full px-1 ${isSelected && isActiveHierarchy ? "text-white/60" : "text-muted-foreground/70"}`}>
+                      <span className={`text-[8px] mt-0.5 truncate max-w-full px-0.5 ${isWildcard ? "text-muted-foreground/60" : "text-white/60"}`}>
                         {level.description}
                       </span>
                     </button>
@@ -153,29 +144,27 @@ export function GPILevels() {
                 })}
               </div>
 
-              {/* Info */}
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Info className="h-3.5 w-3.5" />
-                <span>Selected levels: {selectedLevels.sort((a, b) => a - b).join(", ") || "None"}</span>
+              {/* Info + Quick select */}
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Info className="h-3.5 w-3.5" />
+                  <span>Selected through Level {hierarchyLevel} &middot; {GPI_LEVELS.filter((g) => g.level > hierarchyLevel).length} levels wildcarded</span>
+                </div>
+                <div className="flex gap-1.5">
+                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={selectAll}>
+                    All
+                  </Button>
+                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={() => selectRange(2, 14)}>
+                    2-14
+                  </Button>
+                  <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-[10px] h-6 px-2" onClick={() => selectRange(4, 12)}>
+                    4-12
+                  </Button>
+                  <Button size="sm" className="bg-red-500 text-white hover:bg-red-600 text-[10px] h-6 px-2" onClick={clearAll}>
+                    Clear
+                  </Button>
+                </div>
               </div>
-              {/* Quick select buttons */}
-              <div className="flex gap-2 flex-wrap">
-                <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-xs h-7 px-3" onClick={selectAll}>
-                  Select All
-                </Button>
-                <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-xs h-7 px-3" onClick={() => selectRange(2, 14)}>
-                  Select 2-14
-                </Button>
-                <Button size="sm" className="bg-[#0066CC] text-white hover:bg-[#0055AA] text-xs h-7 px-3" onClick={() => selectRange(4, 12)}>
-                  Select 4-12
-                </Button>
-                <Button size="sm" className="bg-red-500 text-white hover:bg-red-600 text-xs h-7 px-3" onClick={clearAll}>
-                  Clear All
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Click a segment to set the GPI level. Segments beyond selection become wildcards (XX).
-              </p>
             </CardContent>
           </Card>
 
