@@ -299,6 +299,76 @@ export function GPILevels() {
         </p>
       </div>
 
+      {/* Team Selection - Full Width at Top */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-base font-semibold">Team Selection</CardTitle>
+              <p className="text-xs text-muted-foreground mt-0.5">Select teams to apply GPI configuration</p>
+            </div>
+            <Badge variant="outline" className="text-[10px] font-medium border-[#0C55B8]/30 text-[#0C55B8] bg-[#0C55B8]/5">
+              {selectedTeams.length} of {TEAM_OPTIONS.length} selected
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex gap-2 mb-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-[10px] h-6 px-2"
+              onClick={() => setSelectedTeams([...TEAM_OPTIONS])}
+            >
+              Select All
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-[10px] h-6 px-2"
+              onClick={() => setSelectedTeams([])}
+            >
+              Clear All
+            </Button>
+          </div>
+          <div className="grid grid-cols-3 gap-x-4 gap-y-1.5 border border-border rounded-md p-3">
+            {TEAM_OPTIONS.map((team) => (
+              <div key={team} className="flex items-center gap-2.5 py-0.5">
+                <Checkbox
+                  checked={selectedTeams.includes(team)}
+                  onCheckedChange={() => {
+                    setSelectedTeams((prev) =>
+                      prev.includes(team) ? prev.filter((t) => t !== team) : [...prev, team]
+                    )
+                  }}
+                  id={`team-top-${team}`}
+                />
+                <label htmlFor={`team-top-${team}`} className="text-[11px] text-foreground cursor-pointer leading-tight">
+                  {team}
+                </label>
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 pt-1">
+            <Shield className="h-4 w-4 text-muted-foreground" />
+            <div className="flex items-center gap-2">
+              <Checkbox
+                checked={useTeamDefaults}
+                onCheckedChange={(v) => {
+                  const checked = !!v
+                  setUseTeamDefaults(checked)
+                  if (checked) {
+                    setOneToOneMapping(false)
+                  }
+                }}
+                id="team-defaults-top"
+              />
+              <label htmlFor="team-defaults-top" className="text-xs text-foreground cursor-pointer">Use Team Defaults</label>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="flex gap-5 items-start">
         {/* Left Column */}
         <div className="flex-1 space-y-5 min-w-0">
@@ -408,73 +478,6 @@ export function GPILevels() {
                   <Button size="sm" className="bg-red-500 text-white hover:bg-red-600 text-[10px] h-6 px-2" onClick={clearAll}>
                     Clear
                   </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Team Selection */}
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base font-semibold">Team Selection</CardTitle>
-                <Badge variant="outline" className="text-[10px] font-medium border-[#0C55B8]/30 text-[#0C55B8] bg-[#0C55B8]/5">
-                  {selectedTeams.length} selected
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-[10px] h-6 px-2"
-                  onClick={() => setSelectedTeams([...TEAM_OPTIONS])}
-                >
-                  Select All
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-[10px] h-6 px-2"
-                  onClick={() => setSelectedTeams([])}
-                >
-                  Clear All
-                </Button>
-              </div>
-              <div className="space-y-1.5 max-h-52 overflow-y-auto border border-border rounded-md p-2.5">
-                {TEAM_OPTIONS.map((team) => (
-                  <div key={team} className="flex items-center gap-2.5 py-0.5">
-                    <Checkbox
-                      checked={selectedTeams.includes(team)}
-                      onCheckedChange={() => {
-                        setSelectedTeams((prev) =>
-                          prev.includes(team) ? prev.filter((t) => t !== team) : [...prev, team]
-                        )
-                      }}
-                      id={`team-${team}`}
-                    />
-                    <label htmlFor={`team-${team}`} className="text-[12px] text-foreground cursor-pointer leading-tight">
-                      {team}
-                    </label>
-                  </div>
-                ))}
-              </div>
-                <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-muted-foreground" />
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    checked={useTeamDefaults}
-                    onCheckedChange={(v) => {
-                      const checked = !!v
-                      setUseTeamDefaults(checked)
-                      if (checked) {
-                        setOneToOneMapping(false)
-                      }
-                    }}
-                    id="team-defaults"
-                  />
-                  <label htmlFor="team-defaults" className="text-xs text-foreground cursor-pointer">Use Team Defaults</label>
                 </div>
               </div>
             </CardContent>
@@ -649,11 +652,52 @@ export function GPILevels() {
             </CardHeader>
             {perListOverrides && (
               <CardContent className="space-y-4">
-                <div className="rounded-md bg-[#0C55B8]/5 border border-[#0C55B8]/20 px-4 py-2.5">
-                  <p className="text-xs text-[#0C55B8]">
-                    <span className="font-semibold">Scenario 1.5:</span> Different lists can have different precision requirements. Override the default wildcard level for specific lists.
-                  </p>
+                {/* Client/List Filters */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-semibold text-foreground">Client/List Filters</h4>
+                    <Badge variant="outline" className="text-[9px]">Filter by team</Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-muted-foreground">Filter by Client</label>
+                      <Select defaultValue="all">
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue placeholder="Select client" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Clients</SelectItem>
+                          <SelectItem value="client-a">Client A - Pharmacy Benefits</SelectItem>
+                          <SelectItem value="client-b">Client B - Health Plan</SelectItem>
+                          <SelectItem value="client-c">Client C - Medicare</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-muted-foreground">Filter by Team</label>
+                      <Select defaultValue="all">
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue placeholder="Select team" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Teams</SelectItem>
+                          {TEAM_OPTIONS.map((team) => (
+                            <SelectItem key={team} value={team}>{team}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
                 </div>
+                
+                <div className="border-t border-border pt-3">
+                  <div className="rounded-md bg-[#0C55B8]/5 border border-[#0C55B8]/20 px-4 py-2.5">
+                    <p className="text-xs text-[#0C55B8]">
+                      <span className="font-semibold">Scenario 1.5:</span> Different lists can have different precision requirements. Override the default wildcard level for specific lists.
+                    </p>
+                  </div>
+                </div>
+                
                 <div className="space-y-3">
                   {listOverrides.map((item) => (
                     <div key={item.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
