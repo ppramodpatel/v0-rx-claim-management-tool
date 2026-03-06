@@ -481,6 +481,38 @@ export function IntakeChangeFiles() {
       {/* Step 2: Clean & Normalize */}
       {currentStep === 2 && (
         <>
+          {/* GPI Classifications Notes */}
+          <Card>
+            <CardContent className="p-6">
+              <h2 className="text-lg font-semibold text-foreground mb-4">
+                GPI Classifications Notes
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="flex items-start gap-3 p-3 rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/5">
+                  <span className="h-3 w-3 rounded-full bg-[#F59E0B] mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-sm font-semibold text-[#F59E0B]">Partial GPIs</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">GPIs with fewer than 14 digits require special handling during processing</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/5">
+                  <span className="h-3 w-3 rounded-full bg-[#EF4444] mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-sm font-semibold text-[#EF4444]">International GPIs</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">Non-US GPIs may have different classification rules and formats</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 rounded-lg border border-[#0C55B8]/30 bg-[#0C55B8]/5">
+                  <span className="h-3 w-3 rounded-full bg-[#0C55B8] mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-sm font-semibold text-[#0C55B8]">Name Changes</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">GPIs with updated therapeutic classifications from Medi-Span</p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardContent className="p-8 space-y-2">
               <h2 className="text-lg font-semibold text-foreground mb-6">

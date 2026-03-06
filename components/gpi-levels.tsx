@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Switch } from "@/components/ui/switch"
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Info, ChevronUp, ChevronDown, Shield, Save, Trash2, FolderOpen, Plus } from "lucide-react"
+import { Info, ChevronUp, ChevronDown, Shield, Save, Trash2, FolderOpen, Plus, Pencil } from "lucide-react"
 import { toast } from "sonner"
 import { Input } from "@/components/ui/input"
 
@@ -112,6 +112,7 @@ export function GPILevels() {
   const [showSaveForm, setShowSaveForm] = useState(false)
   const [newConfigName, setNewConfigName] = useState("")
   const [saveConfigTeams, setSaveConfigTeams] = useState<string[]>([])
+  const [editingConfigId, setEditingConfigId] = useState<string | null>(null)
 
   const handleSaveConfiguration = () => {
     if (!newConfigName.trim()) {
@@ -123,20 +124,54 @@ export function GPILevels() {
       return
     }
 
-    const newConfig: SavedConfiguration = {
-      id: `config-${Date.now()}`,
-      name: newConfigName.trim(),
-      hierarchyLevel,
-      oneToOneMapping,
-      teams: saveConfigTeams,
-      createdAt: new Date().toISOString().split("T")[0],
+    if (editingConfigId) {
+      // Update existing configuration
+      setSavedConfigurations((prev) =>
+        prev.map((c) =>
+          c.id === editingConfigId
+            ? {
+                ...c,
+                name: newConfigName.trim(),
+                hierarchyLevel,
+                oneToOneMapping,
+                teams: saveConfigTeams,
+              }
+            : c
+        )
+      )
+      toast.success(`Configuration "${newConfigName}" updated successfully`)
+      setEditingConfigId(null)
+    } else {
+      // Create new configuration
+      const newConfig: SavedConfiguration = {
+        id: `config-${Date.now()}`,
+        name: newConfigName.trim(),
+        hierarchyLevel,
+        oneToOneMapping,
+        teams: saveConfigTeams,
+        createdAt: new Date().toISOString().split("T")[0],
+      }
+      setSavedConfigurations((prev) => [...prev, newConfig])
+      toast.success(`Configuration "${newConfig.name}" saved successfully`)
     }
 
-    setSavedConfigurations((prev) => [...prev, newConfig])
     setNewConfigName("")
     setSaveConfigTeams([])
     setShowSaveForm(false)
-    toast.success(`Configuration "${newConfig.name}" saved successfully`)
+  }
+
+  const handleEditConfiguration = (config: SavedConfiguration) => {
+    setEditingConfigId(config.id)
+    setNewConfigName(config.name)
+    setSaveConfigTeams(config.teams)
+    setHierarchyLevel(config.hierarchyLevel)
+    setOneToOneMapping(config.oneToOneMapping)
+    // Update selected levels based on hierarchy
+    const selected = GPI_LEVELS.filter((g) => g.level <= config.hierarchyLevel).map((g) => g.level)
+    setSelectedLevels(selected)
+    const wc = GPI_LEVELS.filter((g) => g.level > config.hierarchyLevel).map((g) => g.level)
+    setWildcardLevels(wc)
+    setShowSaveForm(true)
   }
 
   const handleLoadConfiguration = (config: SavedConfiguration) => {
@@ -464,9 +499,14 @@ export function GPILevels() {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
-              {/* Save New Configuration Form */}
+              {/* Save/Edit Configuration Form */}
               {showSaveForm && (
                 <div className="border border-[#0C55B8]/30 rounded-md p-3 bg-[#0C55B8]/5 space-y-3">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-semibold text-[#0C55B8]">
+                      {editingConfigId ? "Edit Configuration" : "Save New Configuration"}
+                    </span>
+                  </div>
                   <div className="space-y-1.5">
                     <label className="text-xs font-medium text-muted-foreground">Configuration Name</label>
                     <Input
@@ -503,9 +543,14 @@ export function GPILevels() {
                   <div className="flex gap-2">
                     <Button size="sm" className="h-7 text-[11px] bg-[#002677] hover:bg-[#001B5E]" onClick={handleSaveConfiguration}>
                       <Save className="h-3 w-3 mr-1" />
-                      Save Configuration
+                      {editingConfigId ? "Update Configuration" : "Save Configuration"}
                     </Button>
-                    <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => setShowSaveForm(false)}>
+                    <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => {
+                      setShowSaveForm(false)
+                      setEditingConfigId(null)
+                      setNewConfigName("")
+                      setSaveConfigTeams([])
+                    }}>
                       Cancel
                     </Button>
                   </div>
@@ -567,6 +612,15 @@ export function GPILevels() {
                           <Button
                             size="sm"
                             variant="ghost"
+                            className="h-7 w-7 p-0 text-[#F59E0B] hover:bg-[#F59E0B]/10"
+                            onClick={() => handleEditConfiguration(config)}
+                            title="Edit configuration"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
                             className="h-7 w-7 p-0 text-red-500 hover:bg-red-500/10"
                             onClick={() => handleDeleteConfiguration(config.id)}
                             title="Delete configuration"
@@ -579,36 +633,6 @@ export function GPILevels() {
                   ))}
                 </div>
               )}
-            </CardContent>
-          </Card>
-
-          {/* GPI Classifications */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">GPI Classifications</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-start gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-[#F59E0B] mt-1.5 shrink-0" />
-                <div>
-                  <p className="text-sm font-semibold text-[#F59E0B]">Partial GPIs</p>
-                  <p className="text-xs text-muted-foreground">GPIs with fewer than 14 digits require special handling</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-[#EF4444] mt-1.5 shrink-0" />
-                <div>
-                  <p className="text-sm font-semibold text-[#EF4444]">International GPIs</p>
-                  <p className="text-xs text-muted-foreground">Non-US GPIs may have different classification rules</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-[#0C55B8] mt-1.5 shrink-0" />
-                <div>
-                  <p className="text-sm font-semibold text-[#0C55B8]">Name Changes</p>
-                  <p className="text-xs text-muted-foreground">GPIs with updated therapeutic classifications</p>
-                </div>
-              </div>
             </CardContent>
           </Card>
 
