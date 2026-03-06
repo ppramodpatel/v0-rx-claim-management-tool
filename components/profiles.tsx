@@ -6,6 +6,23 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
+import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Plus,
   Search,
@@ -17,12 +34,80 @@ import {
   Eye,
   CheckCircle,
   XCircle,
+  Settings2,
+  Filter,
+  GitBranch,
+  Server,
 } from "lucide-react"
 import { executionProfiles } from "@/lib/mock-data"
 import { toast } from "sonner"
 
+// Mock data for saved configurations (from GPI Level & Wildcarding)
+const WILDCARDING_CONFIGS = [
+  { id: "config-1", name: "Standard Formulary Config", hierarchyLevel: 8, teams: ["Plan GPI Options", "Preferred Formulary GPI"] },
+  { id: "config-2", name: "PA GPI Configuration", hierarchyLevel: 10, teams: ["Member Prior Authorization", "Prior Authorization GPI Lists"] },
+  { id: "config-3", name: "Full Match (1:1)", hierarchyLevel: 14, teams: ["MAC List"] },
+]
+
+// Mock data for saved filter sets (from Client/List Filters)
+const SAVED_FILTER_SETS = [
+  { id: "1", name: "Major Commercial Clients", description: "UHC, Aetna, BCBS with Commercial + Medicare formularies" },
+  { id: "2", name: "Medicare Only", description: "All carriers, Medicare Part D Standard list only" },
+  { id: "3", name: "Specialty Focus", description: "All carriers, Specialty Pharmacy + Mail Order lists" },
+]
+
+// Mock data for conditional logic rules (enabled ones from Conditional Logic Builder)
+const CONDITIONAL_RULES = [
+  { id: "rule-1", name: "Exclude International GPIs", action: "Exclude", enabled: true },
+  { id: "rule-2", name: "Flag High-Cost Drugs", action: "Flag for Review", enabled: true },
+  { id: "rule-3", name: "PA Required for Specialty", action: "Add PA", enabled: true },
+  { id: "rule-4", name: "Auto-Include Generic Equivalents", action: "Include", enabled: false },
+]
+
+// Environment options
+const ENVIRONMENT_OPTIONS = ["Dev", "Test", "Stage", "Production"]
+
 export function Profiles() {
   const [searchTerm, setSearchTerm] = useState("")
+  const [showCreateDialog, setShowCreateDialog] = useState(false)
+  
+  // New profile form state
+  const [profileName, setProfileName] = useState("")
+  const [profileDescription, setProfileDescription] = useState("")
+  const [selectedWildcardConfig, setSelectedWildcardConfig] = useState("")
+  const [selectedFilterSet, setSelectedFilterSet] = useState("")
+  const [selectedRules, setSelectedRules] = useState<string[]>([])
+  const [selectedEnvironment, setSelectedEnvironment] = useState("")
+  
+  const toggleRule = (ruleId: string) => {
+    setSelectedRules((prev) =>
+      prev.includes(ruleId) ? prev.filter((id) => id !== ruleId) : [...prev, ruleId]
+    )
+  }
+  
+  const handleCreateProfile = () => {
+    if (!profileName.trim()) {
+      toast.error("Please enter a profile name")
+      return
+    }
+    if (!selectedEnvironment) {
+      toast.error("Please select an environment")
+      return
+    }
+    
+    toast.success(`Profile "${profileName}" created successfully`)
+    setShowCreateDialog(false)
+    resetForm()
+  }
+  
+  const resetForm = () => {
+    setProfileName("")
+    setProfileDescription("")
+    setSelectedWildcardConfig("")
+    setSelectedFilterSet("")
+    setSelectedRules([])
+    setSelectedEnvironment("")
+  }
 
   const filteredProfiles = executionProfiles.filter(
     (p) =>
@@ -54,7 +139,7 @@ export function Profiles() {
             Manage execution configurations with environment selection and profile templates
           </p>
         </div>
-        <Button className="bg-[#002677] text-white hover:bg-[#001B5E]" onClick={() => toast.info("Create profile modal would open")}>
+        <Button className="bg-[#002677] text-white hover:bg-[#001B5E]" onClick={() => setShowCreateDialog(true)}>
           <Plus className="mr-2 h-4 w-4" /> Create New Profile
         </Button>
       </div>
@@ -180,6 +265,229 @@ export function Profiles() {
           </div>
         </CardContent>
       </Card>
+      
+      {/* Create New Profile Dialog */}
+      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+        <DialogContent className="sm:max-w-[650px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Create New Execution Profile</DialogTitle>
+            <DialogDescription>
+              Configure a new execution profile by selecting from saved configurations, filters, and rules.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="grid gap-5 py-4">
+            {/* Profile Name & Description */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="profile-name">Profile Name *</Label>
+                <Input
+                  id="profile-name"
+                  placeholder="e.g., Q1 Commercial Update"
+                  value={profileName}
+                  onChange={(e) => setProfileName(e.target.value)}
+                  className="h-9"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="profile-desc">Description (optional)</Label>
+                <Input
+                  id="profile-desc"
+                  placeholder="Brief description"
+                  value={profileDescription}
+                  onChange={(e) => setProfileDescription(e.target.value)}
+                  className="h-9"
+                />
+              </div>
+            </div>
+            
+            {/* 1. Wildcarding Configurations */}
+            <div className="space-y-3 border border-border rounded-lg p-4">
+              <div className="flex items-center gap-2">
+                <Settings2 className="h-4 w-4 text-[#0C55B8]" />
+                <Label className="text-sm font-semibold">Wildcarding Configurations</Label>
+                <Badge variant="outline" className="text-[9px] ml-auto">From GPI Level & Wildcarding</Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">Select a saved configuration for GPI hierarchy and wildcarding settings.</p>
+              <Select value={selectedWildcardConfig} onValueChange={setSelectedWildcardConfig}>
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue placeholder="Select a wildcarding configuration" />
+                </SelectTrigger>
+                <SelectContent>
+                  {WILDCARDING_CONFIGS.map((config) => (
+                    <SelectItem key={config.id} value={config.id}>
+                      <div className="flex items-center gap-2">
+                        <span>{config.name}</span>
+                        <span className="text-[10px] text-muted-foreground">(Level {config.hierarchyLevel})</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {selectedWildcardConfig && (
+                <div className="text-xs text-muted-foreground bg-secondary/50 rounded p-2">
+                  Teams: {WILDCARDING_CONFIGS.find((c) => c.id === selectedWildcardConfig)?.teams.join(", ")}
+                </div>
+              )}
+            </div>
+            
+            {/* 2. Client/List Filters */}
+            <div className="space-y-3 border border-border rounded-lg p-4">
+              <div className="flex items-center gap-2">
+                <Filter className="h-4 w-4 text-[#F59E0B]" />
+                <Label className="text-sm font-semibold">Client/List Filters</Label>
+                <Badge variant="outline" className="text-[9px] ml-auto">From Client/List Filters</Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">Select a saved filter set for carriers, clients, and drug lists.</p>
+              <Select value={selectedFilterSet} onValueChange={setSelectedFilterSet}>
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue placeholder="Select a filter set" />
+                </SelectTrigger>
+                <SelectContent>
+                  {SAVED_FILTER_SETS.map((filter) => (
+                    <SelectItem key={filter.id} value={filter.id}>
+                      {filter.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {selectedFilterSet && (
+                <div className="text-xs text-muted-foreground bg-secondary/50 rounded p-2">
+                  {SAVED_FILTER_SETS.find((f) => f.id === selectedFilterSet)?.description}
+                </div>
+              )}
+            </div>
+            
+            {/* 3. Conditional Logic */}
+            <div className="space-y-3 border border-border rounded-lg p-4">
+              <div className="flex items-center gap-2">
+                <GitBranch className="h-4 w-4 text-[#007000]" />
+                <Label className="text-sm font-semibold">Conditional Logic</Label>
+                <Badge variant="outline" className="text-[9px] ml-auto">From Conditional Logic Builder</Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">Select enabled rules to include in this execution profile.</p>
+              <div className="border border-border rounded-md p-2 max-h-32 overflow-y-auto space-y-1">
+                {CONDITIONAL_RULES.filter((r) => r.enabled).map((rule) => (
+                  <div key={rule.id} className="flex items-center gap-2 py-1 px-1 rounded hover:bg-secondary/50">
+                    <Checkbox
+                      checked={selectedRules.includes(rule.id)}
+                      onCheckedChange={() => toggleRule(rule.id)}
+                      id={`rule-${rule.id}`}
+                    />
+                    <label htmlFor={`rule-${rule.id}`} className="text-xs text-foreground cursor-pointer flex-1">
+                      {rule.name}
+                    </label>
+                    <Badge variant="outline" className="text-[9px] px-1.5 py-0">
+                      {rule.action}
+                    </Badge>
+                  </div>
+                ))}
+                {CONDITIONAL_RULES.filter((r) => r.enabled).length === 0 && (
+                  <p className="text-xs text-muted-foreground italic py-2 text-center">No enabled rules available</p>
+                )}
+              </div>
+              {selectedRules.length > 0 && (
+                <div className="text-xs text-muted-foreground">
+                  {selectedRules.length} rule{selectedRules.length !== 1 ? "s" : ""} selected
+                </div>
+              )}
+            </div>
+            
+            {/* 4. Environment */}
+            <div className="space-y-3 border border-border rounded-lg p-4">
+              <div className="flex items-center gap-2">
+                <Server className="h-4 w-4 text-red-500" />
+                <Label className="text-sm font-semibold">Environment *</Label>
+              </div>
+              <p className="text-xs text-muted-foreground">Select the target environment for this execution profile.</p>
+              <Select value={selectedEnvironment} onValueChange={setSelectedEnvironment}>
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue placeholder="Select environment" />
+                </SelectTrigger>
+                <SelectContent>
+                  {ENVIRONMENT_OPTIONS.map((env) => (
+                    <SelectItem key={env} value={env}>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            env === "Production"
+                              ? "bg-red-500"
+                              : env === "Stage"
+                                ? "bg-amber-500"
+                                : env === "Test"
+                                  ? "bg-blue-500"
+                                  : "bg-gray-400"
+                          }`}
+                        />
+                        {env}
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {selectedEnvironment === "Production" && (
+                <div className="text-xs text-red-500 bg-red-50 rounded p-2 border border-red-200">
+                  Warning: Production environment selected. Changes will affect live data.
+                </div>
+              )}
+            </div>
+            
+            {/* Summary */}
+            <div className="rounded-md bg-[#0C55B8]/5 border border-[#0C55B8]/20 p-3">
+              <p className="text-xs font-medium text-[#0C55B8] mb-2">Profile Summary:</p>
+              <div className="flex flex-wrap gap-2">
+                {selectedWildcardConfig && (
+                  <Badge variant="outline" className="text-[10px] border-[#0C55B8]/30 text-[#0C55B8]">
+                    <Settings2 className="h-3 w-3 mr-1" />
+                    {WILDCARDING_CONFIGS.find((c) => c.id === selectedWildcardConfig)?.name}
+                  </Badge>
+                )}
+                {selectedFilterSet && (
+                  <Badge variant="outline" className="text-[10px] border-[#F59E0B]/30 text-[#F59E0B]">
+                    <Filter className="h-3 w-3 mr-1" />
+                    {SAVED_FILTER_SETS.find((f) => f.id === selectedFilterSet)?.name}
+                  </Badge>
+                )}
+                {selectedRules.length > 0 && (
+                  <Badge variant="outline" className="text-[10px] border-[#007000]/30 text-[#007000]">
+                    <GitBranch className="h-3 w-3 mr-1" />
+                    {selectedRules.length} Rules
+                  </Badge>
+                )}
+                {selectedEnvironment && (
+                  <Badge variant="outline" className={`text-[10px] ${
+                    selectedEnvironment === "Production"
+                      ? "border-red-300 text-red-600"
+                      : selectedEnvironment === "Stage"
+                        ? "border-amber-300 text-amber-600"
+                        : selectedEnvironment === "Test"
+                          ? "border-blue-300 text-blue-600"
+                          : "border-gray-300 text-gray-600"
+                  }`}>
+                    <Server className="h-3 w-3 mr-1" />
+                    {selectedEnvironment}
+                  </Badge>
+                )}
+                {!selectedWildcardConfig && !selectedFilterSet && selectedRules.length === 0 && !selectedEnvironment && (
+                  <span className="text-xs text-muted-foreground italic">No selections made yet</span>
+                )}
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => { setShowCreateDialog(false); resetForm(); }}>
+              Cancel
+            </Button>
+            <Button 
+              className="bg-[#002677] text-white hover:bg-[#001B5E]"
+              onClick={handleCreateProfile}
+            >
+              <Plus className="mr-1.5 h-4 w-4" /> Create Profile
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
