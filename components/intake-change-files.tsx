@@ -1060,17 +1060,27 @@ function Step3Content({
                             Consolidated target
                           </p>
                         </td>
-                        {/* Impacted NDCs - show all */}
+                        {/* Impacted NDCs - grouped by source GPI */}
                         <td className="px-4 py-3 align-top">
-                          <div className="space-y-0.5">
-                            {group.rows.map((row) => (
-                              <div key={row.ndc} className="font-mono text-foreground text-xs">
-                                {row.ndc}
+                          <div className="space-y-2 max-h-32 overflow-y-auto">
+                            {ndcsByOldGpi.map(({ oldGpi, movingNdcs }, gpiIdx) => (
+                              <div key={oldGpi} className={`${gpiIdx > 0 ? "pt-2 border-t border-dashed border-border" : ""}`}>
+                                <div className="flex items-center gap-1.5 mb-1">
+                                  <span className="text-[9px] font-semibold text-[#F59E0B] bg-[#F59E0B]/10 px-1.5 py-0.5 rounded">
+                                    From: {oldGpi.slice(-4)}
+                                  </span>
+                                  <span className="text-[9px] text-muted-foreground">({movingNdcs.length})</span>
+                                </div>
+                                <div className="space-y-0.5 pl-1">
+                                  {movingNdcs.map((ndc) => (
+                                    <div key={ndc} className="font-mono text-foreground text-xs">{ndc}</div>
+                                  ))}
+                                </div>
                               </div>
                             ))}
                           </div>
-                          <p className="text-[10px] text-muted-foreground font-sans mt-1">
-                            {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} moving
+                          <p className="text-[10px] text-muted-foreground font-sans mt-1.5">
+                            {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} total
                           </p>
                         </td>
                         {/* Change Type */}
@@ -1235,17 +1245,27 @@ function Step3Content({
                             Target GPI
                           </p>
                         </td>
-                        {/* Impacted NDCs - show all */}
+                        {/* Impacted NDCs - grouped by source GPI */}
                         <td className="px-4 py-3 align-top">
-                          <div className="space-y-0.5 max-h-24 overflow-y-auto">
-                            {group.rows.map((row) => (
-                              <div key={row.ndc} className="font-mono text-foreground text-xs">
-                                {row.ndc}
+                          <div className="space-y-2 max-h-32 overflow-y-auto">
+                            {ndcsByOldGpi.map(({ oldGpi, movingNdcs }, gpiIdx) => (
+                              <div key={oldGpi} className={`${gpiIdx > 0 ? "pt-2 border-t border-dashed border-border" : ""}`}>
+                                <div className="flex items-center gap-1.5 mb-1">
+                                  <span className="text-[9px] font-semibold text-[#0C55B8] bg-[#0C55B8]/10 px-1.5 py-0.5 rounded">
+                                    From: {oldGpi.slice(-4)}
+                                  </span>
+                                  <span className="text-[9px] text-muted-foreground">({movingNdcs.length})</span>
+                                </div>
+                                <div className="space-y-0.5 pl-1">
+                                  {movingNdcs.map((ndc) => (
+                                    <div key={ndc} className="font-mono text-foreground text-xs">{ndc}</div>
+                                  ))}
+                                </div>
                               </div>
                             ))}
                           </div>
-                          <p className="text-[10px] text-muted-foreground font-sans mt-1">
-                            {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} moving
+                          <p className="text-[10px] text-muted-foreground font-sans mt-1.5">
+                            {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} total
                           </p>
                         </td>
                         {/* Change Type */}
@@ -1413,17 +1433,27 @@ function Step3Content({
                             {uniqueNewGpis.length} target GPI{uniqueNewGpis.length !== 1 ? "s" : ""}
                           </p>
                         </td>
-                        {/* Impacted NDCs - show all */}
+                        {/* Impacted NDCs - grouped by target GPI */}
                         <td className="px-4 py-3 align-top">
-                          <div className="space-y-0.5 max-h-24 overflow-y-auto">
-                            {group.rows.map((row) => (
-                              <div key={row.ndc} className="font-mono text-foreground text-xs">
-                                {row.ndc}
+                          <div className="space-y-2 max-h-32 overflow-y-auto">
+                            {ndcsByNewGpi.map(({ newGpi, ndcsToThisGpi }, gpiIdx) => (
+                              <div key={newGpi} className={`${gpiIdx > 0 ? "pt-2 border-t border-dashed border-border" : ""}`}>
+                                <div className="flex items-center gap-1.5 mb-1">
+                                  <span className="text-[9px] font-semibold text-[#007000] bg-[#007000]/10 px-1.5 py-0.5 rounded">
+                                    To: {newGpi.slice(-4)}
+                                  </span>
+                                  <span className="text-[9px] text-muted-foreground">({ndcsToThisGpi.length})</span>
+                                </div>
+                                <div className="space-y-0.5 pl-1">
+                                  {ndcsToThisGpi.map((ndc) => (
+                                    <div key={ndc} className="font-mono text-foreground text-xs">{ndc}</div>
+                                  ))}
+                                </div>
                               </div>
                             ))}
                           </div>
-                          <p className="text-[10px] text-muted-foreground font-sans mt-1">
-                            {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} splitting
+                          <p className="text-[10px] text-muted-foreground font-sans mt-1.5">
+                            {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} total
                           </p>
                         </td>
                         {/* Change Type */}
