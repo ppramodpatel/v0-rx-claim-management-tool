@@ -31,6 +31,7 @@ interface Rule {
 
 // --- Constants ---
 const FIELD_OPTIONS = [
+  "Team",
   "Exception Type",
   "Client",
   "Carrier",
@@ -55,6 +56,21 @@ const OPERATOR_OPTIONS = [
 ]
 
 const VALUE_PRESETS: Record<string, string[]> = {
+  "Team": [
+    "Commercial",
+    "Medicare Part D",
+    "Medicaid",
+    "Health Exchange",
+    "Specialty Pharmacy",
+    "Mail Order",
+    "Retail Network",
+    "PBM Operations",
+    "Clinical Programs",
+    "Rebate Management",
+    "Formulary Development",
+    "Prior Authorization",
+    "Appeals & Grievances",
+  ],
   "Exception Type": [
     "International GPIs",
     "Partial GPIs",
