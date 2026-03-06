@@ -38,6 +38,10 @@ import {
   Filter,
   GitBranch,
   Server,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  X,
 } from "lucide-react"
 import { executionProfiles } from "@/lib/mock-data"
 import { toast } from "sonner"
@@ -67,9 +71,40 @@ const CONDITIONAL_RULES = [
 // Environment options
 const ENVIRONMENT_OPTIONS = ["Dev", "Test", "Stage", "Production"]
 
+interface Profile {
+  id: string
+  name: string
+  description: string
+  owner: string
+  environments: string[]
+  gpiLevel: string
+  lastRun: string
+  lastRunStatus: "Success" | "Failed"
+  isActive: boolean
+  visibility: string
+  wildcardConfig?: string
+  filterSet?: string
+  rules?: string[]
+}
+
+type SortField = "name" | "owner" | "lastRun" | "status"
+type SortDirection = "asc" | "desc"
+
 export function Profiles() {
   const [searchTerm, setSearchTerm] = useState("")
   const [showCreateDialog, setShowCreateDialog] = useState(false)
+  
+  // Profiles state
+  const [profiles, setProfiles] = useState<Profile[]>(executionProfiles as Profile[])
+  
+  // Filter state
+  const [filterEnvironment, setFilterEnvironment] = useState<string>("all")
+  const [filterStatus, setFilterStatus] = useState<string>("all")
+  const [filterActive, setFilterActive] = useState<string>("all")
+  
+  // Sort state
+  const [sortField, setSortField] = useState<SortField>("lastRun")
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
   
   // New profile form state
   const [profileName, setProfileName] = useState("")
@@ -95,9 +130,40 @@ export function Profiles() {
       return
     }
     
+    const newProfile: Profile = {
+      id: Date.now().toString(),
+      name: profileName.trim(),
+      description: profileDescription.trim() || "New execution profile",
+      owner: "Current User",
+      environments: [selectedEnvironment],
+      gpiLevel: selectedWildcardConfig 
+        ? WILDCARDING_CONFIGS.find(c => c.id === selectedWildcardConfig)?.name || "Custom"
+        : "Default",
+      lastRun: new Date().toISOString(),
+      lastRunStatus: "Success",
+      isActive: true,
+      visibility: "Team",
+      wildcardConfig: selectedWildcardConfig,
+      filterSet: selectedFilterSet,
+      rules: selectedRules,
+    }
+    
+    setProfiles(prev => [newProfile, ...prev])
     toast.success(`Profile "${profileName}" created successfully`)
     setShowCreateDialog(false)
     resetForm()
+  }
+  
+  const handleDeleteProfile = (profileId: string) => {
+    const profile = profiles.find(p => p.id === profileId)
+    setProfiles(prev => prev.filter(p => p.id !== profileId))
+    toast.success(`Profile "${profile?.name}" deleted`)
+  }
+  
+  const handleToggleActive = (profileId: string) => {
+    setProfiles(prev => prev.map(p => 
+      p.id === profileId ? { ...p, isActive: !p.isActive } : p
+    ))
   }
   
   const resetForm = () => {
@@ -108,12 +174,55 @@ export function Profiles() {
     setSelectedRules([])
     setSelectedEnvironment("")
   }
+  
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection(prev => prev === "asc" ? "desc" : "asc")
+    } else {
+      setSortField(field)
+      setSortDirection("asc")
+    }
+  }
+  
+  const clearFilters = () => {
+    setFilterEnvironment("all")
+    setFilterStatus("all")
+    setFilterActive("all")
+    setSearchTerm("")
+  }
+  
+  const hasActiveFilters = filterEnvironment !== "all" || filterStatus !== "all" || filterActive !== "all" || searchTerm !== ""
 
-  const filteredProfiles = executionProfiles.filter(
-    (p) =>
-      p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.owner.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  // Filter and sort profiles
+  const filteredProfiles = profiles
+    .filter((p) => {
+      const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.owner.toLowerCase().includes(searchTerm.toLowerCase())
+      const matchesEnv = filterEnvironment === "all" || p.environments.includes(filterEnvironment)
+      const matchesStatus = filterStatus === "all" || p.lastRunStatus === filterStatus
+      const matchesActive = filterActive === "all" || 
+        (filterActive === "active" && p.isActive) || 
+        (filterActive === "inactive" && !p.isActive)
+      return matchesSearch && matchesEnv && matchesStatus && matchesActive
+    })
+    .sort((a, b) => {
+      let comparison = 0
+      switch (sortField) {
+        case "name":
+          comparison = a.name.localeCompare(b.name)
+          break
+        case "owner":
+          comparison = a.owner.localeCompare(b.owner)
+          break
+        case "lastRun":
+          comparison = new Date(a.lastRun).getTime() - new Date(b.lastRun).getTime()
+          break
+        case "status":
+          comparison = a.lastRunStatus.localeCompare(b.lastRunStatus)
+          break
+      }
+      return sortDirection === "asc" ? comparison : -comparison
+    })
 
   const getEnvironmentColor = (env: string) => {
     switch (env) {
@@ -147,19 +256,78 @@ export function Profiles() {
       {/* Search and Filters */}
       <Card>
         <CardContent className="p-4">
-          <div className="flex items-center gap-4">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search profiles..."
-                className="pl-9 text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+          <div className="flex flex-col gap-4">
+            {/* Top row - Search and count */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="relative flex-1 max-w-sm">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Search profiles..."
+                  className="pl-9 text-sm h-9"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm text-muted-foreground">
+                  {filteredProfiles.length} of {profiles.length} profiles
+                </span>
+                {hasActiveFilters && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 text-xs text-muted-foreground hover:text-foreground"
+                    onClick={clearFilters}
+                  >
+                    <X className="h-3 w-3 mr-1" /> Clear filters
+                  </Button>
+                )}
+              </div>
             </div>
-            <span className="text-sm text-muted-foreground">
-              {filteredProfiles.length} profiles
-            </span>
+            
+            {/* Filter row */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex items-center gap-2">
+                <Filter className="h-4 w-4 text-muted-foreground" />
+                <span className="text-xs font-medium text-muted-foreground">Filters:</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Select value={filterEnvironment} onValueChange={setFilterEnvironment}>
+                  <SelectTrigger className="h-8 w-[130px] text-xs">
+                    <SelectValue placeholder="Environment" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Environments</SelectItem>
+                    <SelectItem value="Development">Development</SelectItem>
+                    <SelectItem value="Test">Test</SelectItem>
+                    <SelectItem value="Staging">Staging</SelectItem>
+                    <SelectItem value="Production">Production</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                <Select value={filterStatus} onValueChange={setFilterStatus}>
+                  <SelectTrigger className="h-8 w-[110px] text-xs">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="Success">Success</SelectItem>
+                    <SelectItem value="Failed">Failed</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                <Select value={filterActive} onValueChange={setFilterActive}>
+                  <SelectTrigger className="h-8 w-[100px] text-xs">
+                    <SelectValue placeholder="Active" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -171,17 +339,86 @@ export function Profiles() {
             <table className="w-full text-[13px]">
               <thead>
                 <tr className="border-b border-border bg-secondary/50">
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Profile Name</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Owner</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                    <button 
+                      className="flex items-center gap-1 hover:text-foreground transition-colors"
+                      onClick={() => handleSort("name")}
+                    >
+                      Profile Name
+                      {sortField === "name" ? (
+                        sortDirection === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />
+                      ) : (
+                        <ArrowUpDown className="h-3 w-3 opacity-50" />
+                      )}
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                    <button 
+                      className="flex items-center gap-1 hover:text-foreground transition-colors"
+                      onClick={() => handleSort("owner")}
+                    >
+                      Owner
+                      {sortField === "owner" ? (
+                        sortDirection === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />
+                      ) : (
+                        <ArrowUpDown className="h-3 w-3 opacity-50" />
+                      )}
+                    </button>
+                  </th>
                   <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Environments</th>
                   <th className="px-4 py-3 text-left font-semibold text-muted-foreground">GPI Config</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Last Run</th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Status</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                    <button 
+                      className="flex items-center gap-1 hover:text-foreground transition-colors"
+                      onClick={() => handleSort("lastRun")}
+                    >
+                      Last Run
+                      {sortField === "lastRun" ? (
+                        sortDirection === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />
+                      ) : (
+                        <ArrowUpDown className="h-3 w-3 opacity-50" />
+                      )}
+                    </button>
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
+                    <button 
+                      className="flex items-center gap-1 hover:text-foreground transition-colors"
+                      onClick={() => handleSort("status")}
+                    >
+                      Status
+                      {sortField === "status" ? (
+                        sortDirection === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />
+                      ) : (
+                        <ArrowUpDown className="h-3 w-3 opacity-50" />
+                      )}
+                    </button>
+                  </th>
                   <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Active</th>
                   <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Actions</th>
                 </tr>
               </thead>
               <tbody>
+                {filteredProfiles.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-12 text-center">
+                      <div className="flex flex-col items-center gap-2">
+                        <Search className="h-8 w-8 text-muted-foreground/50" />
+                        <p className="text-sm text-muted-foreground">No profiles found</p>
+                        <p className="text-xs text-muted-foreground">Try adjusting your search or filters</p>
+                        {hasActiveFilters && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="mt-2 text-xs"
+                            onClick={clearFilters}
+                          >
+                            Clear all filters
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ) : null}
                 {filteredProfiles.map((profile) => (
                   <tr key={profile.id} className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
                     <td className="px-4 py-3">
@@ -234,7 +471,10 @@ export function Profiles() {
                       </Badge>
                     </td>
                     <td className="px-4 py-3">
-                      <Switch checked={profile.isActive} />
+                      <Switch 
+                        checked={profile.isActive} 
+                        onCheckedChange={() => handleToggleActive(profile.id)}
+                      />
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex gap-0.5">
@@ -244,7 +484,11 @@ export function Profiles() {
                         <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Edit">
                           <Edit className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Clone" onClick={() => toast.success("Profile cloned")}>
+                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Clone" onClick={() => {
+                          const clonedProfile = { ...profile, id: Date.now().toString(), name: `${profile.name} (Copy)` }
+                          setProfiles(prev => [clonedProfile, ...prev])
+                          toast.success("Profile cloned")
+                        }}>
                           <Copy className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
                         <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Execute Now" onClick={() => toast.success("Execution started")}>
@@ -253,7 +497,13 @@ export function Profiles() {
                         <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Schedule">
                           <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Delete">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-7 w-7 p-0 hover:text-red-500 hover:bg-red-50" 
+                          title="Delete"
+                          onClick={() => handleDeleteProfile(profile.id)}
+                        >
                           <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
                       </div>
@@ -301,135 +551,139 @@ export function Profiles() {
               </div>
             </div>
             
-            {/* 1. Wildcarding Configurations */}
-            <div className="space-y-3 border border-border rounded-lg p-4">
-              <div className="flex items-center gap-2">
-                <Settings2 className="h-4 w-4 text-[#0C55B8]" />
-                <Label className="text-sm font-semibold">Wildcarding Configurations</Label>
-                <Badge variant="outline" className="text-[9px] ml-auto">From GPI Level & Wildcarding</Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">Select a saved configuration for GPI hierarchy and wildcarding settings.</p>
-              <Select value={selectedWildcardConfig} onValueChange={setSelectedWildcardConfig}>
-                <SelectTrigger className="h-9 text-sm">
-                  <SelectValue placeholder="Select a wildcarding configuration" />
-                </SelectTrigger>
-                <SelectContent>
-                  {WILDCARDING_CONFIGS.map((config) => (
-                    <SelectItem key={config.id} value={config.id}>
-                      <div className="flex items-center gap-2">
-                        <span>{config.name}</span>
-                        <span className="text-[10px] text-muted-foreground">(Level {config.hierarchyLevel})</span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {selectedWildcardConfig && (
-                <div className="text-xs text-muted-foreground bg-secondary/50 rounded p-2">
-                  Teams: {WILDCARDING_CONFIGS.find((c) => c.id === selectedWildcardConfig)?.teams.join(", ")}
+            {/* Options Grid - 2x2 on larger screens */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* 1. Wildcarding Configurations */}
+              <div className="space-y-2 border border-border rounded-lg p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Settings2 className="h-4 w-4 text-[#0C55B8] shrink-0" />
+                  <Label className="text-sm font-semibold">Wildcarding Configurations</Label>
+                  <Badge variant="outline" className="text-[8px] ml-auto hidden sm:inline-flex">GPI Level & Wildcarding</Badge>
                 </div>
-              )}
-            </div>
-            
-            {/* 2. Client/List Filters */}
-            <div className="space-y-3 border border-border rounded-lg p-4">
-              <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-[#F59E0B]" />
-                <Label className="text-sm font-semibold">Client/List Filters</Label>
-                <Badge variant="outline" className="text-[9px] ml-auto">From Client/List Filters</Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">Select a saved filter set for carriers, clients, and drug lists.</p>
-              <Select value={selectedFilterSet} onValueChange={setSelectedFilterSet}>
-                <SelectTrigger className="h-9 text-sm">
-                  <SelectValue placeholder="Select a filter set" />
-                </SelectTrigger>
-                <SelectContent>
-                  {SAVED_FILTER_SETS.map((filter) => (
-                    <SelectItem key={filter.id} value={filter.id}>
-                      {filter.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {selectedFilterSet && (
-                <div className="text-xs text-muted-foreground bg-secondary/50 rounded p-2">
-                  {SAVED_FILTER_SETS.find((f) => f.id === selectedFilterSet)?.description}
-                </div>
-              )}
-            </div>
-            
-            {/* 3. Conditional Logic */}
-            <div className="space-y-3 border border-border rounded-lg p-4">
-              <div className="flex items-center gap-2">
-                <GitBranch className="h-4 w-4 text-[#007000]" />
-                <Label className="text-sm font-semibold">Conditional Logic</Label>
-                <Badge variant="outline" className="text-[9px] ml-auto">From Conditional Logic Builder</Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">Select enabled rules to include in this execution profile.</p>
-              <div className="border border-border rounded-md p-2 max-h-32 overflow-y-auto space-y-1">
-                {CONDITIONAL_RULES.filter((r) => r.enabled).map((rule) => (
-                  <div key={rule.id} className="flex items-center gap-2 py-1 px-1 rounded hover:bg-secondary/50">
-                    <Checkbox
-                      checked={selectedRules.includes(rule.id)}
-                      onCheckedChange={() => toggleRule(rule.id)}
-                      id={`rule-${rule.id}`}
-                    />
-                    <label htmlFor={`rule-${rule.id}`} className="text-xs text-foreground cursor-pointer flex-1">
-                      {rule.name}
-                    </label>
-                    <Badge variant="outline" className="text-[9px] px-1.5 py-0">
-                      {rule.action}
-                    </Badge>
+                <p className="text-[11px] text-muted-foreground">Select a saved GPI hierarchy and wildcarding configuration.</p>
+                <Select value={selectedWildcardConfig} onValueChange={setSelectedWildcardConfig}>
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Select configuration" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {WILDCARDING_CONFIGS.map((config) => (
+                      <SelectItem key={config.id} value={config.id}>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs">{config.name}</span>
+                          <span className="text-[10px] text-muted-foreground">(L{config.hierarchyLevel})</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {selectedWildcardConfig && (
+                  <div className="text-[10px] text-muted-foreground bg-secondary/50 rounded p-1.5 line-clamp-2">
+                    Teams: {WILDCARDING_CONFIGS.find((c) => c.id === selectedWildcardConfig)?.teams.join(", ")}
                   </div>
-                ))}
-                {CONDITIONAL_RULES.filter((r) => r.enabled).length === 0 && (
-                  <p className="text-xs text-muted-foreground italic py-2 text-center">No enabled rules available</p>
                 )}
               </div>
-              {selectedRules.length > 0 && (
-                <div className="text-xs text-muted-foreground">
-                  {selectedRules.length} rule{selectedRules.length !== 1 ? "s" : ""} selected
+              
+              {/* 2. Client/List Filters */}
+              <div className="space-y-2 border border-border rounded-lg p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Filter className="h-4 w-4 text-[#F59E0B] shrink-0" />
+                  <Label className="text-sm font-semibold">Client/List Filters</Label>
+                  <Badge variant="outline" className="text-[8px] ml-auto hidden sm:inline-flex">Client/List Filters</Badge>
                 </div>
-              )}
-            </div>
-            
-            {/* 4. Environment */}
-            <div className="space-y-3 border border-border rounded-lg p-4">
-              <div className="flex items-center gap-2">
-                <Server className="h-4 w-4 text-red-500" />
-                <Label className="text-sm font-semibold">Environment *</Label>
+                <p className="text-[11px] text-muted-foreground">Select a saved filter set for carriers, clients, and lists.</p>
+                <Select value={selectedFilterSet} onValueChange={setSelectedFilterSet}>
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Select filter set" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SAVED_FILTER_SETS.map((filter) => (
+                      <SelectItem key={filter.id} value={filter.id}>
+                        <span className="text-xs">{filter.name}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {selectedFilterSet && (
+                  <div className="text-[10px] text-muted-foreground bg-secondary/50 rounded p-1.5 line-clamp-2">
+                    {SAVED_FILTER_SETS.find((f) => f.id === selectedFilterSet)?.description}
+                  </div>
+                )}
               </div>
-              <p className="text-xs text-muted-foreground">Select the target environment for this execution profile.</p>
-              <Select value={selectedEnvironment} onValueChange={setSelectedEnvironment}>
-                <SelectTrigger className="h-9 text-sm">
-                  <SelectValue placeholder="Select environment" />
-                </SelectTrigger>
-                <SelectContent>
-                  {ENVIRONMENT_OPTIONS.map((env) => (
-                    <SelectItem key={env} value={env}>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`h-2 w-2 rounded-full ${
-                            env === "Production"
-                              ? "bg-red-500"
-                              : env === "Stage"
-                                ? "bg-amber-500"
-                                : env === "Test"
-                                  ? "bg-blue-500"
-                                  : "bg-gray-400"
-                          }`}
-                        />
-                        {env}
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {selectedEnvironment === "Production" && (
-                <div className="text-xs text-red-500 bg-red-50 rounded p-2 border border-red-200">
-                  Warning: Production environment selected. Changes will affect live data.
+              
+              {/* 3. Conditional Logic */}
+              <div className="space-y-2 border border-border rounded-lg p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <GitBranch className="h-4 w-4 text-[#007000] shrink-0" />
+                  <Label className="text-sm font-semibold">Conditional Logic</Label>
+                  <Badge variant="outline" className="text-[8px] ml-auto hidden sm:inline-flex">Logic Builder</Badge>
                 </div>
-              )}
+                <p className="text-[11px] text-muted-foreground">Select enabled rules to include.</p>
+                <div className="border border-border rounded-md p-1.5 max-h-24 overflow-y-auto space-y-0.5">
+                  {CONDITIONAL_RULES.filter((r) => r.enabled).map((rule) => (
+                    <div key={rule.id} className="flex items-center gap-1.5 py-0.5 px-1 rounded hover:bg-secondary/50">
+                      <Checkbox
+                        checked={selectedRules.includes(rule.id)}
+                        onCheckedChange={() => toggleRule(rule.id)}
+                        id={`rule-${rule.id}`}
+                        className="h-3.5 w-3.5"
+                      />
+                      <label htmlFor={`rule-${rule.id}`} className="text-[11px] text-foreground cursor-pointer flex-1 truncate">
+                        {rule.name}
+                      </label>
+                      <Badge variant="outline" className="text-[8px] px-1 py-0 shrink-0">
+                        {rule.action}
+                      </Badge>
+                    </div>
+                  ))}
+                  {CONDITIONAL_RULES.filter((r) => r.enabled).length === 0 && (
+                    <p className="text-[10px] text-muted-foreground italic py-2 text-center">No enabled rules</p>
+                  )}
+                </div>
+                {selectedRules.length > 0 && (
+                  <div className="text-[10px] text-muted-foreground">
+                    {selectedRules.length} rule{selectedRules.length !== 1 ? "s" : ""} selected
+                  </div>
+                )}
+              </div>
+              
+              {/* 4. Environment */}
+              <div className="space-y-2 border border-border rounded-lg p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Server className="h-4 w-4 text-red-500 shrink-0" />
+                  <Label className="text-sm font-semibold">Environment *</Label>
+                </div>
+                <p className="text-[11px] text-muted-foreground">Select the target environment for this profile.</p>
+                <Select value={selectedEnvironment} onValueChange={setSelectedEnvironment}>
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Select environment" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ENVIRONMENT_OPTIONS.map((env) => (
+                      <SelectItem key={env} value={env}>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              env === "Production"
+                                ? "bg-red-500"
+                                : env === "Stage"
+                                  ? "bg-amber-500"
+                                  : env === "Test"
+                                    ? "bg-blue-500"
+                                    : "bg-gray-400"
+                            }`}
+                          />
+                          <span className="text-xs">{env}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {selectedEnvironment === "Production" && (
+                  <div className="text-[10px] text-red-500 bg-red-50 rounded p-1.5 border border-red-200">
+                    Warning: Production changes affect live data.
+                  </div>
+                )}
+              </div>
             </div>
             
             {/* Summary */}
