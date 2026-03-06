@@ -1364,117 +1364,176 @@ function Step3Content({
                   const movingNdcs = group.rows.map((r) => r.ndc)
                   const remainingOldNdcs = existingOldNdcs.filter((ndc) => !movingNdcs.includes(ndc))
                   
-                  // Group by new GPI to show existing NDCs on each target
+                  // Group by new GPI to show NDCs going to each target
                   const uniqueNewGpis = Array.from(new Set(group.rows.map((r) => r.newGpi)))
+                  const ndcsByNewGpi = uniqueNewGpis.map((newGpi) => {
+                    const ndcsToThisGpi = group.rows.filter((r) => r.newGpi === newGpi).map((r) => r.ndc)
+                    const existingNewNdcs = EXISTING_NDCS_BY_GPI[newGpi] || []
+                    return { newGpi, ndcsToThisGpi, existingNewNdcs }
+                  })
                   
                   return (
                     <Fragment key={rowKey}>
-                      {group.rows.map((row, rowIdx) => {
-                        const isFirstInGroup = rowIdx === 0
-                        const isLastInGroup = rowIdx === group.rows.length - 1
-                        return (
-                          <tr
-                            key={`${row.ndc}-${rowIdx}`}
-                            className={`${isLastInGroup && !isExpanded ? "border-b-2 border-border" : "border-b border-border/30"} hover:bg-muted/30 transition-colors ${isFirstInGroup ? "bg-green-50/30" : ""}`}
-                          >
-                            {/* Old GPI - only show on first row of group */}
-                            {isFirstInGroup ? (
-                              <td className="px-4 py-2.5 font-mono text-foreground font-semibold align-top" rowSpan={group.rows.length}>
-                                <div className="flex items-center gap-2">
-                                  <span className={`w-1 h-8 rounded-full ${cfg.bg}`} />
-                                  {group.oldGpi}
+                      <tr className={`${!isExpanded ? "border-b-2 border-border" : "border-b border-border/30"} hover:bg-muted/30 transition-colors bg-green-50/30`}>
+                        {/* Old GPI */}
+                        <td className="px-4 py-3 align-top">
+                          <div className="flex items-start gap-2">
+                            <span className={`w-1 h-full min-h-[40px] rounded-full ${cfg.bg} shrink-0`} />
+                            <div>
+                              <span className="font-mono text-foreground font-semibold">{group.oldGpi}</span>
+                              <p className="text-[10px] text-muted-foreground font-sans mt-1">
+                                1 GPI → {uniqueNewGpis.length} targets
+                              </p>
+                              <button
+                                onClick={() => toggleMappingRowExpand(rowKey)}
+                                className="mt-1 text-[10px] text-[#0C55B8] hover:underline flex items-center gap-1"
+                              >
+                                <ChevronDown className={`h-3 w-3 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                                {isExpanded ? "Hide" : "View"} NDC details
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+                        {/* New GPIs - multiple values stacked */}
+                        <td className={`px-4 py-3 font-mono font-semibold ${cfg.color} align-top`}>
+                          <div className="flex items-start gap-2">
+                            <GitBranch className="h-4 w-4 shrink-0 mt-0.5" />
+                            <div className="space-y-1">
+                              {uniqueNewGpis.map((newGpi, idx) => (
+                                <div key={newGpi} className="flex items-center gap-1.5">
+                                  <span>{newGpi}</span>
+                                  {idx < uniqueNewGpis.length - 1 && (
+                                    <span className="text-[10px] text-muted-foreground">,</span>
+                                  )}
                                 </div>
-                                <p className="text-[10px] text-muted-foreground font-sans font-normal mt-1">
-                                  Splitting to {uniqueNewGpis.length} GPIs
-                                </p>
-                                <button
-                                  onClick={() => toggleMappingRowExpand(rowKey)}
-                                  className="mt-1.5 text-[10px] text-[#0C55B8] hover:underline flex items-center gap-1"
-                                >
-                                  <ChevronDown className={`h-3 w-3 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
-                                  {isExpanded ? "Hide" : "View"} NDC details
-                                </button>
-                              </td>
-                            ) : null}
-                            <td className={`px-4 py-2.5 font-mono font-medium ${cfg.color}`}>{row.newGpi}</td>
-                            <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
-                            <td className="px-4 py-2.5">
-                              <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
-                                Split
-                              </Badge>
-                            </td>
-                            <td className="px-4 py-2.5 text-muted-foreground text-xs max-w-[220px]">{row.notes}</td>
-                          </tr>
-                        )
-                      })}
+                              ))}
+                            </div>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground font-sans font-normal mt-1 ml-6">
+                            {uniqueNewGpis.length} target GPI{uniqueNewGpis.length !== 1 ? "s" : ""}
+                          </p>
+                        </td>
+                        {/* Impacted NDCs - show all */}
+                        <td className="px-4 py-3 align-top">
+                          <div className="space-y-0.5 max-h-24 overflow-y-auto">
+                            {group.rows.map((row) => (
+                              <div key={row.ndc} className="font-mono text-foreground text-xs">
+                                {row.ndc}
+                              </div>
+                            ))}
+                          </div>
+                          <p className="text-[10px] text-muted-foreground font-sans mt-1">
+                            {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} splitting
+                          </p>
+                        </td>
+                        {/* Change Type */}
+                        <td className="px-4 py-3 align-top">
+                          <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
+                            Split
+                          </Badge>
+                        </td>
+                        {/* Notes */}
+                        <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
+                          {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
+                        </td>
+                      </tr>
+                      
                       {/* Expanded NDC Details Row for Split */}
                       {isExpanded && (
                         <tr className="border-b-2 border-border bg-green-50/20">
                           <td colSpan={5} className="px-4 py-4">
-                            <div className="grid grid-cols-3 gap-4">
-                              {/* NDCs Moving (from change file) */}
-                              <div className="border border-[#007000]/30 rounded-lg p-3 bg-[#007000]/5">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <GitBranch className="h-4 w-4 text-[#007000]" />
-                                  <span className="text-xs font-semibold text-[#007000]">NDCs Splitting</span>
-                                  <Badge variant="outline" className="ml-auto text-[9px] border-[#007000]/40 text-[#007000]">
-                                    {movingNdcs.length}
-                                  </Badge>
+                            <div className="grid grid-cols-2 gap-4">
+                              {/* Left: Source GPI breakdown */}
+                              <div className="space-y-3">
+                                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                                  Source GPI: {group.oldGpi}
                                 </div>
-                                <div className="space-y-0.5 max-h-28 overflow-y-auto">
-                                  {movingNdcs.map((ndc) => (
-                                    <div key={ndc} className="font-mono text-[11px] text-foreground">{ndc}</div>
-                                  ))}
-                                </div>
-                              </div>
-                              
-                              {/* NDCs Remaining on Old GPI */}
-                              <div className="border border-muted-foreground/20 rounded-lg p-3 bg-secondary/30">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <span className="h-3 w-3 rounded-full bg-muted-foreground/40" />
-                                  <span className="text-xs font-semibold text-muted-foreground">Remaining on Old GPI</span>
-                                  <Badge variant="outline" className="ml-auto text-[9px]">
-                                    {remainingOldNdcs.length}
-                                  </Badge>
-                                </div>
-                                <div className="space-y-0.5 max-h-28 overflow-y-auto">
-                                  {remainingOldNdcs.length > 0 ? (
-                                    remainingOldNdcs.map((ndc) => (
-                                      <div key={ndc} className="font-mono text-[11px] text-muted-foreground">{ndc}</div>
-                                    ))
-                                  ) : (
-                                    <p className="text-[10px] text-muted-foreground italic">No NDCs remaining (GPI will be empty)</p>
-                                  )}
-                                </div>
-                              </div>
-                              
-                              {/* Existing NDCs on New GPI(s) */}
-                              <div className="border border-[#007000]/30 rounded-lg p-3 bg-[#007000]/5">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <span className="h-3 w-3 rounded-full bg-[#007000]" />
-                                  <span className="text-xs font-semibold text-[#007000]">Target GPIs</span>
-                                </div>
-                                <div className="space-y-2 max-h-28 overflow-y-auto">
-                                  {uniqueNewGpis.map((newGpi) => {
-                                    const existingNewNdcs = EXISTING_NDCS_BY_GPI[newGpi] || []
-                                    return (
-                                      <div key={newGpi}>
-                                        <div className="flex items-center gap-1.5 mb-0.5">
-                                          <span className="font-mono text-[10px] text-[#007000]">{newGpi}</span>
-                                          <Badge variant="outline" className="text-[8px] px-1 py-0 border-[#007000]/40 text-[#007000]">
-                                            {existingNewNdcs.length} existing
-                                          </Badge>
-                                        </div>
-                                        {existingNewNdcs.length > 0 ? (
-                                          existingNewNdcs.map((ndc) => (
-                                            <div key={ndc} className="font-mono text-[11px] text-foreground/70 pl-2">{ndc}</div>
+                                <div className="border border-border rounded-lg p-3 bg-background">
+                                  <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                      <div className="flex items-center gap-1.5 mb-1">
+                                        <GitBranch className="h-3 w-3 text-[#007000]" />
+                                        <span className="text-[10px] font-semibold text-[#007000]">Splitting Out</span>
+                                        <Badge variant="outline" className="ml-auto text-[8px] px-1 py-0 border-[#007000]/40 text-[#007000]">
+                                          {movingNdcs.length}
+                                        </Badge>
+                                      </div>
+                                      <div className="space-y-0.5 max-h-24 overflow-y-auto">
+                                        {movingNdcs.map((ndc) => (
+                                          <div key={ndc} className="font-mono text-[10px] text-foreground">{ndc}</div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <div className="flex items-center gap-1.5 mb-1">
+                                        <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/40" />
+                                        <span className="text-[10px] font-semibold text-muted-foreground">Remaining</span>
+                                        <Badge variant="outline" className="ml-auto text-[8px] px-1 py-0">
+                                          {remainingOldNdcs.length}
+                                        </Badge>
+                                      </div>
+                                      <div className="space-y-0.5 max-h-24 overflow-y-auto">
+                                        {remainingOldNdcs.length > 0 ? (
+                                          remainingOldNdcs.map((ndc) => (
+                                            <div key={ndc} className="font-mono text-[10px] text-muted-foreground">{ndc}</div>
                                           ))
                                         ) : (
-                                          <p className="text-[10px] text-muted-foreground italic pl-2">New GPI (no existing NDCs)</p>
+                                          <p className="text-[9px] text-muted-foreground italic">GPI empty after split</p>
                                         )}
                                       </div>
-                                    )
-                                  })}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              {/* Right: Target GPIs breakdown */}
+                              <div className="space-y-3">
+                                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                                  Target GPIs ({uniqueNewGpis.length})
+                                </div>
+                                <div className="space-y-2 max-h-48 overflow-y-auto">
+                                  {ndcsByNewGpi.map(({ newGpi, ndcsToThisGpi, existingNewNdcs }) => (
+                                    <div key={newGpi} className="border border-[#007000]/30 rounded-lg p-2.5 bg-[#007000]/5">
+                                      <div className="flex items-center gap-2 mb-1.5">
+                                        <span className="font-mono text-xs font-semibold text-[#007000]">{newGpi}</span>
+                                      </div>
+                                      <div className="grid grid-cols-2 gap-2">
+                                        <div>
+                                          <div className="flex items-center gap-1 mb-0.5">
+                                            <span className="text-[9px] font-semibold text-[#007000]">Incoming</span>
+                                            <Badge variant="outline" className="text-[8px] px-1 py-0 border-[#007000]/40 text-[#007000]">
+                                              {ndcsToThisGpi.length}
+                                            </Badge>
+                                          </div>
+                                          <div className="space-y-0.5">
+                                            {ndcsToThisGpi.map((ndc) => (
+                                              <div key={ndc} className="font-mono text-[9px] text-foreground">{ndc}</div>
+                                            ))}
+                                          </div>
+                                        </div>
+                                        <div>
+                                          <div className="flex items-center gap-1 mb-0.5">
+                                            <span className="text-[9px] font-semibold text-muted-foreground">Existing</span>
+                                            <Badge variant="outline" className="text-[8px] px-1 py-0">
+                                              {existingNewNdcs.length}
+                                            </Badge>
+                                          </div>
+                                          <div className="space-y-0.5">
+                                            {existingNewNdcs.length > 0 ? (
+                                              existingNewNdcs.map((ndc) => (
+                                                <div key={ndc} className="font-mono text-[9px] text-muted-foreground">{ndc}</div>
+                                              ))
+                                            ) : (
+                                              <p className="text-[8px] text-muted-foreground italic">New GPI</p>
+                                            )}
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <div className="border-t border-[#007000]/20 pt-1 mt-1.5">
+                                        <span className="text-[9px] text-[#007000]">After split: {existingNewNdcs.length + ndcsToThisGpi.length} NDCs</span>
+                                      </div>
+                                    </div>
+                                  ))}
                                 </div>
                               </div>
                             </div>
