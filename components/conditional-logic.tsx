@@ -31,7 +31,7 @@ interface Rule {
 
 // --- Constants ---
 const FIELD_OPTIONS = [
-  "Team",
+  "Team Selection",
   "Exception Type",
   "Client",
   "Carrier",
@@ -56,7 +56,7 @@ const OPERATOR_OPTIONS = [
 ]
 
 const VALUE_PRESETS: Record<string, string[]> = {
-  "Team": [
+  "Team Selection": [
     "Commercial",
     "Medicare Part D",
     "Medicaid",
