@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 
-import { X, Search, Save, Users, FileText, DollarSign, Trash2, ClipboardList, ListFilter, Shield, Plus } from "lucide-react"
+import { X, Search, Save, Users, FileText, DollarSign, Trash2, ClipboardList, ListFilter, Shield, Plus, Pencil } from "lucide-react"
 import { toast } from "sonner"
 
 const TEAM_OPTIONS = [
@@ -107,32 +107,81 @@ export function ClientFilters() {
   // Saved filters state
   const [savedFilters, setSavedFilters] = useState<SavedFilter[]>(INITIAL_SAVED_FILTERS)
   const [showSaveDialog, setShowSaveDialog] = useState(false)
-  const [newFilterName, setNewFilterName] = useState("")
-  const [newFilterDescription, setNewFilterDescription] = useState("")
+  const [editingFilter, setEditingFilter] = useState<SavedFilter | null>(null)
+  const [filterName, setFilterName] = useState("")
+  const [filterDescription, setFilterDescription] = useState("")
+  const [editTeams, setEditTeams] = useState<string[]>([])
+  const [editCarriers, setEditCarriers] = useState<string[]>([])
+  const [editClients, setEditClients] = useState<string[]>([])
+  const [editLists, setEditLists] = useState<string[]>([])
   
   const filteredTeams = TEAM_OPTIONS.filter((t) => t.toLowerCase().includes(teamSearch.toLowerCase()))
   
+  const openSaveDialog = () => {
+    setEditingFilter(null)
+    setFilterName("")
+    setFilterDescription("")
+    setEditTeams([...selectedTeams])
+    setEditCarriers([...selectedCarriers])
+    setEditClients([...selectedClients])
+    setEditLists([...selectedLists])
+    setShowSaveDialog(true)
+  }
+  
+  const openEditDialog = (filter: SavedFilter) => {
+    setEditingFilter(filter)
+    setFilterName(filter.name)
+    setFilterDescription(filter.description)
+    setEditTeams([...filter.teams])
+    setEditCarriers([...filter.carriers])
+    setEditClients([...filter.clients])
+    setEditLists([...filter.lists])
+    setShowSaveDialog(true)
+  }
+  
   const handleSaveFilter = () => {
-    if (!newFilterName.trim()) {
+    if (!filterName.trim()) {
       toast.error("Please enter a filter name")
       return
     }
     
-    const newFilter: SavedFilter = {
-      id: Date.now().toString(),
-      name: newFilterName.trim(),
-      description: newFilterDescription.trim() || `${selectedTeams.length} teams, ${selectedCarriers.length} carriers, ${selectedClients.length} clients, ${selectedLists.length} lists`,
-      teams: [...selectedTeams],
-      carriers: [...selectedCarriers],
-      clients: [...selectedClients],
-      lists: [...selectedLists],
+    if (editingFilter) {
+      // Update existing filter
+      setSavedFilters((prev) =>
+        prev.map((f) =>
+          f.id === editingFilter.id
+            ? {
+                ...f,
+                name: filterName.trim(),
+                description: filterDescription.trim() || `${editTeams.length} teams, ${editCarriers.length} carriers, ${editClients.length} clients, ${editLists.length} lists`,
+                teams: [...editTeams],
+                carriers: [...editCarriers],
+                clients: [...editClients],
+                lists: [...editLists],
+              }
+            : f
+        )
+      )
+      toast.success(`Filter "${filterName}" updated successfully`)
+    } else {
+      // Create new filter
+      const newFilter: SavedFilter = {
+        id: Date.now().toString(),
+        name: filterName.trim(),
+        description: filterDescription.trim() || `${editTeams.length} teams, ${editCarriers.length} carriers, ${editClients.length} clients, ${editLists.length} lists`,
+        teams: [...editTeams],
+        carriers: [...editCarriers],
+        clients: [...editClients],
+        lists: [...editLists],
+      }
+      setSavedFilters((prev) => [...prev, newFilter])
+      toast.success(`Filter "${newFilter.name}" saved successfully`)
     }
     
-    setSavedFilters((prev) => [...prev, newFilter])
     setShowSaveDialog(false)
-    setNewFilterName("")
-    setNewFilterDescription("")
-    toast.success(`Filter "${newFilter.name}" saved successfully`)
+    setEditingFilter(null)
+    setFilterName("")
+    setFilterDescription("")
   }
   
   const handleDeleteFilter = (filterId: string) => {
@@ -147,6 +196,12 @@ export function ClientFilters() {
     setSelectedClients(filter.clients)
     setSelectedLists(filter.lists)
     toast.success(`Applied filter "${filter.name}"`)
+  }
+  
+  const toggleEditItem = (item: string, selected: string[], setSelected: React.Dispatch<React.SetStateAction<string[]>>) => {
+    setSelected((prev) =>
+      prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item]
+    )
   }
 
   const toggleItem = (item: string, selected: string[], setSelected: React.Dispatch<React.SetStateAction<string[]>>) => {
@@ -506,7 +561,7 @@ export function ClientFilters() {
             <Button
               size="sm"
               className="bg-[#002677] text-white hover:bg-[#001B5E] text-xs w-full sm:w-auto"
-              onClick={() => setShowSaveDialog(true)}
+              onClick={openSaveDialog}
               disabled={allFilters.length === 0}
             >
               <Plus className="mr-1.5 h-3.5 w-3.5" /> Save Current Filters
@@ -554,8 +609,18 @@ export function ClientFilters() {
                       <Button 
                         size="sm" 
                         variant="ghost" 
+                        className="h-8 w-8 p-0 text-muted-foreground hover:text-[#0C55B8] hover:bg-[#0C55B8]/10"
+                        onClick={() => openEditDialog(filter)}
+                        title="Edit filter"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
                         className="h-8 w-8 p-0 text-muted-foreground hover:text-red-500 hover:bg-red-50"
                         onClick={() => handleDeleteFilter(filter.id)}
+                        title="Delete filter"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -568,51 +633,152 @@ export function ClientFilters() {
         </CardContent>
       </Card>
       
-      {/* Save Filter Dialog */}
+      {/* Save/Edit Filter Dialog */}
       <Dialog open={showSaveDialog} onOpenChange={setShowSaveDialog}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Save Filter Set</DialogTitle>
+            <DialogTitle>{editingFilter ? "Edit Filter Set" : "Save Filter Set"}</DialogTitle>
             <DialogDescription>
-              Save your current filter selection for quick access later.
+              {editingFilter 
+                ? "Modify the filter name, description, and selections below."
+                : "Save your current filter selection for quick access later."}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="filter-name">Filter Name *</Label>
-              <Input
-                id="filter-name"
-                placeholder="e.g., Commercial Medicare Q1"
-                value={newFilterName}
-                onChange={(e) => setNewFilterName(e.target.value)}
-                className="h-9"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="filter-name">Filter Name *</Label>
+                <Input
+                  id="filter-name"
+                  placeholder="e.g., Commercial Medicare Q1"
+                  value={filterName}
+                  onChange={(e) => setFilterName(e.target.value)}
+                  className="h-9"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="filter-description">Description (optional)</Label>
+                <Input
+                  id="filter-description"
+                  placeholder="Brief description of this filter set"
+                  value={filterDescription}
+                  onChange={(e) => setFilterDescription(e.target.value)}
+                  className="h-9"
+                />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="filter-description">Description (optional)</Label>
-              <Input
-                id="filter-description"
-                placeholder="Brief description of this filter set"
-                value={newFilterDescription}
-                onChange={(e) => setNewFilterDescription(e.target.value)}
-                className="h-9"
-              />
+            
+            {/* Editable Filter Selections */}
+            <div className="space-y-4">
+              {/* Teams */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">Teams</Label>
+                  <Badge variant="outline" className="text-[10px]">{editTeams.length} selected</Badge>
+                </div>
+                <div className="border border-border rounded-md p-2 max-h-24 overflow-y-auto">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
+                    {TEAM_OPTIONS.map((team) => (
+                      <div key={team} className="flex items-center gap-1.5">
+                        <Checkbox
+                          checked={editTeams.includes(team)}
+                          onCheckedChange={() => toggleEditItem(team, editTeams, setEditTeams)}
+                          id={`edit-team-${team}`}
+                          className="h-3.5 w-3.5"
+                        />
+                        <label htmlFor={`edit-team-${team}`} className="text-[11px] text-foreground cursor-pointer truncate">
+                          {team}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              
+              {/* Carriers */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">Carriers</Label>
+                  <Badge variant="outline" className="text-[10px]">{editCarriers.length} selected</Badge>
+                </div>
+                <div className="border border-border rounded-md p-2 max-h-24 overflow-y-auto">
+                  <div className="grid grid-cols-2 gap-1">
+                    {CARRIERS.map((carrier) => (
+                      <div key={carrier.name} className="flex items-center gap-1.5">
+                        <Checkbox
+                          checked={editCarriers.includes(carrier.name)}
+                          onCheckedChange={() => toggleEditItem(carrier.name, editCarriers, setEditCarriers)}
+                          id={`edit-carrier-${carrier.name}`}
+                          className="h-3.5 w-3.5"
+                        />
+                        <label htmlFor={`edit-carrier-${carrier.name}`} className="text-[11px] text-foreground cursor-pointer truncate">
+                          {carrier.name}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              
+              {/* Clients */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">Clients</Label>
+                  <Badge variant="outline" className="text-[10px]">{editClients.length} selected</Badge>
+                </div>
+                <div className="border border-border rounded-md p-2 max-h-24 overflow-y-auto">
+                  <div className="grid grid-cols-2 gap-1">
+                    {CLIENTS.map((client) => (
+                      <div key={client.id} className="flex items-center gap-1.5">
+                        <Checkbox
+                          checked={editClients.includes(client.name)}
+                          onCheckedChange={() => toggleEditItem(client.name, editClients, setEditClients)}
+                          id={`edit-client-${client.id}`}
+                          className="h-3.5 w-3.5"
+                        />
+                        <label htmlFor={`edit-client-${client.id}`} className="text-[11px] text-foreground cursor-pointer truncate">
+                          {client.name}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              
+              {/* Lists */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">Drug Lists</Label>
+                  <Badge variant="outline" className="text-[10px]">{editLists.length} selected</Badge>
+                </div>
+                <div className="border border-border rounded-md p-2 max-h-24 overflow-y-auto">
+                  <div className="grid grid-cols-2 gap-1">
+                    {DRUG_LISTS.map((list) => (
+                      <div key={list.name} className="flex items-center gap-1.5">
+                        <Checkbox
+                          checked={editLists.includes(list.name)}
+                          onCheckedChange={() => toggleEditItem(list.name, editLists, setEditLists)}
+                          id={`edit-list-${list.name}`}
+                          className="h-3.5 w-3.5"
+                        />
+                        <label htmlFor={`edit-list-${list.name}`} className="text-[11px] text-foreground cursor-pointer truncate">
+                          {list.name}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="rounded-md bg-secondary/50 border border-border p-3">
-              <p className="text-xs font-medium text-foreground mb-2">Current Selection:</p>
+            
+            {/* Summary */}
+            <div className="rounded-md bg-[#0C55B8]/5 border border-[#0C55B8]/20 p-3">
+              <p className="text-xs font-medium text-[#0C55B8] mb-2">Filter Summary:</p>
               <div className="flex flex-wrap gap-1.5">
-                {selectedTeams.length > 0 && (
-                  <Badge variant="outline" className="text-[10px]">{selectedTeams.length} Teams</Badge>
-                )}
-                {selectedCarriers.length > 0 && (
-                  <Badge variant="outline" className="text-[10px]">{selectedCarriers.length} Carriers</Badge>
-                )}
-                {selectedClients.length > 0 && (
-                  <Badge variant="outline" className="text-[10px]">{selectedClients.length} Clients</Badge>
-                )}
-                {selectedLists.length > 0 && (
-                  <Badge variant="outline" className="text-[10px]">{selectedLists.length} Lists</Badge>
-                )}
+                <Badge variant="outline" className="text-[10px] border-[#0C55B8]/30 text-[#0C55B8]">{editTeams.length} Teams</Badge>
+                <Badge variant="outline" className="text-[10px] border-[#0C55B8]/30 text-[#0C55B8]">{editCarriers.length} Carriers</Badge>
+                <Badge variant="outline" className="text-[10px] border-[#0C55B8]/30 text-[#0C55B8]">{editClients.length} Clients</Badge>
+                <Badge variant="outline" className="text-[10px] border-[#0C55B8]/30 text-[#0C55B8]">{editLists.length} Lists</Badge>
               </div>
             </div>
           </div>
@@ -624,7 +790,7 @@ export function ClientFilters() {
               className="bg-[#002677] text-white hover:bg-[#001B5E]"
               onClick={handleSaveFilter}
             >
-              <Save className="mr-1.5 h-4 w-4" /> Save Filter
+              <Save className="mr-1.5 h-4 w-4" /> {editingFilter ? "Update Filter" : "Save Filter"}
             </Button>
           </DialogFooter>
         </DialogContent>
