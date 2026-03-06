@@ -299,6 +299,78 @@ export function GPILevels() {
         </p>
       </div>
 
+      {/* Team Selection - Full Width at Top */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Shield className="h-5 w-5 text-[#0C55B8]" />
+              <div>
+                <CardTitle className="text-base font-semibold">Team Selection</CardTitle>
+                <p className="text-xs text-muted-foreground mt-0.5">Select teams to apply GPI configuration</p>
+              </div>
+            </div>
+            <Badge variant="outline" className="text-[10px] font-medium border-[#0C55B8]/30 text-[#0C55B8] bg-[#0C55B8]/5">
+              {selectedTeams.length} of {TEAM_OPTIONS.length} selected
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex gap-2 mb-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-[10px] h-6 px-2"
+              onClick={() => setSelectedTeams([...TEAM_OPTIONS])}
+            >
+              Select All
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-[10px] h-6 px-2"
+              onClick={() => setSelectedTeams([])}
+            >
+              Clear All
+            </Button>
+          </div>
+          <div className="grid grid-cols-4 gap-x-4 gap-y-1.5 border border-border rounded-md p-3">
+            {TEAM_OPTIONS.map((team) => (
+              <div key={team} className="flex items-center gap-2.5 py-0.5">
+                <Checkbox
+                  checked={selectedTeams.includes(team)}
+                  onCheckedChange={() => {
+                    setSelectedTeams((prev) =>
+                      prev.includes(team) ? prev.filter((t) => t !== team) : [...prev, team]
+                    )
+                  }}
+                  id={`team-gpi-${team}`}
+                />
+                <label htmlFor={`team-gpi-${team}`} className="text-[11px] text-foreground cursor-pointer leading-tight">
+                  {team}
+                </label>
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 pt-1">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                checked={useTeamDefaults}
+                onCheckedChange={(v) => {
+                  const checked = !!v
+                  setUseTeamDefaults(checked)
+                  if (checked) {
+                    setOneToOneMapping(false)
+                  }
+                }}
+                id="team-defaults-gpi"
+              />
+              <label htmlFor="team-defaults-gpi" className="text-xs text-foreground cursor-pointer">Use Team Defaults</label>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="flex gap-5 items-start">
         {/* Left Column */}
         <div className="flex-1 space-y-5 min-w-0">
@@ -569,60 +641,6 @@ export function GPILevels() {
             </CardContent>
           </Card>
 
-          {/* Per-List Wildcard Overrides */}
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-base font-semibold">Per-List Wildcard Overrides</CardTitle>
-                  <p className="text-xs text-muted-foreground mt-0.5">Set custom wildcarding per list, client, or scenario</p>
-                </div>
-                <Switch checked={perListOverrides} onCheckedChange={setPerListOverrides} />
-              </div>
-            </CardHeader>
-            {perListOverrides && (
-              <CardContent className="space-y-4">
-                <div className="rounded-md bg-[#0C55B8]/5 border border-[#0C55B8]/20 px-4 py-2.5">
-                  <p className="text-xs text-[#0C55B8]">
-                    <span className="font-semibold">Scenario 1.5:</span> Different lists can have different precision requirements. Override the default wildcard level for specific lists.
-                  </p>
-                </div>
-                
-                <div className="space-y-3">
-                  {listOverrides.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-                      <div>
-                        <p className="text-sm font-semibold text-foreground">{item.name}</p>
-                        <p className="text-xs text-muted-foreground">{item.desc}</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground">Wildcard Level:</span>
-                        <Select
-                          value={item.level}
-                          onValueChange={(val) => {
-                            setListOverrides((prev) =>
-                              prev.map((o) => (o.id === item.id ? { ...o, level: val } : o))
-                            )
-                          }}
-                        >
-                          <SelectTrigger className="h-7 w-[110px] text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {GPI_LEVELS.map((g) => (
-                              <SelectItem key={g.level} value={`Level ${g.level}`}>
-                                Level {g.level}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            )}
-          </Card>
         </div>
 
         {/* Right Column - Impacted GPIs */}
