@@ -8,8 +8,18 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Switch } from "@/components/ui/switch"
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Info, ChevronUp, ChevronDown, Shield } from "lucide-react"
+import { Info, ChevronUp, ChevronDown, Shield, Save, Trash2, FolderOpen, Plus } from "lucide-react"
 import { toast } from "sonner"
+import { Input } from "@/components/ui/input"
+
+interface SavedConfiguration {
+  id: string
+  name: string
+  hierarchyLevel: number
+  oneToOneMapping: boolean
+  teams: string[]
+  createdAt: string
+}
 
 const GPI_LEVELS = [
   { level: 2, label: "Drug Group", digits: "65", description: "Antihypertensives" },
@@ -56,6 +66,33 @@ const LIST_OVERRIDES_DATA = [
   { id: "3", name: "Specialty Pharmacy", desc: "High-precision matching", level: "Level 12" },
 ]
 
+const INITIAL_SAVED_CONFIGS: SavedConfiguration[] = [
+  {
+    id: "config-1",
+    name: "Standard Formulary Config",
+    hierarchyLevel: 8,
+    oneToOneMapping: false,
+    teams: ["Plan GPI Options", "Preferred Formulary GPI"],
+    createdAt: "2024-01-15",
+  },
+  {
+    id: "config-2",
+    name: "PA GPI Configuration",
+    hierarchyLevel: 10,
+    oneToOneMapping: false,
+    teams: ["Member Prior Authorization", "Prior Authorization GPI Lists"],
+    createdAt: "2024-02-20",
+  },
+  {
+    id: "config-3",
+    name: "Full Match (1:1)",
+    hierarchyLevel: 14,
+    oneToOneMapping: true,
+    teams: ["MAC List"],
+    createdAt: "2024-03-01",
+  },
+]
+
 export function GPILevels() {
   const [selectedLevels, setSelectedLevels] = useState<number[]>([14])
   const [oneToOneMapping, setOneToOneMapping] = useState(false)
@@ -69,6 +106,58 @@ export function GPILevels() {
   // Existing GPI Hierarchy Visual Selector state
   const [hierarchyLevel, setHierarchyLevel] = useState(8)
   const [wildcardLevels, setWildcardLevels] = useState<number[]>([10, 12, 14])
+
+  // Saved Configurations
+  const [savedConfigurations, setSavedConfigurations] = useState<SavedConfiguration[]>(INITIAL_SAVED_CONFIGS)
+  const [showSaveForm, setShowSaveForm] = useState(false)
+  const [newConfigName, setNewConfigName] = useState("")
+  const [saveConfigTeams, setSaveConfigTeams] = useState<string[]>([])
+
+  const handleSaveConfiguration = () => {
+    if (!newConfigName.trim()) {
+      toast.error("Please enter a configuration name")
+      return
+    }
+    if (saveConfigTeams.length === 0) {
+      toast.error("Please select at least one team")
+      return
+    }
+
+    const newConfig: SavedConfiguration = {
+      id: `config-${Date.now()}`,
+      name: newConfigName.trim(),
+      hierarchyLevel,
+      oneToOneMapping,
+      teams: saveConfigTeams,
+      createdAt: new Date().toISOString().split("T")[0],
+    }
+
+    setSavedConfigurations((prev) => [...prev, newConfig])
+    setNewConfigName("")
+    setSaveConfigTeams([])
+    setShowSaveForm(false)
+    toast.success(`Configuration "${newConfig.name}" saved successfully`)
+  }
+
+  const handleLoadConfiguration = (config: SavedConfiguration) => {
+    setHierarchyLevel(config.hierarchyLevel)
+    setOneToOneMapping(config.oneToOneMapping)
+    setSelectedTeams(config.teams)
+    setUseTeamDefaults(false)
+
+    // Update selected levels based on hierarchy
+    const selected = GPI_LEVELS.filter((g) => g.level <= config.hierarchyLevel).map((g) => g.level)
+    setSelectedLevels(selected)
+    const wc = GPI_LEVELS.filter((g) => g.level > config.hierarchyLevel).map((g) => g.level)
+    setWildcardLevels(wc)
+
+    toast.success(`Loaded configuration "${config.name}"`)
+  }
+
+  const handleDeleteConfiguration = (configId: string) => {
+    setSavedConfigurations((prev) => prev.filter((c) => c.id !== configId))
+    toast.success("Configuration deleted")
+  }
 
   const toggleLevel = (level: number) => {
     setSelectedLevels((prev) =>
@@ -353,6 +442,143 @@ export function GPILevels() {
                   <label htmlFor="team-defaults" className="text-xs text-foreground cursor-pointer">Use Team Defaults</label>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Saved Configurations */}
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base font-semibold">Saved Configurations</CardTitle>
+                <Button
+                  size="sm"
+                  className="h-7 px-2.5 bg-[#0C55B8] text-white hover:bg-[#0A4A9E] text-[11px]"
+                  onClick={() => {
+                    setSaveConfigTeams([...selectedTeams])
+                    setShowSaveForm(true)
+                  }}
+                >
+                  <Plus className="h-3.5 w-3.5 mr-1" />
+                  Save Current
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {/* Save New Configuration Form */}
+              {showSaveForm && (
+                <div className="border border-[#0C55B8]/30 rounded-md p-3 bg-[#0C55B8]/5 space-y-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">Configuration Name</label>
+                    <Input
+                      placeholder="e.g., Standard Formulary Setup"
+                      value={newConfigName}
+                      onChange={(e) => setNewConfigName(e.target.value)}
+                      className="h-8 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">Apply to Teams</label>
+                    <div className="space-y-1 max-h-32 overflow-y-auto border border-border rounded-md p-2 bg-background">
+                      {TEAM_OPTIONS.map((team) => (
+                        <div key={team} className="flex items-center gap-2 py-0.5">
+                          <Checkbox
+                            checked={saveConfigTeams.includes(team)}
+                            onCheckedChange={() => {
+                              setSaveConfigTeams((prev) =>
+                                prev.includes(team) ? prev.filter((t) => t !== team) : [...prev, team]
+                              )
+                            }}
+                            id={`save-team-${team}`}
+                          />
+                          <label htmlFor={`save-team-${team}`} className="text-[11px] text-foreground cursor-pointer leading-tight">
+                            {team}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="text-[11px] text-muted-foreground bg-secondary/50 rounded px-2 py-1.5">
+                    Will save: Level {hierarchyLevel} wildcarding{oneToOneMapping ? " (1:1 mapping)" : ""}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" className="h-7 text-[11px] bg-[#002677] hover:bg-[#001B5E]" onClick={handleSaveConfiguration}>
+                      <Save className="h-3 w-3 mr-1" />
+                      Save Configuration
+                    </Button>
+                    <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => setShowSaveForm(false)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Saved Configurations List */}
+              {savedConfigurations.length === 0 ? (
+                <div className="text-center py-6 text-muted-foreground">
+                  <FolderOpen className="h-8 w-8 mx-auto mb-2 opacity-40" />
+                  <p className="text-xs">No saved configurations yet</p>
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {savedConfigurations.map((config) => (
+                    <div
+                      key={config.id}
+                      className="border border-border rounded-md p-2.5 hover:bg-secondary/30 transition-colors"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-foreground truncate">{config.name}</span>
+                            {config.oneToOneMapping && (
+                              <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-[#FF612B]/40 text-[#FF612B]">
+                                1:1
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                              Level {config.hierarchyLevel}
+                            </Badge>
+                            <span className="text-[10px] text-muted-foreground">
+                              {config.teams.length} team{config.teams.length !== 1 ? "s" : ""}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-1 mt-1.5">
+                            {config.teams.slice(0, 2).map((team) => (
+                              <span key={team} className="text-[9px] bg-secondary px-1.5 py-0.5 rounded text-muted-foreground truncate max-w-[120px]">
+                                {team}
+                              </span>
+                            ))}
+                            {config.teams.length > 2 && (
+                              <span className="text-[9px] text-muted-foreground">+{config.teams.length - 2} more</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 w-7 p-0 text-[#0C55B8] hover:bg-[#0C55B8]/10"
+                            onClick={() => handleLoadConfiguration(config)}
+                            title="Load configuration"
+                          >
+                            <FolderOpen className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 w-7 p-0 text-red-500 hover:bg-red-500/10"
+                            onClick={() => handleDeleteConfiguration(config.id)}
+                            title="Delete configuration"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 
