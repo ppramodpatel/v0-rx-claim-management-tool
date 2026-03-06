@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef, useMemo, useCallback } from "react"
+import { useState, useRef, useMemo, useCallback, Fragment } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -15,6 +15,7 @@ import {
   GitBranch,
   GitMerge,
   ArrowRightLeft,
+  ArrowRight,
   AlertTriangle,
   Filter,
   Layers,
@@ -60,6 +61,24 @@ type NdcMapping = {
   { ndc: "00093311001", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move", notes: "Therapeutic equivalence revision" },
 ]
 
+// Existing NDCs in system (mock data representing current state before changes)
+const EXISTING_NDCS_BY_GPI: Record<string, string[]> = {
+  // Old GPIs - NDCs currently assigned
+  "38900040002030": ["00517117101", "00517117110", "00517117125", "00517117150", "00517117175"],
+  "38900040002060": ["00517303001", "00517303015", "00517303030", "00517303060"],
+  "38900040002070": ["00517408025", "00517408050", "00517408100"],
+  "81200000000900": ["00065903573", "00065904072", "00065904390", "00065904590", "00065914172", "00065914272", "00065915072", "00065915073", "00065915272", "00065915273", "00065916001", "00065916002"],
+  "27100015001510": ["00093310556", "00093310605", "00093310710", "00093310801", "00093310901"],
+  "49280030201020": ["00093311001", "00093311010", "00093311020"],
+  // New GPIs - NDCs already existing before merge/split/move
+  "38000032002040": ["00378201001", "00378201010", "00378201020"], // Already has some NDCs
+  "81200000000910": ["00591012001", "00591012010"], // Pre-existing NDCs
+  "81200000000920": ["00591013001"], // Pre-existing NDCs
+  "81200000000930": [], // Empty - new GPI
+  "27100015001520": ["00093320101", "00093320201", "00093320301"], // Pre-existing NDCs
+  "49280030201010": ["00093321001"], // Pre-existing NDCs
+}
+
 // Helper to compute summary stats from NDC data
 function computeSummary(data: NdcMapping[]) {
   const mergeNdcs = data.filter((r) => r.changeType === "Merge").length
@@ -92,6 +111,13 @@ export function IntakeChangeFiles() {
   const priorRef = useRef<HTMLInputElement>(null)
 
   const [dragOverTarget, setDragOverTarget] = useState<string | null>(null)
+  const [expandedMappingRows, setExpandedMappingRows] = useState<string[]>([])
+
+  const toggleMappingRowExpand = (rowKey: string) => {
+    setExpandedMappingRows((prev) =>
+      prev.includes(rowKey) ? prev.filter((k) => k !== rowKey) : [...prev, rowKey]
+    )
+  }
 
   const canProceedToStep2 = mediSpanFile && ndcFile
 
@@ -956,103 +982,308 @@ function Step3Content({
                 {groupedData.mergeGroups.map((group) => {
                   const cfg = changeTypeConfig.Merge
                   const uniqueOldGpis = Array.from(new Set(group.rows.map((r) => r.oldGpi)))
+                  const rowKey = `merge-${group.newGpi}`
+                  const isExpanded = expandedMappingRows.includes(rowKey)
+                  
+                  // Get NDCs by old GPI for detailed view
+                  const ndcsByOldGpi = uniqueOldGpis.map((oldGpi) => {
+                    const existingNdcs = EXISTING_NDCS_BY_GPI[oldGpi] || []
+                    const movingNdcs = group.rows.filter((r) => r.oldGpi === oldGpi).map((r) => r.ndc)
+                    const remainingNdcs = existingNdcs.filter((ndc) => !movingNdcs.includes(ndc))
+                    return { oldGpi, existingNdcs, movingNdcs, remainingNdcs }
+                  })
+                  
+                  const existingNewNdcs = EXISTING_NDCS_BY_GPI[group.newGpi] || []
+                  
                   return (
-                    <tr
-                      key={`merge-${group.newGpi}`}
-                      className="border-b-2 border-border hover:bg-muted/30 transition-colors bg-amber-50/30"
-                    >
-                      {/* Old GPIs - multiple values stacked */}
-                      <td className="px-4 py-3 align-top">
-                        <div className="flex items-start gap-2">
-                          <span className={`w-1 h-full min-h-[40px] rounded-full ${cfg.bg} shrink-0`} />
-                          <div className="space-y-1">
-                            {uniqueOldGpis.map((oldGpi, idx) => (
-                              <div key={oldGpi} className="flex items-center gap-1.5">
-                                <span className="font-mono text-foreground font-semibold">{oldGpi}</span>
-                                {idx < uniqueOldGpis.length - 1 && (
-                                  <span className="text-[10px] text-muted-foreground">+</span>
-                                )}
+                    <Fragment key={rowKey}>
+                      <tr className={`${!isExpanded ? "border-b-2 border-border" : "border-b border-border/30"} hover:bg-muted/30 transition-colors bg-amber-50/30`}>
+                        {/* Old GPIs - multiple values stacked */}
+                        <td className="px-4 py-3 align-top">
+                          <div className="flex items-start gap-2">
+                            <span className={`w-1 h-full min-h-[40px] rounded-full ${cfg.bg} shrink-0`} />
+                            <div className="space-y-1">
+                              {uniqueOldGpis.map((oldGpi, idx) => (
+                                <div key={oldGpi} className="flex items-center gap-1.5">
+                                  <span className="font-mono text-foreground font-semibold">{oldGpi}</span>
+                                  {idx < uniqueOldGpis.length - 1 && (
+                                    <span className="text-[10px] text-muted-foreground">+</span>
+                                  )}
+                                </div>
+                              ))}
+                              <p className="text-[10px] text-muted-foreground font-sans mt-1">
+                                {uniqueOldGpis.length} GPIs merging
+                              </p>
+                              <button
+                                onClick={() => toggleMappingRowExpand(rowKey)}
+                                className="mt-1 text-[10px] text-[#0C55B8] hover:underline flex items-center gap-1"
+                              >
+                                <ChevronDown className={`h-3 w-3 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                                {isExpanded ? "Hide" : "View"} NDC details
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+                        {/* Single New GPI */}
+                        <td className={`px-4 py-3 font-mono font-semibold ${cfg.color} align-top`}>
+                          <div className="flex items-center gap-2">
+                            <GitMerge className="h-4 w-4 shrink-0" />
+                            {group.newGpi}
+                          </div>
+                          <p className="text-[10px] text-muted-foreground font-sans font-normal mt-1">
+                            Consolidated target
+                          </p>
+                        </td>
+                        {/* Impacted NDCs - show all */}
+                        <td className="px-4 py-3 align-top">
+                          <div className="space-y-0.5">
+                            {group.rows.map((row) => (
+                              <div key={row.ndc} className="font-mono text-foreground text-xs">
+                                {row.ndc}
                               </div>
                             ))}
-                            <p className="text-[10px] text-muted-foreground font-sans mt-1">
-                              {uniqueOldGpis.length} GPIs merging
-                            </p>
                           </div>
-                        </div>
-                      </td>
-                      {/* Single New GPI */}
-                      <td className={`px-4 py-3 font-mono font-semibold ${cfg.color} align-top`}>
-                        <div className="flex items-center gap-2">
-                          <GitMerge className="h-4 w-4 shrink-0" />
-                          {group.newGpi}
-                        </div>
-                        <p className="text-[10px] text-muted-foreground font-sans font-normal mt-1">
-                          Consolidated target
-                        </p>
-                      </td>
-                      {/* Impacted NDCs - show all */}
-                      <td className="px-4 py-3 align-top">
-                        <div className="space-y-0.5">
-                          {group.rows.map((row) => (
-                            <div key={row.ndc} className="font-mono text-foreground text-xs">
-                              {row.ndc}
+                          <p className="text-[10px] text-muted-foreground font-sans mt-1">
+                            {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} moving
+                          </p>
+                        </td>
+                        {/* Change Type */}
+                        <td className="px-4 py-3 align-top">
+                          <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
+                            Merge
+                          </Badge>
+                        </td>
+                        {/* Notes */}
+                        <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
+                          {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
+                        </td>
+                      </tr>
+                      
+                      {/* Expanded NDC Details Row for Merge */}
+                      {isExpanded && (
+                        <tr className="border-b-2 border-border bg-amber-50/20">
+                          <td colSpan={5} className="px-4 py-4">
+                            <div className="grid grid-cols-2 gap-4">
+                              {/* Left: NDCs by Source GPI (moving + remaining) */}
+                              <div className="space-y-3">
+                                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                                  Source GPIs Breakdown
+                                </div>
+                                {ndcsByOldGpi.map(({ oldGpi, movingNdcs, remainingNdcs }) => (
+                                  <div key={oldGpi} className="border border-border rounded-lg p-3 bg-background">
+                                    <div className="font-mono text-sm font-semibold text-foreground mb-2">{oldGpi}</div>
+                                    <div className="grid grid-cols-2 gap-3">
+                                      <div>
+                                        <div className="flex items-center gap-1.5 mb-1">
+                                          <ArrowRight className="h-3 w-3 text-[#F59E0B]" />
+                                          <span className="text-[10px] font-semibold text-[#F59E0B]">Moving</span>
+                                          <Badge variant="outline" className="ml-auto text-[8px] px-1 py-0 border-[#F59E0B]/40 text-[#F59E0B]">
+                                            {movingNdcs.length}
+                                          </Badge>
+                                        </div>
+                                        <div className="space-y-0.5 max-h-20 overflow-y-auto">
+                                          {movingNdcs.map((ndc) => (
+                                            <div key={ndc} className="font-mono text-[10px] text-foreground">{ndc}</div>
+                                          ))}
+                                        </div>
+                                      </div>
+                                      <div>
+                                        <div className="flex items-center gap-1.5 mb-1">
+                                          <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/40" />
+                                          <span className="text-[10px] font-semibold text-muted-foreground">Remaining</span>
+                                          <Badge variant="outline" className="ml-auto text-[8px] px-1 py-0">
+                                            {remainingNdcs.length}
+                                          </Badge>
+                                        </div>
+                                        <div className="space-y-0.5 max-h-20 overflow-y-auto">
+                                          {remainingNdcs.length > 0 ? (
+                                            remainingNdcs.map((ndc) => (
+                                              <div key={ndc} className="font-mono text-[10px] text-muted-foreground">{ndc}</div>
+                                            ))
+                                          ) : (
+                                            <p className="text-[9px] text-muted-foreground italic">GPI empty after merge</p>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                              
+                              {/* Right: Target GPI existing NDCs */}
+                              <div className="border border-[#0C55B8]/30 rounded-lg p-3 bg-[#0C55B8]/5">
+                                <div className="flex items-center gap-2 mb-3">
+                                  <GitMerge className="h-4 w-4 text-[#0C55B8]" />
+                                  <span className="text-xs font-semibold text-[#0C55B8]">Target GPI: {group.newGpi}</span>
+                                </div>
+                                <div className="space-y-2">
+                                  <div>
+                                    <div className="flex items-center gap-1.5 mb-1">
+                                      <span className="text-[10px] font-semibold text-[#0C55B8]">Existing NDCs (before merge)</span>
+                                      <Badge variant="outline" className="ml-2 text-[8px] px-1 py-0 border-[#0C55B8]/40 text-[#0C55B8]">
+                                        {existingNewNdcs.length}
+                                      </Badge>
+                                    </div>
+                                    <div className="space-y-0.5 max-h-24 overflow-y-auto">
+                                      {existingNewNdcs.length > 0 ? (
+                                        existingNewNdcs.map((ndc) => (
+                                          <div key={ndc} className="font-mono text-[10px] text-foreground/70">{ndc}</div>
+                                        ))
+                                      ) : (
+                                        <p className="text-[9px] text-muted-foreground italic">New GPI (no existing NDCs)</p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div className="border-t border-[#0C55B8]/20 pt-2 mt-2">
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-[10px] font-semibold text-[#0C55B8]">After merge total:</span>
+                                      <Badge className="bg-[#0C55B8]/20 text-[#0C55B8] text-[10px]">
+                                        {existingNewNdcs.length + group.rows.length} NDCs
+                                      </Badge>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
-                          ))}
-                        </div>
-                        <p className="text-[10px] text-muted-foreground font-sans mt-1">
-                          {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} affected
-                        </p>
-                      </td>
-                      {/* Change Type */}
-                      <td className="px-4 py-3 align-top">
-                        <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
-                          Merge
-                        </Badge>
-                      </td>
-                      {/* Notes */}
-                      <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
-                        {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
-                      </td>
-                    </tr>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
                   )
                 })}
 
-                {/* Split/Move Groups - grouped by oldGpi */}
+                {/* Split/Move Groups - grouped by oldGpi with expandable NDC details */}
                 {groupedData.otherGroups.map((group) => {
                   const firstRow = group.rows[0]
                   const cfg = changeTypeConfig[firstRow.changeType]
-                  return group.rows.map((row, rowIdx) => {
-                    const rowCfg = changeTypeConfig[row.changeType]
-                    const isFirstInGroup = rowIdx === 0
-                    const isLastInGroup = rowIdx === group.rows.length - 1
-                    return (
-                      <tr
-                        key={`${row.ndc}-${rowIdx}`}
-                        className={`${isLastInGroup ? "border-b-2 border-border" : "border-b border-border/30"} hover:bg-muted/30 transition-colors ${isFirstInGroup ? "bg-secondary/20" : ""}`}
-                      >
-                        {/* Old GPI - only show on first row of group */}
-                        {isFirstInGroup ? (
-                          <td className="px-4 py-2.5 font-mono text-foreground font-semibold align-top" rowSpan={group.rows.length}>
-                            <div className="flex items-center gap-2">
-                              <span className={`w-1 h-8 rounded-full ${cfg.bg}`} />
-                              {group.oldGpi}
+                  const rowKey = `other-${group.oldGpi}`
+                  const isExpanded = expandedMappingRows.includes(rowKey)
+                  
+                  // Get existing NDCs
+                  const existingOldNdcs = EXISTING_NDCS_BY_GPI[group.oldGpi] || []
+                  const movingNdcs = group.rows.map((r) => r.ndc)
+                  const remainingOldNdcs = existingOldNdcs.filter((ndc) => !movingNdcs.includes(ndc))
+                  
+                  // Group by new GPI to show existing NDCs on each target
+                  const uniqueNewGpis = Array.from(new Set(group.rows.map((r) => r.newGpi)))
+                  
+                  return (
+                    <Fragment key={rowKey}>
+                      {group.rows.map((row, rowIdx) => {
+                        const rowCfg = changeTypeConfig[row.changeType]
+                        const isFirstInGroup = rowIdx === 0
+                        const isLastInGroup = rowIdx === group.rows.length - 1
+                        return (
+                          <tr
+                            key={`${row.ndc}-${rowIdx}`}
+                            className={`${isLastInGroup && !isExpanded ? "border-b-2 border-border" : "border-b border-border/30"} hover:bg-muted/30 transition-colors ${isFirstInGroup ? "bg-secondary/20" : ""}`}
+                          >
+                            {/* Old GPI - only show on first row of group */}
+                            {isFirstInGroup ? (
+                              <td className="px-4 py-2.5 font-mono text-foreground font-semibold align-top" rowSpan={group.rows.length}>
+                                <div className="flex items-center gap-2">
+                                  <span className={`w-1 h-8 rounded-full ${cfg.bg}`} />
+                                  {group.oldGpi}
+                                </div>
+                                <p className="text-[10px] text-muted-foreground font-sans font-normal mt-1">
+                                  {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} moving
+                                </p>
+                                <button
+                                  onClick={() => toggleMappingRowExpand(rowKey)}
+                                  className="mt-1.5 text-[10px] text-[#0C55B8] hover:underline flex items-center gap-1"
+                                >
+                                  <ChevronDown className={`h-3 w-3 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                                  {isExpanded ? "Hide" : "View"} NDC details
+                                </button>
+                              </td>
+                            ) : null}
+                            <td className={`px-4 py-2.5 font-mono font-medium ${rowCfg.color}`}>{row.newGpi}</td>
+                            <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
+                            <td className="px-4 py-2.5">
+                              <Badge className={`${rowCfg.badgeBg} ${rowCfg.color} font-semibold text-xs`}>
+                                {row.changeType}
+                              </Badge>
+                            </td>
+                            <td className="px-4 py-2.5 text-muted-foreground text-xs max-w-[220px]">{row.notes}</td>
+                          </tr>
+                        )
+                      })}
+                      {/* Expanded NDC Details Row */}
+                      {isExpanded && (
+                        <tr className="border-b-2 border-border bg-slate-50">
+                          <td colSpan={5} className="px-4 py-4">
+                            <div className="grid grid-cols-3 gap-4">
+                              {/* NDCs Moving (from change file) */}
+                              <div className="border border-[#F59E0B]/30 rounded-lg p-3 bg-[#F59E0B]/5">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <ArrowRight className="h-4 w-4 text-[#F59E0B]" />
+                                  <span className="text-xs font-semibold text-[#F59E0B]">NDCs Moving</span>
+                                  <Badge variant="outline" className="ml-auto text-[9px] border-[#F59E0B]/40 text-[#F59E0B]">
+                                    {movingNdcs.length}
+                                  </Badge>
+                                </div>
+                                <div className="space-y-0.5 max-h-28 overflow-y-auto">
+                                  {movingNdcs.map((ndc) => (
+                                    <div key={ndc} className="font-mono text-[11px] text-foreground">{ndc}</div>
+                                  ))}
+                                </div>
+                              </div>
+                              
+                              {/* NDCs Remaining on Old GPI */}
+                              <div className="border border-muted-foreground/20 rounded-lg p-3 bg-secondary/30">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <span className="h-3 w-3 rounded-full bg-muted-foreground/40" />
+                                  <span className="text-xs font-semibold text-muted-foreground">Remaining on Old GPI</span>
+                                  <Badge variant="outline" className="ml-auto text-[9px]">
+                                    {remainingOldNdcs.length}
+                                  </Badge>
+                                </div>
+                                <div className="space-y-0.5 max-h-28 overflow-y-auto">
+                                  {remainingOldNdcs.length > 0 ? (
+                                    remainingOldNdcs.map((ndc) => (
+                                      <div key={ndc} className="font-mono text-[11px] text-muted-foreground">{ndc}</div>
+                                    ))
+                                  ) : (
+                                    <p className="text-[10px] text-muted-foreground italic">No NDCs remaining (GPI will be empty)</p>
+                                  )}
+                                </div>
+                              </div>
+                              
+                              {/* Existing NDCs on New GPI(s) */}
+                              <div className="border border-[#0C55B8]/30 rounded-lg p-3 bg-[#0C55B8]/5">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <span className="h-3 w-3 rounded-full bg-[#0C55B8]" />
+                                  <span className="text-xs font-semibold text-[#0C55B8]">Existing on New GPI(s)</span>
+                                </div>
+                                <div className="space-y-2 max-h-28 overflow-y-auto">
+                                  {uniqueNewGpis.map((newGpi) => {
+                                    const existingNewNdcs = EXISTING_NDCS_BY_GPI[newGpi] || []
+                                    return (
+                                      <div key={newGpi}>
+                                        <div className="flex items-center gap-1.5 mb-0.5">
+                                          <span className="font-mono text-[10px] text-[#0C55B8]">{newGpi}</span>
+                                          <Badge variant="outline" className="text-[8px] px-1 py-0 border-[#0C55B8]/40 text-[#0C55B8]">
+                                            {existingNewNdcs.length}
+                                          </Badge>
+                                        </div>
+                                        {existingNewNdcs.length > 0 ? (
+                                          existingNewNdcs.map((ndc) => (
+                                            <div key={ndc} className="font-mono text-[11px] text-foreground/70 pl-2">{ndc}</div>
+                                          ))
+                                        ) : (
+                                          <p className="text-[10px] text-muted-foreground italic pl-2">New GPI (no existing NDCs)</p>
+                                        )}
+                                      </div>
+                                    )
+                                  })}
+                                </div>
+                              </div>
                             </div>
-                            <p className="text-[10px] text-muted-foreground font-sans font-normal mt-1">
-                              {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""}
-                            </p>
                           </td>
-                        ) : null}
-                        <td className={`px-4 py-2.5 font-mono font-medium ${rowCfg.color}`}>{row.newGpi}</td>
-                        <td className="px-4 py-2.5 font-mono text-foreground">{row.ndc}</td>
-                        <td className="px-4 py-2.5">
-                          <Badge className={`${rowCfg.badgeBg} ${rowCfg.color} font-semibold text-xs`}>
-                            {row.changeType}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-2.5 text-muted-foreground text-xs max-w-[220px]">{row.notes}</td>
-                      </tr>
-                    )
-                  })
+                        </tr>
+                      )}
+                    </Fragment>
+                  )
                 })}
                 {filteredData.length === 0 && (
                   <tr>
