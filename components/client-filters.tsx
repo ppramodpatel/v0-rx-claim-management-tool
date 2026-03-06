@@ -7,8 +7,17 @@ import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
 
-import { X, Search, Save, Users, FileText, DollarSign, Trash2, ClipboardList, ListFilter, Shield } from "lucide-react"
+import { X, Search, Save, Users, FileText, DollarSign, Trash2, ClipboardList, ListFilter, Shield, Plus } from "lucide-react"
 import { toast } from "sonner"
 
 const TEAM_OPTIONS = [
@@ -66,10 +75,20 @@ const DRUG_LISTS = [
   { name: "Value-Based Formulary", owner: "Client Owned" as const, active: false },
 ]
 
-const SAVED_FILTERS = [
-  { id: "1", name: "Major Commercial Clients", description: "UHC, Aetna, BCBS with Commercial + Medicare formularies", filterCount: 5 },
-  { id: "2", name: "Medicare Only", description: "All carriers, Medicare Part D Standard list only", filterCount: 2 },
-  { id: "3", name: "Specialty Focus", description: "All carriers, Specialty Pharmacy + Mail Order lists", filterCount: 3 },
+interface SavedFilter {
+  id: string
+  name: string
+  description: string
+  teams: string[]
+  carriers: string[]
+  clients: string[]
+  lists: string[]
+}
+
+const INITIAL_SAVED_FILTERS: SavedFilter[] = [
+  { id: "1", name: "Major Commercial Clients", description: "UHC, Aetna, BCBS with Commercial + Medicare formularies", teams: ["Commercial", "Medicare Part D"], carriers: ["UnitedHealthcare (UHC)", "Aetna", "Blue Cross Blue Shield (BCBS)"], clients: [], lists: ["Commercial Formulary", "Medicare Part D Standard"] },
+  { id: "2", name: "Medicare Only", description: "All carriers, Medicare Part D Standard list only", teams: ["Medicare Part D"], carriers: [], clients: [], lists: ["Medicare Part D Standard"] },
+  { id: "3", name: "Specialty Focus", description: "All carriers, Specialty Pharmacy + Mail Order lists", teams: ["Specialty Pharmacy", "Mail Order"], carriers: [], clients: [], lists: ["Specialty Pharmacy", "Mail Order"] },
 ]
 
 export function ClientFilters() {
@@ -85,7 +104,50 @@ export function ClientFilters() {
   const [excludeInactiveClients, setExcludeInactiveClients] = useState(true)
   const [excludeInactiveLists, setExcludeInactiveLists] = useState(false)
   
+  // Saved filters state
+  const [savedFilters, setSavedFilters] = useState<SavedFilter[]>(INITIAL_SAVED_FILTERS)
+  const [showSaveDialog, setShowSaveDialog] = useState(false)
+  const [newFilterName, setNewFilterName] = useState("")
+  const [newFilterDescription, setNewFilterDescription] = useState("")
+  
   const filteredTeams = TEAM_OPTIONS.filter((t) => t.toLowerCase().includes(teamSearch.toLowerCase()))
+  
+  const handleSaveFilter = () => {
+    if (!newFilterName.trim()) {
+      toast.error("Please enter a filter name")
+      return
+    }
+    
+    const newFilter: SavedFilter = {
+      id: Date.now().toString(),
+      name: newFilterName.trim(),
+      description: newFilterDescription.trim() || `${selectedTeams.length} teams, ${selectedCarriers.length} carriers, ${selectedClients.length} clients, ${selectedLists.length} lists`,
+      teams: [...selectedTeams],
+      carriers: [...selectedCarriers],
+      clients: [...selectedClients],
+      lists: [...selectedLists],
+    }
+    
+    setSavedFilters((prev) => [...prev, newFilter])
+    setShowSaveDialog(false)
+    setNewFilterName("")
+    setNewFilterDescription("")
+    toast.success(`Filter "${newFilter.name}" saved successfully`)
+  }
+  
+  const handleDeleteFilter = (filterId: string) => {
+    const filter = savedFilters.find((f) => f.id === filterId)
+    setSavedFilters((prev) => prev.filter((f) => f.id !== filterId))
+    toast.success(`Filter "${filter?.name}" deleted`)
+  }
+  
+  const handleApplyFilter = (filter: SavedFilter) => {
+    setSelectedTeams(filter.teams)
+    setSelectedCarriers(filter.carriers)
+    setSelectedClients(filter.clients)
+    setSelectedLists(filter.lists)
+    toast.success(`Applied filter "${filter.name}"`)
+  }
 
   const toggleItem = (item: string, selected: string[], setSelected: React.Dispatch<React.SetStateAction<string[]>>) => {
     setSelected((prev) =>
@@ -439,37 +501,134 @@ export function ClientFilters() {
       {/* Saved Filter Sets */}
       <Card>
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-semibold">Saved Filter Sets</CardTitle>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <CardTitle className="text-sm font-semibold">Saved Filter Sets ({savedFilters.length})</CardTitle>
             <Button
               size="sm"
-              className="bg-[#002677] text-white hover:bg-[#001B5E] text-xs"
-              onClick={() => toast.success("Filters saved")}
+              className="bg-[#002677] text-white hover:bg-[#001B5E] text-xs w-full sm:w-auto"
+              onClick={() => setShowSaveDialog(true)}
+              disabled={allFilters.length === 0}
             >
-              <Save className="mr-1.5 h-3.5 w-3.5" /> Save Current Filters
+              <Plus className="mr-1.5 h-3.5 w-3.5" /> Save Current Filters
             </Button>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {SAVED_FILTERS.map((filter) => (
-              <div key={filter.id} className="rounded-lg border border-border p-4 hover:shadow-sm transition-shadow">
-                <h3 className="text-sm font-semibold text-foreground">{filter.name}</h3>
-                <p className="text-xs text-muted-foreground mt-1">{filter.description}</p>
-                <p className="text-xs text-muted-foreground mt-1">{filter.filterCount} filters</p>
-                <div className="mt-3 flex gap-2">
-                  <Button size="sm" className="bg-[#002677] text-white hover:bg-[#001B5E] text-xs">
-                    Apply
-                  </Button>
-                  <Button size="sm" variant="ghost" className="h-8 w-8 p-0">
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
+          {savedFilters.length === 0 ? (
+            <div className="text-center py-8 border border-dashed border-border rounded-lg">
+              <Save className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+              <p className="text-sm text-muted-foreground">No saved filter sets</p>
+              <p className="text-xs text-muted-foreground mt-1">Apply filters and save them for quick access</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {savedFilters.map((filter) => {
+                const filterCount = filter.teams.length + filter.carriers.length + filter.clients.length + filter.lists.length
+                return (
+                  <div key={filter.id} className="rounded-lg border border-border p-4 hover:shadow-sm transition-shadow hover:border-[#0C55B8]/30">
+                    <h3 className="text-sm font-semibold text-foreground">{filter.name}</h3>
+                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{filter.description}</p>
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {filter.teams.length > 0 && (
+                        <Badge variant="outline" className="text-[9px] px-1.5 py-0">{filter.teams.length} teams</Badge>
+                      )}
+                      {filter.carriers.length > 0 && (
+                        <Badge variant="outline" className="text-[9px] px-1.5 py-0">{filter.carriers.length} carriers</Badge>
+                      )}
+                      {filter.clients.length > 0 && (
+                        <Badge variant="outline" className="text-[9px] px-1.5 py-0">{filter.clients.length} clients</Badge>
+                      )}
+                      {filter.lists.length > 0 && (
+                        <Badge variant="outline" className="text-[9px] px-1.5 py-0">{filter.lists.length} lists</Badge>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-[#0C55B8] mt-2 font-medium">{filterCount} total filters</p>
+                    <div className="mt-3 flex gap-2">
+                      <Button 
+                        size="sm" 
+                        className="bg-[#002677] text-white hover:bg-[#001B5E] text-xs flex-1"
+                        onClick={() => handleApplyFilter(filter)}
+                      >
+                        Apply
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-8 w-8 p-0 text-muted-foreground hover:text-red-500 hover:bg-red-50"
+                        onClick={() => handleDeleteFilter(filter.id)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </CardContent>
       </Card>
+      
+      {/* Save Filter Dialog */}
+      <Dialog open={showSaveDialog} onOpenChange={setShowSaveDialog}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Save Filter Set</DialogTitle>
+            <DialogDescription>
+              Save your current filter selection for quick access later.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="filter-name">Filter Name *</Label>
+              <Input
+                id="filter-name"
+                placeholder="e.g., Commercial Medicare Q1"
+                value={newFilterName}
+                onChange={(e) => setNewFilterName(e.target.value)}
+                className="h-9"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="filter-description">Description (optional)</Label>
+              <Input
+                id="filter-description"
+                placeholder="Brief description of this filter set"
+                value={newFilterDescription}
+                onChange={(e) => setNewFilterDescription(e.target.value)}
+                className="h-9"
+              />
+            </div>
+            <div className="rounded-md bg-secondary/50 border border-border p-3">
+              <p className="text-xs font-medium text-foreground mb-2">Current Selection:</p>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedTeams.length > 0 && (
+                  <Badge variant="outline" className="text-[10px]">{selectedTeams.length} Teams</Badge>
+                )}
+                {selectedCarriers.length > 0 && (
+                  <Badge variant="outline" className="text-[10px]">{selectedCarriers.length} Carriers</Badge>
+                )}
+                {selectedClients.length > 0 && (
+                  <Badge variant="outline" className="text-[10px]">{selectedClients.length} Clients</Badge>
+                )}
+                {selectedLists.length > 0 && (
+                  <Badge variant="outline" className="text-[10px]">{selectedLists.length} Lists</Badge>
+                )}
+              </div>
+            </div>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setShowSaveDialog(false)}>
+              Cancel
+            </Button>
+            <Button 
+              className="bg-[#002677] text-white hover:bg-[#001B5E]"
+              onClick={handleSaveFilter}
+            >
+              <Save className="mr-1.5 h-4 w-4" /> Save Filter
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
