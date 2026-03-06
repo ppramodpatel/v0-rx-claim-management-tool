@@ -55,10 +55,18 @@ type NdcMapping = {
   { ndc: "00065915073", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split", notes: "Route of administration change" },
   { ndc: "00065915272", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split", notes: "Route of administration change" },
   { ndc: "00065915273", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split", notes: "Route of administration change" },
-  // Move scenario: 1-to-1 reclassification
+  // Move scenario: partial move (some NDCs stay on old GPI)
   { ndc: "00093310556", oldGpi: "27100015001510", newGpi: "27100015001520", changeType: "Move", notes: "Subclass update per Medi-Span" },
   { ndc: "00093310605", oldGpi: "27100015001510", newGpi: "27100015001520", changeType: "Move", notes: "Subclass update per Medi-Span" },
-  { ndc: "00093311001", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move", notes: "Therapeutic equivalence revision" },
+  // Complete Move scenario: ALL NDCs moving from old GPI to new GPI (old GPI becomes empty)
+  { ndc: "00093311001", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move", notes: "Complete GPI reclassification - all NDCs moving" },
+  { ndc: "00093311010", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move", notes: "Complete GPI reclassification - all NDCs moving" },
+  { ndc: "00093311020", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move", notes: "Complete GPI reclassification - all NDCs moving" },
+  // Another Complete Move: Drug reformulation causing complete GPI change
+  { ndc: "68462023530", oldGpi: "66100020001005", newGpi: "66100020002010", changeType: "Move", notes: "Complete move - Drug reformulation" },
+  { ndc: "68462023590", oldGpi: "66100020001005", newGpi: "66100020002010", changeType: "Move", notes: "Complete move - Drug reformulation" },
+  { ndc: "68462023630", oldGpi: "66100020001005", newGpi: "66100020002010", changeType: "Move", notes: "Complete move - Drug reformulation" },
+  { ndc: "68462023690", oldGpi: "66100020001005", newGpi: "66100020002010", changeType: "Move", notes: "Complete move - Drug reformulation" },
 ]
 
 // Existing NDCs in system (mock data representing current state before changes)
@@ -69,14 +77,16 @@ const EXISTING_NDCS_BY_GPI: Record<string, string[]> = {
   "38900040002070": ["00517408025", "00517408050", "00517408100"],
   "81200000000900": ["00065903573", "00065904072", "00065904390", "00065904590", "00065914172", "00065914272", "00065915072", "00065915073", "00065915272", "00065915273", "00065916001", "00065916002"],
   "27100015001510": ["00093310556", "00093310605", "00093310710", "00093310801", "00093310901"],
-  "49280030201020": ["00093311001", "00093311010", "00093311020"],
+  "49280030201020": ["00093311001", "00093311010", "00093311020"], // Complete move - ALL will move
+  "66100020001005": ["68462023530", "68462023590", "68462023630", "68462023690"], // Complete move - ALL will move (drug reformulation)
   // New GPIs - NDCs already existing before merge/split/move
   "38000032002040": ["00378201001", "00378201010", "00378201020"], // Already has some NDCs
   "81200000000910": ["00591012001", "00591012010"], // Pre-existing NDCs
   "81200000000920": ["00591013001"], // Pre-existing NDCs
   "81200000000930": [], // Empty - new GPI
   "27100015001520": ["00093320101", "00093320201", "00093320301"], // Pre-existing NDCs
-  "49280030201010": ["00093321001"], // Pre-existing NDCs
+  "49280030201010": ["00093321001"], // Pre-existing NDCs - will receive complete move
+  "66100020002010": ["68462024001", "68462024010"], // Pre-existing NDCs - will receive drug reformulation move
 }
 
 // Helper to compute summary stats from NDC data
