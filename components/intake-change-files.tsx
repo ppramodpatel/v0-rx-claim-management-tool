@@ -36,11 +36,13 @@ type NdcMapping = {
   notes: string
 }
 
-const ndcMappingData: NdcMapping[] = [
+  const ndcMappingData: NdcMapping[] = [
   // Merge scenario: multiple old GPIs -> single new GPI
   { ndc: "00517117101", oldGpi: "38900040002030", newGpi: "38000032002040", changeType: "Merge", notes: "Therapeutic class consolidation" },
   { ndc: "00517117110", oldGpi: "38900040002030", newGpi: "38000032002040", changeType: "Merge", notes: "Therapeutic class consolidation" },
   { ndc: "00517303001", oldGpi: "38900040002060", newGpi: "38000032002040", changeType: "Merge", notes: "Dosage form consolidation" },
+  { ndc: "00517303015", oldGpi: "38900040002060", newGpi: "38000032002040", changeType: "Merge", notes: "Dosage form consolidation" },
+  { ndc: "00517408025", oldGpi: "38900040002070", newGpi: "38000032002040", changeType: "Merge", notes: "Manufacturer consolidation" },
   // Split scenario: single old GPI -> multiple new GPIs
   { ndc: "00065903573", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split", notes: "Therapeutic reclassification" },
   { ndc: "00065904072", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split", notes: "Therapeutic reclassification" },
@@ -711,14 +713,31 @@ function Step3Content({
     })
   }, [filterChangeType, filterOldGpi, filterNewGpi])
 
-  // Group filtered data by Old GPI
+  // Group filtered data: Merge by newGpi (many old -> one new), others by oldGpi
   const groupedData = useMemo(() => {
-    const map = new Map<string, NdcMapping[]>()
-    for (const row of filteredData) {
-      if (!map.has(row.oldGpi)) map.set(row.oldGpi, [])
-      map.get(row.oldGpi)!.push(row)
+    // Separate Merge from other types
+    const mergeRows = filteredData.filter((r) => r.changeType === "Merge")
+    const otherRows = filteredData.filter((r) => r.changeType !== "Merge")
+
+    // Group Merge by newGpi (multiple old GPIs merging to single new GPI)
+    const mergeMap = new Map<string, NdcMapping[]>()
+    for (const row of mergeRows) {
+      if (!mergeMap.has(row.newGpi)) mergeMap.set(row.newGpi, [])
+      mergeMap.get(row.newGpi)!.push(row)
     }
-    return Array.from(map.entries())
+    const mergeGroups: Array<{ type: "merge"; newGpi: string; rows: NdcMapping[] }> = 
+      Array.from(mergeMap.entries()).map(([newGpi, rows]) => ({ type: "merge", newGpi, rows }))
+
+    // Group Split/Move by oldGpi
+    const otherMap = new Map<string, NdcMapping[]>()
+    for (const row of otherRows) {
+      if (!otherMap.has(row.oldGpi)) otherMap.set(row.oldGpi, [])
+      otherMap.get(row.oldGpi)!.push(row)
+    }
+    const otherGroups: Array<{ type: "other"; oldGpi: string; rows: NdcMapping[] }> = 
+      Array.from(otherMap.entries()).map(([oldGpi, rows]) => ({ type: "other", oldGpi, rows }))
+
+    return { mergeGroups, otherGroups }
   }, [filteredData])
 
   const activeFilterCount = [filterChangeType, filterOldGpi, filterNewGpi].filter((f) => f !== "All").length
@@ -933,14 +952,79 @@ function Step3Content({
                 </tr>
               </thead>
               <tbody>
-                {groupedData.map(([oldGpi, rows]) => {
-                  const firstRow = rows[0]
+                {/* Merge Groups - grouped by newGpi (multiple old GPIs -> single new GPI) */}
+                {groupedData.mergeGroups.map((group) => {
+                  const cfg = changeTypeConfig.Merge
+                  const uniqueOldGpis = Array.from(new Set(group.rows.map((r) => r.oldGpi)))
+                  return (
+                    <tr
+                      key={`merge-${group.newGpi}`}
+                      className="border-b-2 border-border hover:bg-muted/30 transition-colors bg-amber-50/30"
+                    >
+                      {/* Old GPIs - multiple values stacked */}
+                      <td className="px-4 py-3 align-top">
+                        <div className="flex items-start gap-2">
+                          <span className={`w-1 h-full min-h-[40px] rounded-full ${cfg.bg} shrink-0`} />
+                          <div className="space-y-1">
+                            {uniqueOldGpis.map((oldGpi, idx) => (
+                              <div key={oldGpi} className="flex items-center gap-1.5">
+                                <span className="font-mono text-foreground font-semibold">{oldGpi}</span>
+                                {idx < uniqueOldGpis.length - 1 && (
+                                  <span className="text-[10px] text-muted-foreground">+</span>
+                                )}
+                              </div>
+                            ))}
+                            <p className="text-[10px] text-muted-foreground font-sans mt-1">
+                              {uniqueOldGpis.length} GPIs merging
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      {/* Single New GPI */}
+                      <td className={`px-4 py-3 font-mono font-semibold ${cfg.color} align-top`}>
+                        <div className="flex items-center gap-2">
+                          <GitMerge className="h-4 w-4 shrink-0" />
+                          {group.newGpi}
+                        </div>
+                        <p className="text-[10px] text-muted-foreground font-sans font-normal mt-1">
+                          Consolidated target
+                        </p>
+                      </td>
+                      {/* Impacted NDCs - show all */}
+                      <td className="px-4 py-3 align-top">
+                        <div className="space-y-0.5">
+                          {group.rows.map((row) => (
+                            <div key={row.ndc} className="font-mono text-foreground text-xs">
+                              {row.ndc}
+                            </div>
+                          ))}
+                        </div>
+                        <p className="text-[10px] text-muted-foreground font-sans mt-1">
+                          {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} affected
+                        </p>
+                      </td>
+                      {/* Change Type */}
+                      <td className="px-4 py-3 align-top">
+                        <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
+                          Merge
+                        </Badge>
+                      </td>
+                      {/* Notes */}
+                      <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
+                        {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
+                      </td>
+                    </tr>
+                  )
+                })}
+
+                {/* Split/Move Groups - grouped by oldGpi */}
+                {groupedData.otherGroups.map((group) => {
+                  const firstRow = group.rows[0]
                   const cfg = changeTypeConfig[firstRow.changeType]
-                  const uniqueNewGpis = Array.from(new Set(rows.map((r) => r.newGpi)))
-                  return rows.map((row, rowIdx) => {
+                  return group.rows.map((row, rowIdx) => {
                     const rowCfg = changeTypeConfig[row.changeType]
                     const isFirstInGroup = rowIdx === 0
-                    const isLastInGroup = rowIdx === rows.length - 1
+                    const isLastInGroup = rowIdx === group.rows.length - 1
                     return (
                       <tr
                         key={`${row.ndc}-${rowIdx}`}
@@ -948,13 +1032,13 @@ function Step3Content({
                       >
                         {/* Old GPI - only show on first row of group */}
                         {isFirstInGroup ? (
-                          <td className="px-4 py-2.5 font-mono text-foreground font-semibold align-top" rowSpan={rows.length}>
+                          <td className="px-4 py-2.5 font-mono text-foreground font-semibold align-top" rowSpan={group.rows.length}>
                             <div className="flex items-center gap-2">
                               <span className={`w-1 h-8 rounded-full ${cfg.bg}`} />
-                              {oldGpi}
+                              {group.oldGpi}
                             </div>
                             <p className="text-[10px] text-muted-foreground font-sans font-normal mt-1">
-                              {rows.length} NDC{rows.length !== 1 ? "s" : ""}
+                              {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""}
                             </p>
                           </td>
                         ) : null}
