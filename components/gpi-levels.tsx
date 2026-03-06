@@ -101,9 +101,14 @@ export function GPILevels() {
   }
 
   const wildcardPattern = useMemo(() => {
-    const lvl = parseInt(defaultWildcardLevel)
-    return GPI_LEVELS.map((g) => (g.level > lvl ? "**" : g.digits)).join("")
-  }, [defaultWildcardLevel])
+    if (oneToOneMapping) {
+      return GPI_LEVELS.map((g) => g.digits).join("") // Full 14-digit, no wildcards
+    }
+    if (hierarchyLevel === 0) {
+      return "XXXXXXXXXXXXXX" // All wildcarded
+    }
+    return GPI_LEVELS.map((g) => (g.level > hierarchyLevel ? "XX" : g.digits)).join("")
+  }, [hierarchyLevel, oneToOneMapping])
 
   const [expandedGPIs, setExpandedGPIs] = useState<string[]>([])
 
@@ -479,7 +484,7 @@ export function GPILevels() {
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Wildcard Level:</span>
-                      <span className="font-semibold text-[#0C55B8]">Level {defaultWildcardLevel}</span>
+                      <span className="font-semibold text-[#0C55B8]">{hierarchyLevel === 0 ? "None" : `Level ${hierarchyLevel}`}</span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Teams:</span>
