@@ -105,8 +105,61 @@ export function GPILevels() {
     return GPI_LEVELS.map((g) => (g.level > lvl ? "**" : g.digits)).join("")
   }, [defaultWildcardLevel])
 
-  const totalNDCs = IMPACTED_GPIS.reduce((sum, g) => sum + g.ndcList.length, 0)
   const [expandedGPIs, setExpandedGPIs] = useState<string[]>([])
+
+  // Group GPIs by wildcard level and combine NDCs
+  const groupedGPIs = useMemo(() => {
+    if (hierarchyLevel === 0) {
+      // No selection - show all GPIs wildcarded
+      return [{
+        wildcardGPI: "XXXXXXXXXXXXXX",
+        description: "All Drug Products",
+        ndcList: IMPACTED_GPIS.flatMap((g) => g.ndcList),
+        originalGPIs: IMPACTED_GPIS.map((g) => g.gpi),
+      }]
+    }
+
+    if (oneToOneMapping || hierarchyLevel === 14) {
+      // One-to-one mapping or full level - no grouping
+      return IMPACTED_GPIS.map((g) => ({
+        wildcardGPI: g.gpi,
+        description: g.description,
+        ndcList: g.ndcList,
+        originalGPIs: [g.gpi],
+      }))
+    }
+
+    // Group by the selected hierarchy level
+    const groups = new Map<string, { descriptions: string[]; ndcList: string[]; originalGPIs: string[] }>()
+
+    IMPACTED_GPIS.forEach((g) => {
+      // Extract prefix based on hierarchy level (level / 2 gives number of digit pairs = digits count)
+      const prefixLength = hierarchyLevel
+      const prefix = g.gpi.substring(0, prefixLength)
+      const wildcardSuffix = "X".repeat(14 - prefixLength)
+      const wildcardGPI = prefix + wildcardSuffix
+
+      if (!groups.has(wildcardGPI)) {
+        groups.set(wildcardGPI, { descriptions: [], ndcList: [], originalGPIs: [] })
+      }
+
+      const group = groups.get(wildcardGPI)!
+      group.descriptions.push(g.description)
+      group.ndcList.push(...g.ndcList)
+      group.originalGPIs.push(g.gpi)
+    })
+
+    return Array.from(groups.entries()).map(([wildcardGPI, data]) => ({
+      wildcardGPI,
+      description: data.descriptions.length > 1
+        ? `${data.descriptions[0]} (+${data.descriptions.length - 1} more)`
+        : data.descriptions[0],
+      ndcList: data.ndcList,
+      originalGPIs: data.originalGPIs,
+    }))
+  }, [hierarchyLevel, oneToOneMapping])
+
+  const totalNDCs = groupedGPIs.reduce((sum, g) => sum + g.ndcList.length, 0)
 
   return (
     <div className="space-y-6">
@@ -440,34 +493,47 @@ export function GPILevels() {
                 )}
               </div>
 
-              {/* Impacted GPIs Table with expandable NDC lists */}
+              {/* Impacted GPIs Table with dynamic wildcarding */}
               <div className="border border-border rounded-md overflow-hidden max-h-[420px] overflow-y-auto">
                 <table className="w-full text-xs">
                   <thead className="sticky top-0 z-10">
                     <tr className="bg-secondary/80 border-b border-border">
                       <th className="text-left px-3 py-2 font-semibold text-muted-foreground w-6"></th>
-                      <th className="text-left px-3 py-2 font-semibold text-muted-foreground">GPI</th>
+                      <th className="text-left px-3 py-2 font-semibold text-muted-foreground">Wildcarded GPI</th>
                       <th className="text-left px-3 py-2 font-semibold text-muted-foreground">Description</th>
                       <th className="text-right px-3 py-2 font-semibold text-muted-foreground">NDCs</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {IMPACTED_GPIS.map((row) => {
-                      const isExpanded = expandedGPIs.includes(row.gpi)
+                    {groupedGPIs.map((row) => {
+                      const isExpanded = expandedGPIs.includes(row.wildcardGPI)
+                      const hasWildcard = row.wildcardGPI.includes("X")
                       return (
-                        <Fragment key={row.gpi}>
+                        <Fragment key={row.wildcardGPI}>
                           <tr
                             className="border-b border-border hover:bg-secondary/30 transition-colors cursor-pointer"
                             onClick={() =>
                               setExpandedGPIs((prev) =>
-                                prev.includes(row.gpi) ? prev.filter((g) => g !== row.gpi) : [...prev, row.gpi]
+                                prev.includes(row.wildcardGPI) ? prev.filter((g) => g !== row.wildcardGPI) : [...prev, row.wildcardGPI]
                               )
                             }
                           >
                             <td className="px-2 py-2.5 text-center">
                               <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${isExpanded ? "rotate-0" : "-rotate-90"}`} />
                             </td>
-                            <td className="px-3 py-2.5 font-mono text-foreground font-medium">{row.gpi}</td>
+                            <td className="px-3 py-2.5 font-mono text-foreground font-medium">
+                              {hasWildcard ? (
+                                <>
+                                  <span>{row.wildcardGPI.replace(/X+$/, "")}</span>
+                                  <span className="text-[#FF612B]">{row.wildcardGPI.match(/X+$/)?.[0] || ""}</span>
+                                </>
+                              ) : (
+                                row.wildcardGPI
+                              )}
+                              {row.originalGPIs.length > 1 && (
+                                <span className="ml-2 text-[10px] text-muted-foreground">({row.originalGPIs.length} GPIs)</span>
+                              )}
+                            </td>
                             <td className="px-3 py-2.5 text-muted-foreground">{row.description}</td>
                             <td className="px-3 py-2.5 text-right">
                               <span className="inline-flex items-center gap-1 rounded-full bg-[#0C55B8]/10 text-[#0C55B8] px-2 py-0.5 text-[10px] font-semibold">
@@ -477,8 +543,19 @@ export function GPILevels() {
                           </tr>
                           {isExpanded && (
                             <tr className="bg-secondary/20">
-                              <td colSpan={4} className="px-4 py-2">
-                                <div className="grid grid-cols-3 gap-x-4 gap-y-1 pl-4">
+                              <td colSpan={4} className="px-4 py-3">
+                                {row.originalGPIs.length > 1 && (
+                                  <div className="mb-2 pb-2 border-b border-border">
+                                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">Matched GPIs:</span>
+                                    <div className="flex flex-wrap gap-1.5 mt-1">
+                                      {row.originalGPIs.map((gpi) => (
+                                        <span key={gpi} className="font-mono text-[10px] bg-secondary px-1.5 py-0.5 rounded text-foreground/80">{gpi}</span>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">NDC List ({row.ndcList.length}):</span>
+                                <div className="grid grid-cols-4 gap-x-3 gap-y-1 mt-1">
                                   {row.ndcList.map((ndc) => (
                                     <span key={ndc} className="font-mono text-[11px] text-foreground/80">{ndc}</span>
                                   ))}
