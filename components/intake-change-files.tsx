@@ -699,6 +699,8 @@ export function IntakeChangeFiles() {
             setPriorCycleFile(null)
             setReviewNotes("")
           }}
+          expandedMappingRows={expandedMappingRows}
+          toggleMappingRowExpand={toggleMappingRowExpand}
         />
       )}
     </div>
@@ -712,11 +714,15 @@ function Step3Content({
   setReviewNotes,
   onBack,
   onReset,
+  expandedMappingRows,
+  toggleMappingRowExpand,
 }: {
   reviewNotes: string
   setReviewNotes: (v: string) => void
   onBack: () => void
   onReset: () => void
+  expandedMappingRows: string[]
+  toggleMappingRowExpand: (rowKey: string) => void
 }) {
   const stats = useMemo(() => computeSummary(ndcMappingData), [])
 
