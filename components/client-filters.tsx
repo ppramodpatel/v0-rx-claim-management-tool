@@ -8,8 +8,24 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 
-import { X, Search, Save, Users, FileText, DollarSign, Trash2, ClipboardList, ListFilter } from "lucide-react"
+import { X, Search, Save, Users, FileText, DollarSign, Trash2, ClipboardList, ListFilter, Shield } from "lucide-react"
 import { toast } from "sonner"
+
+const TEAM_OPTIONS = [
+  "Commercial",
+  "Medicare Part D", 
+  "Medicaid",
+  "Health Exchange",
+  "Specialty Pharmacy",
+  "Mail Order",
+  "Retail Network",
+  "PBM Operations",
+  "Clinical Programs",
+  "Rebate Management",
+  "Formulary Development",
+  "Prior Authorization",
+  "Appeals & Grievances",
+]
 
 const CARRIERS = [
   { name: "UnitedHealthcare (UHC)", active: true },
@@ -57,6 +73,8 @@ const SAVED_FILTERS = [
 ]
 
 export function ClientFilters() {
+  const [selectedTeams, setSelectedTeams] = useState<string[]>(["Commercial", "Medicare Part D"])
+  const [teamSearch, setTeamSearch] = useState("")
   const [selectedCarriers, setSelectedCarriers] = useState<string[]>(["UnitedHealthcare (UHC)", "Aetna"])
   const [selectedClients, setSelectedClients] = useState<string[]>([])
   const [selectedLists, setSelectedLists] = useState<string[]>(["Commercial Formulary", "Medicare Part D Standard"])
@@ -66,6 +84,8 @@ export function ClientFilters() {
   const [excludeInactiveCarriers, setExcludeInactiveCarriers] = useState(true)
   const [excludeInactiveClients, setExcludeInactiveClients] = useState(true)
   const [excludeInactiveLists, setExcludeInactiveLists] = useState(false)
+  
+  const filteredTeams = TEAM_OPTIONS.filter((t) => t.toLowerCase().includes(teamSearch.toLowerCase()))
 
   const toggleItem = (item: string, selected: string[], setSelected: React.Dispatch<React.SetStateAction<string[]>>) => {
     setSelected((prev) =>
@@ -74,6 +94,7 @@ export function ClientFilters() {
   }
 
   const allFilters = [
+    ...selectedTeams.map((t) => ({ type: "Team", value: t })),
     ...selectedCarriers.map((c) => ({ type: "Carrier", value: c.replace(/ \(.*\)/, "") })),
     ...selectedClients.map((c) => ({ type: "Client", value: c })),
     ...selectedLists.map((l) => ({ type: "List", value: l.replace(/ \(.*\)/, "") })),
@@ -97,6 +118,67 @@ export function ClientFilters() {
           Configure multi-select filtering for carriers, clients, and drug lists
         </p>
       </div>
+
+      {/* Team Selection - Full Width */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Shield className="h-5 w-5 text-[#0C55B8]" />
+              <div>
+                <CardTitle className="text-sm font-semibold">Team Selection</CardTitle>
+                <p className="text-xs text-muted-foreground mt-0.5">Select teams to filter configurations</p>
+              </div>
+            </div>
+            <Badge variant="outline" className="text-[10px] font-medium border-[#0C55B8]/30 text-[#0C55B8] bg-[#0C55B8]/5">
+              {selectedTeams.length} of {TEAM_OPTIONS.length} selected
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search teams..."
+                className="pl-9 text-sm h-9"
+                value={teamSearch}
+                onChange={(e) => setTeamSearch(e.target.value)}
+              />
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-xs h-9 px-3"
+              onClick={() => setSelectedTeams([...TEAM_OPTIONS])}
+            >
+              Select All
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-xs h-9 px-3"
+              onClick={() => setSelectedTeams([])}
+            >
+              Clear All
+            </Button>
+          </div>
+          <div className="grid grid-cols-4 gap-x-4 gap-y-1.5 border border-border rounded-md p-3 max-h-40 overflow-y-auto">
+            {filteredTeams.map((team) => (
+              <div key={team} className="flex items-center gap-2.5 py-0.5">
+                <Checkbox
+                  checked={selectedTeams.includes(team)}
+                  onCheckedChange={() => toggleItem(team, selectedTeams, setSelectedTeams)}
+                  id={`team-${team}`}
+                />
+                <label htmlFor={`team-${team}`} className="text-[12px] text-foreground cursor-pointer leading-tight">
+                  {team}
+                </label>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Three Column Filter Panels */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -291,6 +373,7 @@ export function ClientFilters() {
               size="sm"
               className="text-xs text-muted-foreground"
               onClick={() => {
+                setSelectedTeams([])
                 setSelectedCarriers([])
                 setSelectedClients([])
                 setSelectedLists([])
