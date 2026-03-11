@@ -1058,22 +1058,15 @@ export function ReportingCenter() {
                       <SelectTrigger className="mt-1.5">
                         <SelectValue placeholder={application === "all" ? "Select Application first" : availableReportNames.length === 0 ? "No reports available" : "Select Report Name"} />
                       </SelectTrigger>
-                      <SelectContent className="max-w-[400px]">
+                      <SelectContent>
                         {availableReportNames.length > 1 && <SelectItem value="all">All Reports</SelectItem>}
                         {availableReportNames.map((code) => (
-                          <SelectItem key={code} value={code} className="py-2">
-                            <div className="flex flex-col gap-0.5">
-                              <span className="font-medium">{code}</span>
-                              {REPORT_DESCRIPTIONS[code] && (
-                                <span className="text-[10px] text-muted-foreground leading-tight line-clamp-2">{REPORT_DESCRIPTIONS[code]}</span>
-                              )}
-                            </div>
-                          </SelectItem>
+                          <SelectItem key={code} value={code}>{code}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                    {reportName !== "all" && REPORT_DESCRIPTIONS[reportName] && (
-                      <p className="text-[10px] text-muted-foreground mt-1.5 leading-tight">{REPORT_DESCRIPTIONS[reportName]}</p>
+                    {reportName && reportName !== "all" && REPORT_DESCRIPTIONS[reportName] && (
+                      <p className="text-[11px] text-muted-foreground mt-2 leading-relaxed bg-secondary/50 rounded-md p-2 border border-border">{REPORT_DESCRIPTIONS[reportName]}</p>
                     )}
                   </div>
                 </div>
