@@ -59,13 +59,46 @@ const APPLICATION_OPTIONS = [
   "Prior Authorization GPI Lists",
   "Network GPI Lists",
   "DUR User Override Lists",
-  "Multi-Ingredient Compound GPI Lists",
-  "GPI Lists",
+  "Multi-Ingredient Compound List",
+  "GPI Maintenance List",
   "Contingent Therapy Schedule",
   "MAC List",
   "RxInterACT Tables",
   "RxAuth Tables",
 ]
+
+// Report descriptions based on Impact Report Detail documentation
+const REPORT_DESCRIPTIONS: Record<string, string> = {
+  "RCGCD001WU": "Report/Batch Update contains active and termed GPI List that have 'OLD' GPI linked.",
+  "RCGCD002WA": "Report/Batch Update contains active CAG-M Prior Auths that have 'OLD' GPI linked.",
+  "RCGCD002WT": "Report/Batch Update contains termed CAG-M Prior Auths that have 'OLD' GPI linked.",
+  "RCGCD003W": "Report/Batch Update contains active and termed Preferred GPI List that have 'OLD' GPI linked.",
+  "RCGCD006": "MAC List entries to be reviewed and updated manually.",
+  "RCGCD010WU": "Report/Batch Update contains active and termed Prior Authorization GPI List that have 'OLD' GPI linked.",
+  "RCGCD011W": "Report/Batch Update contains active and termed Pharmacy Network GPI List that have 'OLD' GPI linked.",
+  "RCGCD012W": "Report/Batch Update contains active and termed GPI Contraindications Override List that have 'OLD' GPI linked.",
+  "RCGCD013W": "Report/Batch Update contains active and termed DUPRx GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD014W": "Report/Batch Update contains active and termed DDI-DTMS GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD015W": "Report/Batch Update contains active and termed Interacting DDI-DTMS GPI Override List that have 'OLD' GPI linked.",
+  "RCGC1016A": "Report/Batch Update contains active and termed Contingent Therapy Schedule List (Modifier: A) that have 'OLD' GPI linked.",
+  "RCGC1016B": "Report contains active and termed Contingent Therapy Schedule List (Modifier: BLANK) - Records are not replicated. Manual review required.",
+  "RCGC1016E": "Report contains active and termed Contingent Therapy Schedule List (Modifier: other than BLANK, A, N, M, O) - Manual review required.",
+  "RCGC1016M": "Report/Batch Update contains active and termed Contingent Therapy Schedule List (Modifier: M or N) that have 'OLD' GPI linked.",
+  "RCGC1016O": "Report/Batch Update contains active and termed Contingent Therapy Schedule List (Modifier: O) that have 'OLD' GPI linked.",
+  "RCGCD018W": "Report/Batch Update contains active and termed Multi-Ingredient Compound list that have 'OLD' GPI linked.",
+  "RCGCD019W": "Report/Batch Update contains active and termed GPI Maintenance List that have 'OLD' GPI linked.",
+  "RCGCD020W": "Report/Batch Update contains active and termed Multi-Ingredient Compound list that have 'OLD' GPI linked.",
+  "RCGCD021W": "Report/Batch Update contains active and termed THERDOSE GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD022W": "Report/Batch Update contains active and termed Overlap Subgroup List that have 'OLD' GPI linked.",
+  "RCGCD023W": "Report/Batch Update contains active and termed CDSAFETY Override List with Interacting GPI that have 'OLD' GPI linked.",
+  "RCGCD024W": "Report/Batch Update contains active and termed CDSAFETY Override Detail that have 'OLD' GPI linked.",
+  "RCGCD025W": "Report/Batch Update contains active and termed DIAGCAUT GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD026W": "Report/Batch Update contains active and termed DOSECHEK GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD027W": "Report/Batch Update contains active and termed Diagcaut Override Detail that have 'OLD' GPI linked.",
+  "RCGCD028W": "Report/Batch Update contains active and termed DRUG_AGE GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD029W": "Report/Batch Update contains active and termed DUPTHER GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD030W": "Report/Batch Update contains active and termed DUPTHER Interacting GPI Override List that have 'OLD' GPI linked.",
+}
 
 const REPORT_NAME_MAP: Record<string, string[]> = {
   "Plan GPI Options": ["RCGCD001WU"],
@@ -76,12 +109,12 @@ const REPORT_NAME_MAP: Record<string, string[]> = {
   "Network GPI Lists": [],
   "DUR User Override Lists": [
     "RCGCD012W", "RCGCD013W", "RCGCD014W", "RCGCD015W",
-    "RCGCD020W", "RCGCD021W", "RCGCD022W", "RCGCD023W",
+    "RCGCD021W", "RCGCD022W", "RCGCD023W",
     "RCGCD024W", "RCGCD025W", "RCGCD026W", "RCGCD027W",
     "RCGCD028W", "RCGCD029W", "RCGCD030W",
   ],
-  "Multi-Ingredient Compound GPI Lists": [],
-  "GPI Lists": ["RCGCD019"],
+  "Multi-Ingredient Compound List": ["RCGCD018W", "RCGCD020W"],
+  "GPI Maintenance List": ["RCGCD019W"],
   "Contingent Therapy Schedule": ["RCGC1016A", "RCGC1016B", "RCGC1016E", "RCGC1016M", "RCGC1016O"],
   "MAC List": ["RCGCD006"],
   "RxInterACT Tables": [],
@@ -248,6 +281,51 @@ const REPORT_SCHEMAS: Record<string, { title: string; subtitle: string; columns:
       { key: "existingGpiId", label: "Existing GPI ID", mono: true },
       { key: "gpiName", label: "GPI Name", maxW: "180px" },
       { key: "msc", label: "Price Src", center: true, mono: true },
+      { key: "effectiveDate", label: "Eff. Date", mono: true },
+      { key: "termedDate", label: "Termed Date", mono: true },
+      { key: "sts", label: "Sts", center: true },
+      { key: "newGpiId", label: "New GPI ID", mono: true },
+      { key: "newGpiName", label: "New GPI Name", maxW: "220px" },
+    ],
+  },
+  RCGCD018: {
+    title: "Multi-Ingredient Compound List",
+    subtitle: "MULTI-INGREDIENT COMPOUND ENTRIES THAT MAY BE IMPACTED",
+    columns: [
+      { key: "listName", label: "Compound List Name", mono: true },
+      { key: "existingGpiId", label: "Existing GPI ID", mono: true },
+      { key: "gpiName", label: "GPI Name", maxW: "180px" },
+      { key: "msc", label: "MSC", center: true, mono: true },
+      { key: "effectiveDate", label: "Eff. Date", mono: true },
+      { key: "termedDate", label: "Termed Date", mono: true },
+      { key: "sts", label: "Sts", center: true },
+      { key: "newGpiId", label: "New GPI ID", mono: true },
+      { key: "newGpiName", label: "New GPI Name", maxW: "220px" },
+    ],
+  },
+  RCGCD019W: {
+    title: "GPI Maintenance List",
+    subtitle: "GPI MAINTENANCE LIST ENTRIES THAT MAY BE IMPACTED",
+    columns: [
+      { key: "listName", label: "GPI List Name", mono: true },
+      { key: "existingGpiId", label: "Existing GPI ID", mono: true },
+      { key: "gpiName", label: "GPI Name", maxW: "180px" },
+      { key: "msc", label: "MSC", center: true, mono: true },
+      { key: "effectiveDate", label: "Eff. Date", mono: true },
+      { key: "termedDate", label: "Termed Date", mono: true },
+      { key: "sts", label: "Sts", center: true },
+      { key: "newGpiId", label: "New GPI ID", mono: true },
+      { key: "newGpiName", label: "New GPI Name", maxW: "220px" },
+    ],
+  },
+  RCGCD020: {
+    title: "Multi-Ingredient Compound List",
+    subtitle: "MULTI-INGREDIENT COMPOUND ENTRIES THAT MAY BE IMPACTED",
+    columns: [
+      { key: "listName", label: "Compound List Name", mono: true },
+      { key: "existingGpiId", label: "Existing GPI ID", mono: true },
+      { key: "gpiName", label: "GPI Name", maxW: "180px" },
+      { key: "msc", label: "MSC", center: true, mono: true },
       { key: "effectiveDate", label: "Eff. Date", mono: true },
       { key: "termedDate", label: "Termed Date", mono: true },
       { key: "sts", label: "Sts", center: true },
@@ -980,11 +1058,23 @@ export function ReportingCenter() {
                       <SelectTrigger className="mt-1.5">
                         <SelectValue placeholder={application === "all" ? "Select Application first" : availableReportNames.length === 0 ? "No reports available" : "Select Report Name"} />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="max-w-[400px]">
                         {availableReportNames.length > 1 && <SelectItem value="all">All Reports</SelectItem>}
-                        {availableReportNames.map((code) => (<SelectItem key={code} value={code}>{code}</SelectItem>))}
+                        {availableReportNames.map((code) => (
+                          <SelectItem key={code} value={code} className="py-2">
+                            <div className="flex flex-col gap-0.5">
+                              <span className="font-medium">{code}</span>
+                              {REPORT_DESCRIPTIONS[code] && (
+                                <span className="text-[10px] text-muted-foreground leading-tight line-clamp-2">{REPORT_DESCRIPTIONS[code]}</span>
+                              )}
+                            </div>
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
+                    {reportName !== "all" && REPORT_DESCRIPTIONS[reportName] && (
+                      <p className="text-[10px] text-muted-foreground mt-1.5 leading-tight">{REPORT_DESCRIPTIONS[reportName]}</p>
+                    )}
                   </div>
                 </div>
 
