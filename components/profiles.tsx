@@ -29,8 +29,6 @@ import {
   Edit,
   Copy,
   Trash2,
-  Play,
-  CalendarDays,
   Eye,
   CheckCircle,
   XCircle,
@@ -43,7 +41,7 @@ import {
   ArrowDown,
   X,
 } from "lucide-react"
-import { executionProfiles } from "@/lib/mock-data"
+import { profilesStore, type Profile } from "@/lib/profiles-store"
 import { toast } from "sonner"
 
 // Mock data for saved configurations (from GPI Level & Wildcarding)
@@ -71,31 +69,18 @@ const CONDITIONAL_RULES = [
 // Environment options
 const ENVIRONMENT_OPTIONS = ["Dev", "Test", "Stage", "Production"]
 
-interface Profile {
-  id: string
-  name: string
-  description: string
-  owner: string
-  environments: string[]
-  gpiLevel: string
-  lastRun: string
-  lastRunStatus: "Success" | "Failed"
-  isActive: boolean
-  visibility: string
-  wildcardConfig?: string
-  filterSet?: string
-  rules?: string[]
-}
-
 type SortField = "name" | "owner" | "lastRun" | "status"
 type SortDirection = "asc" | "desc"
 
 export function Profiles() {
   const [searchTerm, setSearchTerm] = useState("")
   const [showCreateDialog, setShowCreateDialog] = useState(false)
+  const [showViewDialog, setShowViewDialog] = useState(false)
+  const [showEditDialog, setShowEditDialog] = useState(false)
+  const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null)
   
-  // Profiles state
-  const [profiles, setProfiles] = useState<Profile[]>(executionProfiles as Profile[])
+  // Profiles state - synced with store
+  const [profiles, setProfiles] = useState<Profile[]>(profilesStore.getProfiles())
   
   // Filter state
   const [filterEnvironment, setFilterEnvironment] = useState<string>("all")
@@ -114,10 +99,29 @@ export function Profiles() {
   const [selectedRules, setSelectedRules] = useState<string[]>([])
   const [selectedEnvironment, setSelectedEnvironment] = useState("")
   
+  // Edit form state
+  const [editName, setEditName] = useState("")
+  const [editDescription, setEditDescription] = useState("")
+  const [editWildcardConfig, setEditWildcardConfig] = useState("")
+  const [editFilterSet, setEditFilterSet] = useState("")
+  const [editRules, setEditRules] = useState<string[]>([])
+  const [editEnvironment, setEditEnvironment] = useState("")
+  
   const toggleRule = (ruleId: string) => {
     setSelectedRules((prev) =>
       prev.includes(ruleId) ? prev.filter((id) => id !== ruleId) : [...prev, ruleId]
     )
+  }
+  
+  const toggleEditRule = (ruleId: string) => {
+    setEditRules((prev) =>
+      prev.includes(ruleId) ? prev.filter((id) => id !== ruleId) : [...prev, ruleId]
+    )
+  }
+  
+  const updateProfiles = (newProfiles: Profile[]) => {
+    setProfiles(newProfiles)
+    profilesStore.setProfiles(newProfiles)
   }
   
   const handleCreateProfile = () => {
@@ -148,7 +152,8 @@ export function Profiles() {
       rules: selectedRules,
     }
     
-    setProfiles(prev => [newProfile, ...prev])
+    const newProfiles = [newProfile, ...profiles]
+    updateProfiles(newProfiles)
     toast.success(`Profile "${profileName}" created successfully`)
     setShowCreateDialog(false)
     resetForm()
@@ -156,14 +161,76 @@ export function Profiles() {
   
   const handleDeleteProfile = (profileId: string) => {
     const profile = profiles.find(p => p.id === profileId)
-    setProfiles(prev => prev.filter(p => p.id !== profileId))
+    const newProfiles = profiles.filter(p => p.id !== profileId)
+    updateProfiles(newProfiles)
     toast.success(`Profile "${profile?.name}" deleted`)
   }
   
   const handleToggleActive = (profileId: string) => {
-    setProfiles(prev => prev.map(p => 
+    const newProfiles = profiles.map(p => 
       p.id === profileId ? { ...p, isActive: !p.isActive } : p
-    ))
+    )
+    updateProfiles(newProfiles)
+  }
+  
+  const handleViewProfile = (profile: Profile) => {
+    setSelectedProfile(profile)
+    setShowViewDialog(true)
+  }
+  
+  const handleOpenEditDialog = (profile: Profile) => {
+    setSelectedProfile(profile)
+    setEditName(profile.name)
+    setEditDescription(profile.description)
+    setEditWildcardConfig(profile.wildcardConfig || "")
+    setEditFilterSet(profile.filterSet || "")
+    setEditRules(profile.rules || [])
+    setEditEnvironment(profile.environments[0] || "")
+    setShowEditDialog(true)
+  }
+  
+  const handleUpdateProfile = () => {
+    if (!selectedProfile) return
+    if (!editName.trim()) {
+      toast.error("Please enter a profile name")
+      return
+    }
+    if (!editEnvironment) {
+      toast.error("Please select an environment")
+      return
+    }
+    
+    const newProfiles = profiles.map(p => 
+      p.id === selectedProfile.id 
+        ? {
+            ...p,
+            name: editName.trim(),
+            description: editDescription.trim() || p.description,
+            environments: [editEnvironment],
+            gpiLevel: editWildcardConfig 
+              ? WILDCARDING_CONFIGS.find(c => c.id === editWildcardConfig)?.name || "Custom"
+              : p.gpiLevel,
+            wildcardConfig: editWildcardConfig,
+            filterSet: editFilterSet,
+            rules: editRules,
+          }
+        : p
+    )
+    updateProfiles(newProfiles)
+    toast.success(`Profile "${editName}" updated successfully`)
+    setShowEditDialog(false)
+    setSelectedProfile(null)
+  }
+  
+  const handleCloneProfile = (profile: Profile) => {
+    const clonedProfile = { 
+      ...profile, 
+      id: Date.now().toString(), 
+      name: `${profile.name} (Copy)` 
+    }
+    const newProfiles = [clonedProfile, ...profiles]
+    updateProfiles(newProfiles)
+    toast.success("Profile cloned")
   }
   
   const resetForm = () => {
@@ -478,24 +545,32 @@ export function Profiles() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex gap-0.5">
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="View">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-7 w-7 p-0 hover:text-[#0C55B8] hover:bg-[#0C55B8]/10" 
+                          title="View"
+                          onClick={() => handleViewProfile(profile)}
+                        >
                           <Eye className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Edit">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-7 w-7 p-0 hover:text-[#007000] hover:bg-[#007000]/10" 
+                          title="Edit"
+                          onClick={() => handleOpenEditDialog(profile)}
+                        >
                           <Edit className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Clone" onClick={() => {
-                          const clonedProfile = { ...profile, id: Date.now().toString(), name: `${profile.name} (Copy)` }
-                          setProfiles(prev => [clonedProfile, ...prev])
-                          toast.success("Profile cloned")
-                        }}>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-7 w-7 p-0" 
+                          title="Clone" 
+                          onClick={() => handleCloneProfile(profile)}
+                        >
                           <Copy className="h-3.5 w-3.5 text-muted-foreground" />
-                        </Button>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Execute Now" onClick={() => toast.success("Execution started")}>
-                          <Play className="h-3.5 w-3.5 text-[#007000]" />
-                        </Button>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Schedule">
-                          <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
                         <Button 
                           variant="ghost" 
@@ -738,6 +813,295 @@ export function Profiles() {
               onClick={handleCreateProfile}
             >
               <Plus className="mr-1.5 h-4 w-4" /> Create Profile
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* View Profile Dialog */}
+      <Dialog open={showViewDialog} onOpenChange={setShowViewDialog}>
+        <DialogContent className="sm:max-w-[550px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Eye className="h-5 w-5 text-[#0C55B8]" />
+              View Execution Profile
+            </DialogTitle>
+            <DialogDescription>
+              Details for {selectedProfile?.name}
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedProfile && (
+            <div className="space-y-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-xs text-muted-foreground">Profile Name</Label>
+                  <p className="text-sm font-medium">{selectedProfile.name}</p>
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground">Owner</Label>
+                  <p className="text-sm font-medium">{selectedProfile.owner}</p>
+                </div>
+              </div>
+              
+              <div>
+                <Label className="text-xs text-muted-foreground">Description</Label>
+                <p className="text-sm">{selectedProfile.description}</p>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-xs text-muted-foreground">Environment</Label>
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {selectedProfile.environments.map((env) => (
+                      <Badge key={env} variant="outline" className={`text-xs ${getEnvironmentColor(env)}`}>
+                        {env}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground">Status</Label>
+                  <div className="mt-1">
+                    <Badge className={selectedProfile.lastRunStatus === "Success" ? "bg-[#E8F5E9] text-[#007000]" : "bg-red-50 text-red-600"}>
+                      {selectedProfile.lastRunStatus}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-xs text-muted-foreground">GPI Configuration</Label>
+                  <p className="text-sm">{selectedProfile.gpiLevel}</p>
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground">Last Run</Label>
+                  <p className="text-sm" suppressHydrationWarning>
+                    {new Date(selectedProfile.lastRun).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                      timeZone: "UTC",
+                    })}
+                  </p>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-xs text-muted-foreground">Active</Label>
+                  <p className="text-sm">{selectedProfile.isActive ? "Yes" : "No"}</p>
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground">Visibility</Label>
+                  <p className="text-sm">{selectedProfile.visibility}</p>
+                </div>
+              </div>
+              
+              {selectedProfile.wildcardConfig && (
+                <div>
+                  <Label className="text-xs text-muted-foreground">Wildcarding Configuration</Label>
+                  <p className="text-sm">{WILDCARDING_CONFIGS.find(c => c.id === selectedProfile.wildcardConfig)?.name || selectedProfile.wildcardConfig}</p>
+                </div>
+              )}
+              
+              {selectedProfile.filterSet && (
+                <div>
+                  <Label className="text-xs text-muted-foreground">Filter Set</Label>
+                  <p className="text-sm">{SAVED_FILTER_SETS.find(f => f.id === selectedProfile.filterSet)?.name || selectedProfile.filterSet}</p>
+                </div>
+              )}
+              
+              {selectedProfile.rules && selectedProfile.rules.length > 0 && (
+                <div>
+                  <Label className="text-xs text-muted-foreground">Conditional Rules</Label>
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {selectedProfile.rules.map(ruleId => {
+                      const rule = CONDITIONAL_RULES.find(r => r.id === ruleId)
+                      return rule ? (
+                        <Badge key={ruleId} variant="outline" className="text-xs">
+                          {rule.name}
+                        </Badge>
+                      ) : null
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowViewDialog(false)}>
+              Close
+            </Button>
+            <Button 
+              className="bg-[#002677] text-white hover:bg-[#001B5E]"
+              onClick={() => {
+                setShowViewDialog(false)
+                if (selectedProfile) handleOpenEditDialog(selectedProfile)
+              }}
+            >
+              <Edit className="mr-1.5 h-4 w-4" /> Edit Profile
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Edit Profile Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="sm:max-w-[650px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Edit className="h-5 w-5 text-[#007000]" />
+              Edit Execution Profile
+            </DialogTitle>
+            <DialogDescription>
+              Update the profile configuration and settings.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="grid gap-5 py-4">
+            {/* Profile Name & Description */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-profile-name">Profile Name *</Label>
+                <Input
+                  id="edit-profile-name"
+                  placeholder="e.g., Q1 Commercial Update"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="h-9"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-profile-desc">Description (optional)</Label>
+                <Input
+                  id="edit-profile-desc"
+                  placeholder="Brief description"
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  className="h-9"
+                />
+              </div>
+            </div>
+            
+            {/* Options Grid - 2x2 on larger screens */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* 1. Wildcarding Configurations */}
+              <div className="space-y-2 border border-border rounded-lg p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Settings2 className="h-4 w-4 text-[#0C55B8] shrink-0" />
+                  <Label className="text-sm font-semibold">Wildcarding Configurations</Label>
+                </div>
+                <Select value={editWildcardConfig} onValueChange={setEditWildcardConfig}>
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Select configuration" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {WILDCARDING_CONFIGS.map((config) => (
+                      <SelectItem key={config.id} value={config.id}>
+                        <span className="text-xs">{config.name} (L{config.hierarchyLevel})</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              {/* 2. Client/List Filters */}
+              <div className="space-y-2 border border-border rounded-lg p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Filter className="h-4 w-4 text-[#F59E0B] shrink-0" />
+                  <Label className="text-sm font-semibold">Client/List Filters</Label>
+                </div>
+                <Select value={editFilterSet} onValueChange={setEditFilterSet}>
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Select filter set" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SAVED_FILTER_SETS.map((filter) => (
+                      <SelectItem key={filter.id} value={filter.id}>
+                        <span className="text-xs">{filter.name}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              {/* 3. Conditional Logic */}
+              <div className="space-y-2 border border-border rounded-lg p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <GitBranch className="h-4 w-4 text-[#007000] shrink-0" />
+                  <Label className="text-sm font-semibold">Conditional Logic</Label>
+                </div>
+                <div className="border border-border rounded-md p-1.5 max-h-24 overflow-y-auto space-y-0.5">
+                  {CONDITIONAL_RULES.filter((r) => r.enabled).map((rule) => (
+                    <div key={rule.id} className="flex items-center gap-1.5 py-0.5 px-1 rounded hover:bg-secondary/50">
+                      <Checkbox
+                        checked={editRules.includes(rule.id)}
+                        onCheckedChange={() => toggleEditRule(rule.id)}
+                        id={`edit-rule-${rule.id}`}
+                        className="h-3.5 w-3.5"
+                      />
+                      <label htmlFor={`edit-rule-${rule.id}`} className="text-[11px] text-foreground cursor-pointer flex-1 truncate">
+                        {rule.name}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              {/* 4. Environment */}
+              <div className="space-y-2 border border-border rounded-lg p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Server className="h-4 w-4 text-red-500 shrink-0" />
+                  <Label className="text-sm font-semibold">Environment *</Label>
+                </div>
+                <Select value={editEnvironment} onValueChange={setEditEnvironment}>
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Select environment" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ENVIRONMENT_OPTIONS.map((env) => (
+                      <SelectItem key={env} value={env}>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              env === "Production"
+                                ? "bg-red-500"
+                                : env === "Stage"
+                                  ? "bg-amber-500"
+                                  : env === "Test"
+                                    ? "bg-blue-500"
+                                    : "bg-gray-400"
+                            }`}
+                          />
+                          <span className="text-xs">{env}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {editEnvironment === "Production" && (
+                  <div className="text-[10px] text-red-500 bg-red-50 rounded p-1.5 border border-red-200">
+                    Warning: Production changes affect live data.
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+              Cancel
+            </Button>
+            <Button 
+              className="bg-[#002677] text-white hover:bg-[#001B5E]"
+              onClick={handleUpdateProfile}
+            >
+              Save Changes
             </Button>
           </DialogFooter>
         </DialogContent>
