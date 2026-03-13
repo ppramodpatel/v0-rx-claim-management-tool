@@ -30,14 +30,7 @@ import {
   OctagonX,
 } from "lucide-react"
 import { toast } from "sonner"
-
-const PROFILES = [
-  { name: "Aetna Q1 2026 Standard", carrier: "Aetna", gpis: 1247, duration: "~5 minutes" },
-  { name: "UnitedHealth Medicare Annual", carrier: "UnitedHealthcare", gpis: 3521, duration: "~12 minutes" },
-  { name: "BCBS Regional Update", carrier: "BCBS", gpis: 892, duration: "~3 minutes" },
-  { name: "Cigna MAC List Sync", carrier: "Cigna", gpis: 1580, duration: "~6 minutes" },
-  { name: "Humana Wildcard Level 8", carrier: "Humana", gpis: 2134, duration: "~8 minutes" },
-]
+import { profilesStore, type Profile } from "@/lib/profiles-store"
 
 const DAYS_OF_WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
@@ -66,7 +59,9 @@ const SCHEDULED_JOBS = [
 ]
 
 export function ExecutionScheduling() {
-  const [selectedProfile, setSelectedProfile] = useState(PROFILES[0].name)
+  const profiles = profilesStore.getProfiles()
+  const activeProfiles = profiles.filter(p => p.isActive)
+  const [selectedProfile, setSelectedProfile] = useState(activeProfiles[0]?.id || "")
   const [executionType, setExecutionType] = useState<"now" | "schedule">("schedule")
   const [frequency, setFrequency] = useState("Weekly")
   const [time, setTime] = useState("02:00")
@@ -89,7 +84,7 @@ export function ExecutionScheduling() {
   const [flagStructural, setFlagStructural] = useState(true)
   const [haltCritical, setHaltCritical] = useState(false)
 
-  const profile = PROFILES.find((p) => p.name === selectedProfile) || PROFILES[0]
+  const profile = activeProfiles.find((p) => p.id === selectedProfile) || activeProfiles[0]
 
   const toggleDay = (day: string) => {
     setSelectedDays((prev) =>
@@ -117,32 +112,53 @@ export function ExecutionScheduling() {
               <CardTitle className="text-base font-semibold">Select Profile</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Select value={selectedProfile} onValueChange={setSelectedProfile}>
-                <SelectTrigger className="h-9">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PROFILES.map((p) => (
-                    <SelectItem key={p.name} value={p.name}>
-                      {p.name} ({p.carrier})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <div className="flex gap-6 text-xs text-muted-foreground pt-1">
-                <div>
-                  <span className="text-muted-foreground">Carriers:</span>{" "}
-                  <span className="font-medium text-foreground">{profile.carrier}</span>
+              {activeProfiles.length === 0 ? (
+                <div className="text-sm text-muted-foreground py-4 text-center border border-dashed border-border rounded-md">
+                  No active profiles available. Create a profile in Execution Profiles tab.
                 </div>
-                <div>
-                  <span className="text-muted-foreground">Estimated GPIs:</span>{" "}
-                  <span className="font-semibold text-foreground">{profile.gpis.toLocaleString()}</span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Estimated Duration:</span>{" "}
-                  <span className="font-medium text-foreground">{profile.duration}</span>
-                </div>
-              </div>
+              ) : (
+                <>
+                  <Select value={selectedProfile} onValueChange={setSelectedProfile}>
+                    <SelectTrigger className="h-9">
+                      <SelectValue placeholder="Select a profile" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {activeProfiles.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          <div className="flex items-center gap-2">
+                            <span>{p.name}</span>
+                            <Badge variant="outline" className="text-[9px] px-1.5 py-0">
+                              {p.environments[0]}
+                            </Badge>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {profile && (
+                    <div className="flex flex-wrap gap-4 text-xs text-muted-foreground pt-1">
+                      <div>
+                        <span className="text-muted-foreground">Environment:</span>{" "}
+                        <span className="font-medium text-foreground">{profile.environments.join(", ")}</span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">GPI Config:</span>{" "}
+                        <span className="font-semibold text-foreground">{profile.gpiLevel}</span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Owner:</span>{" "}
+                        <span className="font-medium text-foreground">{profile.owner}</span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Last Run:</span>{" "}
+                        <span className="font-medium text-foreground" suppressHydrationWarning>
+                          {profile.lastRunStatus === "Success" ? "Success" : "Failed"}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
             </CardContent>
           </Card>
 
@@ -406,10 +422,14 @@ export function ExecutionScheduling() {
             <Button
               className="bg-[#0C55B8] text-white hover:bg-[#0A4A9E] gap-2"
               onClick={() => {
+                if (!profile) {
+                  toast.error("Please select a profile first")
+                  return
+                }
                 toast.success(
                   executionType === "now"
-                    ? `Execution started: ${selectedProfile}`
-                    : `Job scheduled: ${selectedProfile} (${frequency})`
+                    ? `Execution started: ${profile.name}`
+                    : `Job scheduled: ${profile.name} (${frequency})`
                 )
               }}
             >
