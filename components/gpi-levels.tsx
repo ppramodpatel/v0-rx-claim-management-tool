@@ -238,6 +238,16 @@ export function GPILevels() {
 
   // Group GPIs by wildcard level and combine NDCs
   const groupedGPIs = useMemo(() => {
+    // One-to-one mapping takes precedence - show individual GPIs like Level 14
+    if (oneToOneMapping || hierarchyLevel === 14) {
+      return IMPACTED_GPIS.map((g) => ({
+        wildcardGPI: g.gpi,
+        description: g.description,
+        ndcList: g.ndcList,
+        originalGPIs: [g.gpi],
+      }))
+    }
+
     if (hierarchyLevel === 0) {
       // No selection - show all GPIs wildcarded
       return [{
@@ -246,16 +256,6 @@ export function GPILevels() {
         ndcList: IMPACTED_GPIS.flatMap((g) => g.ndcList),
         originalGPIs: IMPACTED_GPIS.map((g) => g.gpi),
       }]
-    }
-
-    if (oneToOneMapping || hierarchyLevel === 14) {
-      // One-to-one mapping or full level - no grouping
-      return IMPACTED_GPIS.map((g) => ({
-        wildcardGPI: g.gpi,
-        description: g.description,
-        ndcList: g.ndcList,
-        originalGPIs: [g.gpi],
-      }))
     }
 
     // Group by the selected hierarchy level
