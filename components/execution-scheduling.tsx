@@ -13,6 +13,14 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
   Play,
   CalendarDays,
   Clock,
@@ -28,6 +36,7 @@ import {
   Bell,
   Flag,
   OctagonX,
+  CheckCircle,
 } from "lucide-react"
 import { toast } from "sonner"
 import { profilesStore, type Profile } from "@/lib/profiles-store"
@@ -58,6 +67,20 @@ const SCHEDULED_JOBS = [
   },
 ]
 
+// Mock pre-flight data based on profile
+const getPreFlightData = (profile: Profile | undefined) => {
+  if (!profile) return null
+  return {
+    estimatedGPIs: Math.floor(Math.random() * 2000) + 500,
+    gpiLevels: "8, 10, 14",
+    wildcardLevel: profile.gpiLevel || "Level 8",
+    carriers: profile.environments[0] === "Production" ? "All Carriers" : "Aetna, BCBS",
+    conditionalRules: profile.rules?.length || 5,
+    excludedGPIs: Math.floor(Math.random() * 30) + 10,
+    excludeReason: "Due to international classification and client opt-outs",
+  }
+}
+
 export function ExecutionScheduling() {
   const profiles = profilesStore.getProfiles()
   const activeProfiles = profiles.filter(p => p.isActive)
@@ -67,6 +90,10 @@ export function ExecutionScheduling() {
   const [time, setTime] = useState("02:00")
   const [selectedDays, setSelectedDays] = useState<string[]>(["Mon"])
   const [dayOfMonth, setDayOfMonth] = useState("1")
+  
+  // Pre-Flight Summary Dialog
+  const [showPreFlightDialog, setShowPreFlightDialog] = useState(false)
+  const [preFlightData, setPreFlightData] = useState<ReturnType<typeof getPreFlightData>>(null)
 
   // Execution Options
   const [generateAudit, setGenerateAudit] = useState(true)
@@ -426,11 +453,9 @@ export function ExecutionScheduling() {
                   toast.error("Please select a profile first")
                   return
                 }
-                toast.success(
-                  executionType === "now"
-                    ? `Execution started: ${profile.name}`
-                    : `Job scheduled: ${profile.name} (${frequency})`
-                )
+                // Show Pre-Flight Summary
+                setPreFlightData(getPreFlightData(profile))
+                setShowPreFlightDialog(true)
               }}
             >
               <CalendarDays className="h-4 w-4" />
@@ -500,6 +525,114 @@ export function ExecutionScheduling() {
           </Card>
         </div>
       </div>
+      
+      {/* Pre-Flight Summary Dialog */}
+      <Dialog open={showPreFlightDialog} onOpenChange={setShowPreFlightDialog}>
+        <DialogContent className="sm:max-w-[520px]">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">Pre-Flight Summary</DialogTitle>
+            <DialogDescription>
+              Review execution details before proceeding
+            </DialogDescription>
+          </DialogHeader>
+          
+          {profile && preFlightData && (
+            <div className="space-y-4 py-2">
+              {/* Profile Info Box */}
+              <div className="rounded-lg border-2 border-[#0C55B8]/30 bg-[#0C55B8]/5 p-4">
+                <div className="flex items-start gap-3">
+                  <CheckCircle className="h-5 w-5 text-[#0C55B8] mt-0.5 shrink-0" />
+                  <div>
+                    <p className="font-semibold text-foreground">Profile: {profile.name}</p>
+                    <p className="text-sm text-[#0C55B8]">
+                      Estimated {preFlightData.estimatedGPIs.toLocaleString()} GPIs to process
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Details Grid */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground mb-1">GPI Levels</p>
+                  <p className="font-semibold text-foreground">{preFlightData.gpiLevels}</p>
+                </div>
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground mb-1">Wildcard Level</p>
+                  <p className="font-semibold text-foreground">{preFlightData.wildcardLevel}</p>
+                </div>
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground mb-1">Carriers</p>
+                  <p className="font-semibold text-foreground">{preFlightData.carriers}</p>
+                </div>
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground mb-1">Conditional Rules</p>
+                  <p className="font-semibold text-foreground">{preFlightData.conditionalRules} active</p>
+                </div>
+              </div>
+              
+              {/* Warning Box */}
+              <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" />
+                  <div>
+                    <p className="font-semibold text-amber-700">
+                      {preFlightData.excludedGPIs} GPIs will be excluded
+                    </p>
+                    <p className="text-sm text-amber-600">
+                      {preFlightData.excludeReason}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Execution Options Summary */}
+              <div className="flex flex-wrap gap-2 text-xs">
+                {generateAudit && (
+                  <Badge variant="outline" className="bg-[#E8F5E9] text-[#007000] border-[#007000]/20">
+                    Audit Report
+                  </Badge>
+                )}
+                {sendEmail && (
+                  <Badge variant="outline" className="bg-[#E8F5E9] text-[#007000] border-[#007000]/20">
+                    Email Notification
+                  </Badge>
+                )}
+                {dryRun && (
+                  <Badge variant="outline" className="bg-amber-50 text-amber-600 border-amber-200">
+                    Dry Run Mode
+                  </Badge>
+                )}
+                {preventDisruptive && (
+                  <Badge variant="outline" className="bg-[#0C55B8]/10 text-[#0C55B8] border-[#0C55B8]/20">
+                    Disruptive Protection
+                  </Badge>
+                )}
+              </div>
+            </div>
+          )}
+          
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setShowPreFlightDialog(false)}>
+              Cancel
+            </Button>
+            <Button 
+              className="bg-[#0C55B8] text-white hover:bg-[#0A4A9E] gap-2"
+              onClick={() => {
+                setShowPreFlightDialog(false)
+                toast.success(
+                  executionType === "now"
+                    ? `Execution started: ${profile?.name}`
+                    : `Job scheduled: ${profile?.name} (${frequency})`
+                )
+              }}
+            >
+              <Play className="h-4 w-4" />
+              Execute Job
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
