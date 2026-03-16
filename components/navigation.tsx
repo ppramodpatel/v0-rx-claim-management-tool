@@ -21,6 +21,8 @@ import {
   DollarSign,
   Activity,
   ChevronDown,
+  FileDown,
+  HelpCircle,
 } from "lucide-react"
 
 interface NavGroup {
@@ -209,6 +211,26 @@ export function Navigation({ activeSection, onNavigate }: NavigationProps) {
             </div>
           )
         })}
+      </div>
+
+      {/* Documentation Download */}
+      <div className="border-t border-white/15 px-3 py-2">
+        <a
+          href="/RxCLAIM-Documentation.html"
+          download="RxCLAIM-GPI-Management-Documentation.html"
+          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[12px] text-white/55 hover:bg-white/8 hover:text-white transition-colors"
+        >
+          <FileDown className="h-4 w-4 shrink-0" />
+          <span>Download Documentation</span>
+        </a>
+        <a
+          href="/RxCLAIM-GPI-Reclassification-Management-Documentation.md"
+          download
+          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[12px] text-white/55 hover:bg-white/8 hover:text-white transition-colors"
+        >
+          <HelpCircle className="h-4 w-4 shrink-0" />
+          <span>Documentation (Markdown)</span>
+        </a>
       </div>
 
       {/* Footer */}

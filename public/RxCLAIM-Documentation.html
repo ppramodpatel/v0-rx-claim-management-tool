@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RxCLAIM GPI Reclassification Management - Business Documentation</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6; 
+      color: #1a1a2e; 
+      background: #f8fafc;
+    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+    
+    .header { 
+      background: linear-gradient(135deg, #002677 0%, #0C55B8 100%);
+      color: white; 
+      padding: 60px 40px; 
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .header h1 { font-size: 2.5rem; margin-bottom: 10px; font-weight: 700; }
+    .header p { font-size: 1.1rem; opacity: 0.9; }
+    .header .version { 
+      margin-top: 20px; 
+      display: inline-block; 
+      background: rgba(255,255,255,0.15); 
+      padding: 8px 16px; 
+      border-radius: 20px; 
+      font-size: 0.85rem;
+    }
+    
+    .toc { 
+      background: white; 
+      border-radius: 12px; 
+      padding: 30px; 
+      margin-bottom: 40px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .toc h2 { color: #002677; margin-bottom: 20px; font-size: 1.3rem; }
+    .toc ul { list-style: none; columns: 2; column-gap: 40px; }
+    .toc li { padding: 8px 0; border-bottom: 1px solid #e5e7eb; }
+    .toc a { color: #0C55B8; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    
+    .section { 
+      background: white; 
+      border-radius: 12px; 
+      padding: 40px; 
+      margin-bottom: 30px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .section h2 { 
+      color: #002677; 
+      font-size: 1.5rem; 
+      margin-bottom: 10px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #0C55B8;
+    }
+    .section h3 { color: #1a1a2e; font-size: 1.1rem; margin: 25px 0 10px 0; }
+    .section p { margin-bottom: 15px; color: #4a5568; }
+    
+    .purpose { 
+      background: #EFF6FF; 
+      border-left: 4px solid #0C55B8; 
+      padding: 15px 20px; 
+      margin: 20px 0;
+      border-radius: 0 8px 8px 0;
+    }
+    .purpose strong { color: #002677; }
+    
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      margin: 20px 0;
+      font-size: 0.9rem;
+    }
+    th { 
+      background: #002677; 
+      color: white; 
+      padding: 12px 15px; 
+      text-align: left; 
+      font-weight: 600;
+    }
+    td { 
+      padding: 12px 15px; 
+      border-bottom: 1px solid #e5e7eb; 
+    }
+    tr:nth-child(even) { background: #f8fafc; }
+    tr:hover { background: #EFF6FF; }
+    
+    .feature-list { 
+      list-style: none; 
+      padding: 0; 
+    }
+    .feature-list li { 
+      padding: 10px 0 10px 30px; 
+      position: relative;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .feature-list li:before { 
+      content: "✓"; 
+      position: absolute; 
+      left: 0; 
+      color: #007000; 
+      font-weight: bold;
+    }
+    
+    .badge { 
+      display: inline-block; 
+      padding: 4px 12px; 
+      border-radius: 20px; 
+      font-size: 0.75rem; 
+      font-weight: 600;
+      margin: 2px;
+    }
+    .badge-blue { background: #EFF6FF; color: #0C55B8; }
+    .badge-green { background: #E8F5E9; color: #007000; }
+    .badge-orange { background: #FFF7ED; color: #C2410C; }
+    .badge-red { background: #FEF2F2; color: #DC2626; }
+    
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 20px 0; }
+    .grid-item { 
+      background: #f8fafc; 
+      padding: 20px; 
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+    .grid-item h4 { color: #002677; margin-bottom: 8px; font-size: 0.95rem; }
+    .grid-item p { font-size: 0.85rem; color: #64748b; margin: 0; }
+    
+    .callout { 
+      background: #FFFBEB; 
+      border: 1px solid #FCD34D;
+      border-radius: 8px; 
+      padding: 15px 20px; 
+      margin: 20px 0;
+    }
+    .callout-title { font-weight: 600; color: #92400E; margin-bottom: 5px; }
+    
+    .footer { 
+      text-align: center; 
+      padding: 40px; 
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+    
+    @media print {
+      .header { background: #002677 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .section { break-inside: avoid; box-shadow: none; border: 1px solid #e5e7eb; }
+    }
+    @media (max-width: 768px) {
+      .toc ul { columns: 1; }
+      .header h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>RxCLAIM GPI Reclassification Management</h1>
+  <p>Enterprise Pharmaceutical GPI Reclassification Management System</p>
+  <div class="version">Version 1.0 | March 2026</div>
+</div>
+
+<div class="container">
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#executive-summary">Executive Summary</a></li>
+      <li><a href="#dashboard">1. Dashboard</a></li>
+      <li><a href="#intake">2. Intake & Change Files</a></li>
+      <li><a href="#gpi-levels">3. GPI Level & Wildcarding</a></li>
+      <li><a href="#client-filters">4. Client/List Filters</a></li>
+      <li><a href="#conditional-logic">5. Conditional Logic Builder</a></li>
+      <li><a href="#ndc-impact">6. NDC Impact Analysis</a></li>
+      <li><a href="#manual-override">7. Manual Override</a></li>
+      <li><a href="#reporting">8. Reporting Center</a></li>
+      <li><a href="#profiles">9. Execution Profiles</a></li>
+      <li><a href="#scheduling">10. Execution & Scheduling</a></li>
+      <li><a href="#audit">11. Audit Logs</a></li>
+      <li><a href="#mac-list">12. MAC List Reconciliation</a></li>
+      <li><a href="#cdur">13. CDUR Override Manager</a></li>
+    </ul>
+  </div>
+
+  <div class="section" id="executive-summary">
+    <h2>Executive Summary</h2>
+    <p>The RxCLAIM GPI Reclassification Management Tool is an enterprise-grade pharmaceutical system designed to manage GPI (Generic Product Identifier) reclassifications across multiple carriers, clients, and drug lists.</p>
+    
+    <div class="grid">
+      <div class="grid-item">
+        <h4>Automated Processing</h4>
+        <p>Ingest and process MediSpan GPI change files automatically</p>
+      </div>
+      <div class="grid-item">
+        <h4>Flexible Wildcarding</h4>
+        <p>Configure GPI hierarchy levels (2-14) for precise matching</p>
+      </div>
+      <div class="grid-item">
+        <h4>Multi-Client Support</h4>
+        <p>Filter and apply changes across carriers, clients, and formularies</p>
+      </div>
+      <div class="grid-item">
+        <h4>Impact Analysis</h4>
+        <p>Preview NDC-level impacts before execution</p>
+      </div>
+      <div class="grid-item">
+        <h4>Audit Compliance</h4>
+        <p>Complete audit trail for regulatory requirements</p>
+      </div>
+      <div class="grid-item">
+        <h4>Scheduling</h4>
+        <p>Automated job scheduling for recurring updates</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="dashboard">
+    <h2>1. Dashboard</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> The Dashboard provides a centralized view of system health, recent activity, and key metrics at a glance.
+    </div>
+    
+    <h3>Summary Cards</h3>
+    <div class="grid">
+      <div class="grid-item">
+        <h4>Total GPIs Tracked</h4>
+        <p>Count of all GPIs being monitored across the system</p>
+      </div>
+      <div class="grid-item">
+        <h4>Pending Changes</h4>
+        <p>GPI changes awaiting processing or review</p>
+      </div>
+      <div class="grid-item">
+        <h4>Completed This Week</h4>
+        <p>Successfully processed changes in current week</p>
+      </div>
+      <div class="grid-item">
+        <h4>Active Alerts</h4>
+        <p>Current alerts requiring attention</p>
+      </div>
+    </div>
+    
+    <h3>Key Features</h3>
+    <ul class="feature-list">
+      <li>Real-time activity feed with color-coded status indicators</li>
+      <li>System status indicators (processing queue, sync status)</li>
+      <li>Quick navigation to key sections</li>
+      <li>Recent reports access</li>
+    </ul>
+  </div>
+
+  <div class="section" id="intake">
+    <h2>2. Intake & Change Files</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Manages the ingestion of GPI change files from MediSpan and other sources, tracking the complete lifecycle of each change file.
+    </div>
+    
+    <h3>File Processing Status</h3>
+    <p>
+      <span class="badge badge-blue">Pending</span>
+      <span class="badge badge-orange">Processing</span>
+      <span class="badge badge-green">Completed</span>
+      <span class="badge badge-red">Failed</span>
+    </p>
+    
+    <h3>Change Files Table</h3>
+    <table>
+      <tr><th>Column</th><th>Description</th></tr>
+      <tr><td>File ID</td><td>Unique identifier for each uploaded file</td></tr>
+      <tr><td>File Name</td><td>Original filename with format indicator</td></tr>
+      <tr><td>Upload Date</td><td>Date and time of file upload</td></tr>
+      <tr><td>Total Records</td><td>Number of GPI records in the file</td></tr>
+      <tr><td>Status</td><td>Current processing status</td></tr>
+      <tr><td>Actions</td><td>View details, Process, Archive, Delete</td></tr>
+    </table>
+  </div>
+
+  <div class="section" id="gpi-levels">
+    <h2>3. GPI Level & Wildcarding</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Configures the GPI hierarchy level for matching and determines how specific or broad the reclassification rules should be applied.
+    </div>
+    
+    <h3>GPI Hierarchy Levels</h3>
+    <table>
+      <tr><th>Level</th><th>Digits</th><th>Description</th><th>Example</th></tr>
+      <tr><td>Level 2</td><td>2</td><td>Drug Group</td><td>66 (Cardiovascular)</td></tr>
+      <tr><td>Level 4</td><td>4</td><td>Drug Class</td><td>6610 (Antihypertensives)</td></tr>
+      <tr><td>Level 6</td><td>6</td><td>Drug Subclass</td><td>661000 (Beta Blockers)</td></tr>
+      <tr><td>Level 8</td><td>8</td><td>Drug Name</td><td>66100010 (Metoprolol)</td></tr>
+      <tr><td>Level 10</td><td>10</td><td>Drug Name Extension</td><td>6610001000</td></tr>
+      <tr><td>Level 12</td><td>12</td><td>Dosage Form</td><td>661000100000</td></tr>
+      <tr><td>Level 14</td><td>14</td><td>Strength</td><td>66100010000000</td></tr>
+    </table>
+    
+    <h3>Team Selection Options</h3>
+    <p>
+      <span class="badge badge-blue">Commercial</span>
+      <span class="badge badge-blue">Medicare Part D</span>
+      <span class="badge badge-blue">Medicaid</span>
+      <span class="badge badge-blue">Health Exchange</span>
+      <span class="badge badge-blue">Specialty Pharmacy</span>
+      <span class="badge badge-blue">Mail Order</span>
+      <span class="badge badge-blue">Retail Network</span>
+      <span class="badge badge-blue">PBM Operations</span>
+      <span class="badge badge-blue">Clinical Programs</span>
+      <span class="badge badge-blue">Rebate Management</span>
+      <span class="badge badge-blue">Formulary Development</span>
+      <span class="badge badge-blue">Prior Authorization</span>
+      <span class="badge badge-blue">Appeals & Grievances</span>
+    </p>
+    
+    <h3>Key Features</h3>
+    <ul class="feature-list">
+      <li>One-to-One Mapping toggle for direct GPI matching</li>
+      <li>Real-time preview of impacted GPIs</li>
+      <li>Save and load configurations</li>
+      <li>Expandable NDC details</li>
+    </ul>
+  </div>
+
+  <div class="section" id="client-filters">
+    <h2>4. Client/List Filters</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Filters GPI reclassifications to specific carriers, clients, and drug lists, ensuring changes are applied only where needed.
+    </div>
+    
+    <h3>Available Carriers</h3>
+    <p>
+      <span class="badge badge-blue">Aetna</span>
+      <span class="badge badge-blue">Anthem</span>
+      <span class="badge badge-blue">BCBS</span>
+      <span class="badge badge-blue">Cigna</span>
+      <span class="badge badge-blue">Humana</span>
+      <span class="badge badge-blue">Kaiser Permanente</span>
+      <span class="badge badge-blue">UnitedHealthcare</span>
+    </p>
+    
+    <h3>Key Features</h3>
+    <ul class="feature-list">
+      <li>Multi-select carrier and client filtering</li>
+      <li>Drug list type filtering</li>
+      <li>Team selection for targeted processing</li>
+      <li>Save and share filter sets</li>
+      <li>Visual active filter summary</li>
+    </ul>
+  </div>
+
+  <div class="section" id="conditional-logic">
+    <h2>5. Conditional Logic Builder</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Creates complex business rules that determine when and how GPI reclassifications should be applied based on multiple conditions.
+    </div>
+    
+    <h3>Available Conditions</h3>
+    <table>
+      <tr><th>Field</th><th>Description</th></tr>
+      <tr><td>Team Selection</td><td>Filter by team assignment</td></tr>
+      <tr><td>Exception Type</td><td>International GPIs, Partial GPIs, Name Changes, etc.</td></tr>
+      <tr><td>Client</td><td>Specific client targeting</td></tr>
+      <tr><td>Carrier</td><td>Carrier-based conditions</td></tr>
+      <tr><td>GPI Level</td><td>Hierarchy level matching</td></tr>
+      <tr><td>Drug Name</td><td>Drug name contains/equals</td></tr>
+      <tr><td>Formulary</td><td>Formulary type matching</td></tr>
+      <tr><td>Therapeutic Class</td><td>Drug classification</td></tr>
+      <tr><td>Prior Auth Status</td><td>PA status conditions</td></tr>
+      <tr><td>NDC</td><td>Specific NDC matching</td></tr>
+    </table>
+    
+    <h3>Exception Types</h3>
+    <p>
+      <span class="badge badge-orange">International GPIs</span>
+      <span class="badge badge-orange">Partial GPIs</span>
+      <span class="badge badge-orange">Name Changes</span>
+      <span class="badge badge-orange">Client Opt-Out</span>
+      <span class="badge badge-orange">Discontinued</span>
+      <span class="badge badge-orange">New GPI with Existing Product</span>
+      <span class="badge badge-orange">Reclassification Only</span>
+    </p>
+  </div>
+
+  <div class="section" id="ndc-impact">
+    <h2>6. NDC Impact Analysis</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Provides detailed preview of how GPI reclassifications will affect individual NDCs (National Drug Codes) before execution.
+    </div>
+    
+    <h3>NDC Detail Grid</h3>
+    <table>
+      <tr><th>Column</th><th>Description</th></tr>
+      <tr><td>NDC</td><td>11-digit National Drug Code</td></tr>
+      <tr><td>Drug Name</td><td>Brand/Generic drug name</td></tr>
+      <tr><td>Old GPI</td><td>Current GPI assignment</td></tr>
+      <tr><td>New GPI</td><td>Proposed GPI assignment</td></tr>
+      <tr><td>Change Type</td><td>Add, Update, or Remove</td></tr>
+      <tr><td>Formulary Impact</td><td>Lists affected</td></tr>
+      <tr><td>PA Impact</td><td>Prior auth changes</td></tr>
+      <tr><td>Rebate Impact</td><td>Rebate eligibility changes</td></tr>
+    </table>
+    
+    <h3>Export Options</h3>
+    <ul class="feature-list">
+      <li>Export to Excel (.xlsx)</li>
+      <li>Export to CSV</li>
+      <li>Generate PDF report</li>
+      <li>Send to Review Queue</li>
+    </ul>
+  </div>
+
+  <div class="section" id="manual-override">
+    <h2>7. Manual Override</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Allows authorized users to manually adjust GPI mappings or exclude specific items from automated processing.
+    </div>
+    
+    <h3>Override Types</h3>
+    <table>
+      <tr><th>Type</th><th>Description</th></tr>
+      <tr><td>Exclude from Processing</td><td>Prevents automated updates</td></tr>
+      <tr><td>Include Manually</td><td>Forces inclusion regardless of rules</td></tr>
+      <tr><td>Custom GPI Mapping</td><td>Assigns specific GPI</td></tr>
+      <tr><td>Delay Processing</td><td>Postpones to specific date</td></tr>
+      <tr><td>Permanent Exception</td><td>Never auto-process</td></tr>
+    </table>
+    
+    <h3>Approval Workflow</h3>
+    <ul class="feature-list">
+      <li>Submit for approval</li>
+      <li>Multi-level approval support</li>
+      <li>Approval history tracking</li>
+      <li>Auto-expiration settings</li>
+    </ul>
+  </div>
+
+  <div class="section" id="reporting">
+    <h2>8. Reporting Center</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Centralized reporting hub for generating, viewing, and exporting various impact and status reports.
+    </div>
+    
+    <h3>Application Options</h3>
+    <p>
+      <span class="badge badge-blue">Plan GPI Options</span>
+      <span class="badge badge-blue">Member Prior Authorization</span>
+      <span class="badge badge-blue">Preferred Formulary GPI</span>
+      <span class="badge badge-blue">Prior Authorization GPI Lists</span>
+      <span class="badge badge-blue">Network GPI Lists</span>
+      <span class="badge badge-blue">DUR User Override Lists</span>
+      <span class="badge badge-blue">Multi-Ingredient Compound List</span>
+      <span class="badge badge-blue">GPI Maintenance List</span>
+      <span class="badge badge-blue">Contingent Therapy Schedule</span>
+      <span class="badge badge-blue">MAC List</span>
+    </p>
+    
+    <h3>Report Names</h3>
+    <table>
+      <tr><th>Report Code</th><th>Description</th></tr>
+      <tr><td>RCGCD001WU</td><td>Active and termed GPI List that have 'OLD' GPI linked</td></tr>
+      <tr><td>RCGCD002WA</td><td>Active CAG-M Prior Auths that have 'OLD' GPI linked</td></tr>
+      <tr><td>RCGCD002WT</td><td>Termed CAG-M Prior Auths that have 'OLD' GPI linked</td></tr>
+      <tr><td>RCGCD003W</td><td>Active and termed Preferred GPI List that have 'OLD' GPI linked</td></tr>
+      <tr><td>RCGCD018W</td><td>Active and termed Multi-Ingredient Compound list</td></tr>
+      <tr><td>RCGCD019W</td><td>Active and termed GPI Maintenance List</td></tr>
+      <tr><td>RCGCD020W</td><td>Active and termed Multi-Ingredient Compound list</td></tr>
+    </table>
+  </div>
+
+  <div class="section" id="profiles">
+    <h2>9. Execution Profiles</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Manages reusable execution configurations that combine wildcarding, filters, conditional logic, and environment settings.
+    </div>
+    
+    <h3>Profile Configuration Sections</h3>
+    <div class="grid">
+      <div class="grid-item">
+        <h4>Wildcarding Configurations</h4>
+        <p>Select from saved GPI Level & Wildcarding configurations</p>
+      </div>
+      <div class="grid-item">
+        <h4>Client/List Filters</h4>
+        <p>Select from saved filter sets</p>
+      </div>
+      <div class="grid-item">
+        <h4>Conditional Logic</h4>
+        <p>Multi-select enabled rules from the builder</p>
+      </div>
+      <div class="grid-item">
+        <h4>Environment</h4>
+        <p>Dev, Test, Stage, or Production</p>
+      </div>
+    </div>
+    
+    <h3>Profile Actions</h3>
+    <ul class="feature-list">
+      <li>View - Read-only profile details</li>
+      <li>Edit - Modify profile configuration</li>
+      <li>Clone - Create copy of existing profile</li>
+      <li>Delete - Remove profile with confirmation</li>
+    </ul>
+    
+    <div class="callout">
+      <div class="callout-title">Environment Warning</div>
+      <p>Production environment selection shows a warning indicator to prevent accidental live data changes.</p>
+    </div>
+  </div>
+
+  <div class="section" id="scheduling">
+    <h2>10. Execution & Scheduling</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Manages the execution of profiles either immediately or on a scheduled basis with comprehensive safety controls.
+    </div>
+    
+    <h3>Execution Options</h3>
+    <table>
+      <tr><th>Option</th><th>Description</th></tr>
+      <tr><td>Execute Now</td><td>Run immediately</td></tr>
+      <tr><td>Schedule</td><td>Set up recurring execution</td></tr>
+    </table>
+    
+    <h3>Schedule Frequency</h3>
+    <p>
+      <span class="badge badge-green">Daily</span>
+      <span class="badge badge-green">Weekly</span>
+      <span class="badge badge-green">Monthly</span>
+      <span class="badge badge-green">Quarterly</span>
+    </p>
+    
+    <h3>Safety Settings</h3>
+    <ul class="feature-list">
+      <li>Require Manager Approval for Production</li>
+      <li>Enable Rollback Points</li>
+      <li>Notify Stakeholders on Completion</li>
+      <li>Pause on Critical Errors</li>
+    </ul>
+    
+    <h3>Compliance Settings</h3>
+    <ul class="feature-list">
+      <li>Generate Audit Trail</li>
+      <li>SOX Compliance Logging</li>
+      <li>HIPAA Data Handling</li>
+      <li>Retain Processing Logs (90 days)</li>
+    </ul>
+  </div>
+
+  <div class="section" id="audit">
+    <h2>11. Audit Logs</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Complete audit trail of all system activities for compliance, troubleshooting, and historical reference.
+    </div>
+    
+    <h3>Audit Log Columns</h3>
+    <table>
+      <tr><th>Column</th><th>Description</th></tr>
+      <tr><td>Timestamp</td><td>Date/time of activity</td></tr>
+      <tr><td>User</td><td>User who performed action</td></tr>
+      <tr><td>Action</td><td>Type of action taken</td></tr>
+      <tr><td>Section</td><td>Application section</td></tr>
+      <tr><td>Details</td><td>Activity description</td></tr>
+      <tr><td>Status</td><td>Success/Failure</td></tr>
+      <tr><td>IP Address</td><td>User's IP address</td></tr>
+    </table>
+    
+    <h3>Action Types</h3>
+    <p>
+      <span class="badge badge-blue">Login/Logout</span>
+      <span class="badge badge-green">Profile Created</span>
+      <span class="badge badge-orange">Configuration Changed</span>
+      <span class="badge badge-green">Execution Completed</span>
+      <span class="badge badge-red">Execution Failed</span>
+    </p>
+  </div>
+
+  <div class="section" id="mac-list">
+    <h2>12. MAC List Reconciliation</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Specialized module for reconciling Maximum Allowable Cost (MAC) lists with GPI reclassifications.
+    </div>
+    
+    <h3>Reconciliation Status</h3>
+    <div class="grid">
+      <div class="grid-item">
+        <h4>Items Matched</h4>
+        <p>Successfully reconciled items</p>
+      </div>
+      <div class="grid-item">
+        <h4>Items Unmatched</h4>
+        <p>Items needing attention</p>
+      </div>
+      <div class="grid-item">
+        <h4>Items Requiring Review</h4>
+        <p>Manual review needed</p>
+      </div>
+      <div class="grid-item">
+        <h4>New Items Found</h4>
+        <p>Newly discovered items</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="cdur">
+    <h2>13. CDUR Override Manager</h2>
+    <div class="purpose">
+      <strong>Purpose:</strong> Manages Clinical Drug Utilization Review (CDUR) overrides in conjunction with GPI reclassifications.
+    </div>
+    
+    <h3>Override Categories</h3>
+    <p>
+      <span class="badge badge-orange">GPI Contraindications Override</span>
+      <span class="badge badge-orange">DUPRx GPI Override</span>
+      <span class="badge badge-orange">DDI-DTMS GPI Override</span>
+      <span class="badge badge-orange">Interacting DDI-DTMS GPI Override</span>
+      <span class="badge badge-orange">THERDOSE GPI Override</span>
+      <span class="badge badge-orange">Overlap Subgroup</span>
+      <span class="badge badge-orange">CDSAFETY Override</span>
+      <span class="badge badge-orange">DIAGCAUT GPI Override</span>
+      <span class="badge badge-orange">DOSECHEK GPI Override</span>
+      <span class="badge badge-orange">DRUG_AGE GPI Override</span>
+      <span class="badge badge-orange">DUPTHER GPI Override</span>
+    </p>
+    
+    <h3>Compliance Features</h3>
+    <ul class="feature-list">
+      <li>Clinical justification documentation</li>
+      <li>Approval workflow</li>
+      <li>Audit trail</li>
+      <li>Periodic review reminders</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>Glossary</h2>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>GPI</td><td>Generic Product Identifier - 14-digit hierarchical drug classification system</td></tr>
+      <tr><td>NDC</td><td>National Drug Code - 11-digit unique identifier for drug products</td></tr>
+      <tr><td>MAC</td><td>Maximum Allowable Cost - pricing benchmark for generic drugs</td></tr>
+      <tr><td>CDUR</td><td>Clinical Drug Utilization Review - safety screening programs</td></tr>
+      <tr><td>DDI</td><td>Drug-Drug Interaction</td></tr>
+      <tr><td>DUR</td><td>Drug Utilization Review</td></tr>
+      <tr><td>PA</td><td>Prior Authorization</td></tr>
+      <tr><td>Wildcarding</td><td>Using X characters to match multiple GPIs at a hierarchy level</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>RxCLAIM GPI Reclassification Management Tool - Business Documentation</p>
+  <p>This document is confidential and intended for authorized users only.</p>
+  <p>&copy; 2026 - All Rights Reserved</p>
+</div>
+
+</body>
+</html>
