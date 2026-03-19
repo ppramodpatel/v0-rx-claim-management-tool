@@ -1,6 +1,6 @@
 "use client"
 
-// Intake and Change Files Component - GPI Mapping Management
+// Intake and Change Files Component - GPI Mapping Management v2
 import { useState, useRef, useMemo, useCallback, Fragment } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -26,6 +26,7 @@ import {
   GitBranch,
   GitMerge,
   ArrowRightLeft,
+  ArrowRight,
   Pill,
   FileOutput,
 } from "lucide-react"
@@ -781,18 +782,19 @@ function Step3Content({
   }, [replicationSettings])
   
   // Compute filtered stats based on replication settings
+  // Each row in ndcMappingData is one NDC, so we count rows not sum ndcCount
   const filteredStats = useMemo(() => {
     const replicatedData = ndcMappingData.filter(row => replicationSettings[`${row.oldGpi}-${row.newGpi}`])
     const excludedData = ndcMappingData.filter(row => !replicationSettings[`${row.oldGpi}-${row.newGpi}`])
     
     return {
-      total: replicatedData.reduce((sum, row) => sum + row.ndcCount, 0),
-      splitNdcs: replicatedData.filter(r => r.changeType === "Split").reduce((sum, row) => sum + row.ndcCount, 0),
-      mergeNdcs: replicatedData.filter(r => r.changeType === "Merge").reduce((sum, row) => sum + row.ndcCount, 0),
-      moveNdcs: replicatedData.filter(r => r.changeType === "Move").reduce((sum, row) => sum + row.ndcCount, 0),
+      total: replicatedData.length,
+      splitNdcs: replicatedData.filter(r => r.changeType === "Split").length,
+      mergeNdcs: replicatedData.filter(r => r.changeType === "Merge").length,
+      moveNdcs: replicatedData.filter(r => r.changeType === "Move").length,
       uniqueOldGpis: new Set(replicatedData.map(r => r.oldGpi)).size,
       uniqueNewGpis: new Set(replicatedData.map(r => r.newGpi)).size,
-      excludedTotal: excludedData.reduce((sum, row) => sum + row.ndcCount, 0),
+      excludedTotal: excludedData.length,
       excludedOldGpis: new Set(excludedData.map(r => r.oldGpi)).size,
       excludedNewGpis: new Set(excludedData.map(r => r.newGpi)).size,
     }
@@ -1059,11 +1061,11 @@ function Step3Content({
               
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" className="flex-1 text-xs h-8 gap-1.5" onClick={() => {
-                  const headers = ["Old GPI", "New GPI", "Change Type", "NDC Count", "Action", "Drug Name"]
+                  const headers = ["NDC", "Old GPI", "New GPI", "Change Type", "Action", "Notes"]
   const rows = ndcMappingData.filter(row => row && row.oldGpi && row.newGpi).map(row => {
   const key = `${row.oldGpi}-${row.newGpi}`
   const action = replicationSettings[key] ? "REPLICATE" : "EXCLUDE"
-  return [row.oldGpi || "", row.newGpi || "", row.changeType || "", (row.ndcCount || 0).toString(), action, row.drugName || ""]
+  return [row.ndc || "", row.oldGpi || "", row.newGpi || "", row.changeType || "", action, row.notes || ""]
   })
                   const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
                   const blob = new Blob([csvContent], { type: "text/csv" })
