@@ -21,6 +21,12 @@ import {
   AlertTriangle,
   Calendar,
   FileText,
+  GitBranch,
+  GitMerge,
+  ArrowRightLeft,
+  Copy,
+  Ban,
+  RefreshCw,
 } from "lucide-react"
 import { auditLogEntries } from "@/lib/mock-data"
 import { toast } from "sonner"
@@ -330,6 +336,113 @@ export function AuditLogs() {
 
                   <hr className="border-border" />
 
+                  {/* GPI Breakdown Section */}
+                  {selectedLog.gpiBreakdown && (selectedLog.gpiBreakdown.replicated > 0 || selectedLog.gpiBreakdown.excluded > 0) && (
+                    <>
+                      <div>
+                        <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-2">GPI Outcome Summary</p>
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="rounded-md bg-[#E8F5E9] p-2 text-center">
+                            <p className="text-lg font-bold text-[#007000]">{selectedLog.gpiBreakdown.replicated.toLocaleString()}</p>
+                            <p className="text-[9px] text-[#007000]">Replicated</p>
+                          </div>
+                          <div className="rounded-md bg-amber-50 p-2 text-center">
+                            <p className="text-lg font-bold text-amber-600">{selectedLog.gpiBreakdown.modified.toLocaleString()}</p>
+                            <p className="text-[9px] text-amber-600">Modified</p>
+                          </div>
+                          <div className="rounded-md bg-red-50 p-2 text-center">
+                            <p className="text-lg font-bold text-red-500">{selectedLog.gpiBreakdown.excluded.toLocaleString()}</p>
+                            <p className="text-[9px] text-red-500">Excluded</p>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {/* Change Type Breakdown */}
+                      <div>
+                        <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-2">By Change Type</p>
+                        <div className="flex flex-wrap gap-2">
+                          <div className="flex items-center gap-1.5 text-xs bg-[#007000]/10 text-[#007000] px-2 py-1 rounded">
+                            <GitBranch className="h-3 w-3" />
+                            <span>{selectedLog.gpiBreakdown.splits} Splits</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded">
+                            <GitMerge className="h-3 w-3" />
+                            <span>{selectedLog.gpiBreakdown.merges} Merges</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-xs bg-[#0C55B8]/10 text-[#0C55B8] px-2 py-1 rounded">
+                            <ArrowRightLeft className="h-3 w-3" />
+                            <span>{selectedLog.gpiBreakdown.moves} Moves</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {/* Exclusion Reasons */}
+                      {selectedLog.excludedReasons && selectedLog.excludedReasons.length > 0 && (
+                        <div>
+                          <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-2">Exclusion Reasons</p>
+                          <div className="space-y-1.5">
+                            {selectedLog.excludedReasons.map((reason: { reason: string; count: number }, idx: number) => (
+                              <div key={idx} className="flex items-center justify-between text-xs bg-secondary/50 rounded px-2 py-1.5">
+                                <span className="text-muted-foreground flex items-center gap-1.5">
+                                  <Ban className="h-3 w-3 text-red-400" />
+                                  {reason.reason}
+                                </span>
+                                <span className="font-medium text-foreground">{reason.count}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Sample GPIs */}
+                      {selectedLog.sampleGpis && (
+                        <div>
+                          <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-2">Sample GPIs</p>
+                          <div className="space-y-2 text-[10px]">
+                            {selectedLog.sampleGpis.replicated?.length > 0 && (
+                              <div>
+                                <p className="text-[9px] text-[#007000] font-medium mb-1 flex items-center gap-1">
+                                  <CheckCircle className="h-3 w-3" /> Replicated
+                                </p>
+                                <div className="flex flex-wrap gap-1">
+                                  {selectedLog.sampleGpis.replicated.slice(0, 3).map((gpi: string, i: number) => (
+                                    <code key={i} className="bg-[#E8F5E9] text-[#007000] px-1.5 py-0.5 rounded text-[9px] font-mono">{gpi}</code>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            {selectedLog.sampleGpis.modified?.length > 0 && (
+                              <div>
+                                <p className="text-[9px] text-amber-600 font-medium mb-1 flex items-center gap-1">
+                                  <RefreshCw className="h-3 w-3" /> Modified
+                                </p>
+                                <div className="flex flex-wrap gap-1">
+                                  {selectedLog.sampleGpis.modified.slice(0, 3).map((gpi: string, i: number) => (
+                                    <code key={i} className="bg-amber-50 text-amber-600 px-1.5 py-0.5 rounded text-[9px] font-mono">{gpi}</code>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            {selectedLog.sampleGpis.excluded?.length > 0 && (
+                              <div>
+                                <p className="text-[9px] text-red-500 font-medium mb-1 flex items-center gap-1">
+                                  <XCircle className="h-3 w-3" /> Excluded
+                                </p>
+                                <div className="flex flex-wrap gap-1">
+                                  {selectedLog.sampleGpis.excluded.slice(0, 3).map((gpi: string, i: number) => (
+                                    <code key={i} className="bg-red-50 text-red-500 px-1.5 py-0.5 rounded text-[9px] font-mono">{gpi}</code>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                      
+                      <hr className="border-border" />
+                    </>
+                  )}
+
                   {/* Details text */}
                   <div>
                     <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Details</p>
@@ -337,13 +450,25 @@ export function AuditLogs() {
                   </div>
 
                   {/* View Full Report */}
-                  <Button
-                    variant="outline"
-                    className="w-full mt-2 text-sm font-medium"
-                    onClick={() => toast.success("Opening full report...")}
-                  >
-                    <FileText className="mr-2 h-4 w-4" /> View Full Report
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      className="flex-1 text-xs font-medium"
+                      onClick={() => toast.success("Opening full report...")}
+                    >
+                      <FileText className="mr-1.5 h-3.5 w-3.5" /> Full Report
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="text-xs font-medium"
+                      onClick={() => {
+                        navigator.clipboard.writeText(JSON.stringify(selectedLog, null, 2))
+                        toast.success("Log details copied to clipboard")
+                      }}
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 </div>
               )}
             </CardContent>

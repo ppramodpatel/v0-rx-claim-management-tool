@@ -8,19 +8,24 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Progress } from "@/components/ui/progress"
 import {
-  CheckCircle2,
-  FileText,
-  X,
   Upload,
+  FileText,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  X,
+  ChevronRight,
+  Filter,
+  Download,
+  Hash,
+  Layers,
+  ChevronDown,
+  ChevronUp,
   GitBranch,
   GitMerge,
   ArrowRightLeft,
-  ArrowRight,
-  AlertTriangle,
-  Filter,
-  Layers,
-  Hash,
-  ChevronDown,
+  Pill,
+  FileOutput,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -1077,6 +1082,107 @@ function Step3Content({
               >
                 Exclude All Moves
               </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Generate GPI Change File */}
+      <Card className="border-[#0C55B8]/30 bg-gradient-to-r from-[#0C55B8]/5 to-transparent">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#0C55B8]/10">
+                <FileOutput className="h-6 w-6 text-[#0C55B8]" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-foreground">Generate GPI Change File</h2>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  Export the configured GPI mappings with replication settings for downstream processing
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="text-right mr-4">
+                <p className="text-sm text-muted-foreground">Ready to export</p>
+                <p className="text-lg font-bold text-foreground">
+                  {replicationStats.replicating} GPIs
+                  {replicationStats.excluded > 0 && (
+                    <span className="text-sm font-normal text-red-500 ml-2">
+                      ({replicationStats.excluded} excluded)
+                    </span>
+                  )}
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => {
+                  // Generate CSV content
+                  const headers = ["Old GPI", "New GPI", "Change Type", "NDC Count", "Action", "Drug Name"]
+                  const rows = ndcMappingData.map(row => {
+                    const key = `${row.oldGpi}-${row.newGpi}`
+                    const action = replicationSettings[key] ? "REPLICATE" : "EXCLUDE"
+                    return [row.oldGpi, row.newGpi, row.changeType, row.ndcCount.toString(), action, row.drugName]
+                  })
+                  const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
+                  
+                  // Create download
+                  const blob = new Blob([csvContent], { type: "text/csv" })
+                  const url = URL.createObjectURL(blob)
+                  const a = document.createElement("a")
+                  a.href = url
+                  a.download = `gpi-change-file-${new Date().toISOString().split('T')[0]}.csv`
+                  a.click()
+                  URL.revokeObjectURL(url)
+                  
+                  toast.success(`GPI Change File generated with ${replicationStats.replicating} replications and ${replicationStats.excluded} exclusions`)
+                }}
+              >
+                <Download className="h-4 w-4" />
+                Export CSV
+              </Button>
+              <Button
+                className="bg-[#0C55B8] hover:bg-[#0A4A9E] text-white gap-2"
+                onClick={() => {
+                  toast.success("GPI Change File submitted for processing", {
+                    description: `${replicationStats.replicating} GPIs will be replicated, ${replicationStats.excluded} excluded`
+                  })
+                }}
+              >
+                <FileOutput className="h-4 w-4" />
+                Generate & Submit
+              </Button>
+            </div>
+          </div>
+          
+          {/* Summary breakdown */}
+          <div className="mt-4 pt-4 border-t border-border flex flex-wrap gap-6 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#007000]" />
+              <span className="text-muted-foreground">Splits to Replicate:</span>
+              <span className="font-semibold text-foreground">
+                {ndcMappingData.filter(r => r.changeType === "Split" && replicationSettings[`${r.oldGpi}-${r.newGpi}`]).length}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
+              <span className="text-muted-foreground">Merges to Replicate:</span>
+              <span className="font-semibold text-foreground">
+                {ndcMappingData.filter(r => r.changeType === "Merge" && replicationSettings[`${r.oldGpi}-${r.newGpi}`]).length}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#0C55B8]" />
+              <span className="text-muted-foreground">Moves to Replicate:</span>
+              <span className="font-semibold text-foreground">
+                {ndcMappingData.filter(r => r.changeType === "Move" && replicationSettings[`${r.oldGpi}-${r.newGpi}`]).length}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-red-500" />
+              <span className="text-muted-foreground">Total Excluded:</span>
+              <span className="font-semibold text-red-500">{replicationStats.excluded}</span>
             </div>
           </div>
         </CardContent>
