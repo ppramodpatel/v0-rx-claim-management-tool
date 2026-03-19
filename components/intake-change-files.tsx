@@ -1,6 +1,6 @@
 "use client"
 
-// Intake and Change Files Component
+// Intake and Change Files Component - GPI Mapping Management
 import { useState, useRef, useMemo, useCallback, Fragment } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -779,6 +779,24 @@ function Step3Content({
     const excluded = total - replicating
     return { total, replicating, excluded }
   }, [replicationSettings])
+  
+  // Compute filtered stats based on replication settings
+  const filteredStats = useMemo(() => {
+    const replicatedData = ndcMappingData.filter(row => replicationSettings[`${row.oldGpi}-${row.newGpi}`])
+    const excludedData = ndcMappingData.filter(row => !replicationSettings[`${row.oldGpi}-${row.newGpi}`])
+    
+    return {
+      total: replicatedData.reduce((sum, row) => sum + row.ndcCount, 0),
+      splitNdcs: replicatedData.filter(r => r.changeType === "Split").reduce((sum, row) => sum + row.ndcCount, 0),
+      mergeNdcs: replicatedData.filter(r => r.changeType === "Merge").reduce((sum, row) => sum + row.ndcCount, 0),
+      moveNdcs: replicatedData.filter(r => r.changeType === "Move").reduce((sum, row) => sum + row.ndcCount, 0),
+      uniqueOldGpis: new Set(replicatedData.map(r => r.oldGpi)).size,
+      uniqueNewGpis: new Set(replicatedData.map(r => r.newGpi)).size,
+      excludedTotal: excludedData.reduce((sum, row) => sum + row.ndcCount, 0),
+      excludedOldGpis: new Set(excludedData.map(r => r.oldGpi)).size,
+      excludedNewGpis: new Set(excludedData.map(r => r.newGpi)).size,
+    }
+  }, [replicationSettings])
 
   const allOldGpis = useMemo(() => Array.from(new Set(ndcMappingData.map((r) => r.oldGpi))).sort(), [])
   const allNewGpis = useMemo(() => Array.from(new Set(ndcMappingData.map((r) => r.newGpi))).sort(), [])
@@ -847,289 +865,207 @@ function Step3Content({
   return (
     <>
       {/* Impact Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        {/* Total Affected NDCs - First */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#0C55B8]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Affected NDCs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50">
-              <AlertTriangle className="h-4.5 w-4.5 text-[#0C55B8]" />
-            </span>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {/* Total Affected NDCs */}
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#0C55B8]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-muted-foreground">Affected NDCs</p>
+            <AlertTriangle className="h-4 w-4 text-[#0C55B8]" />
           </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.total.toLocaleString()}</p>
-          <p className="text-xs text-muted-foreground mt-2">
-            Total impacted
-          </p>
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.total.toLocaleString()}</p>
+          {filteredStats.excludedTotal > 0 && (
+            <p className="text-[10px] text-red-500 mt-1">-{filteredStats.excludedTotal} excluded</p>
+          )}
         </div>
 
         {/* Split NDCs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#007000]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Split NDCs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E8F5E9]">
-              <GitBranch className="h-4.5 w-4.5 text-[#007000]" />
-            </span>
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#007000]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-muted-foreground">Split NDCs</p>
+            <GitBranch className="h-4 w-4 text-[#007000]" />
           </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.splitNdcs}</p>
-          <p className="text-xs text-[#007000] mt-2 flex items-center gap-1">
-            {stats.total > 0 ? Math.round((stats.splitNdcs / stats.total) * 100) : 0}% of total
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.splitNdcs}</p>
+          <p className="text-[10px] text-[#007000] mt-1">
+            {filteredStats.total > 0 ? Math.round((filteredStats.splitNdcs / filteredStats.total) * 100) : 0}% of total
           </p>
         </div>
 
         {/* Merge NDCs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#F59E0B]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Merge NDCs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50">
-              <GitMerge className="h-4.5 w-4.5 text-[#F59E0B]" />
-            </span>
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#F59E0B]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-muted-foreground">Merge NDCs</p>
+            <GitMerge className="h-4 w-4 text-[#F59E0B]" />
           </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.mergeNdcs}</p>
-          <p className="text-xs text-[#F59E0B] mt-2 flex items-center gap-1">
-            {stats.total > 0 ? Math.round((stats.mergeNdcs / stats.total) * 100) : 0}% of total
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.mergeNdcs}</p>
+          <p className="text-[10px] text-[#F59E0B] mt-1">
+            {filteredStats.total > 0 ? Math.round((filteredStats.mergeNdcs / filteredStats.total) * 100) : 0}% of total
           </p>
         </div>
 
         {/* Move NDCs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#0C55B8]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Move NDCs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50">
-              <ArrowRightLeft className="h-4.5 w-4.5 text-[#0C55B8]" />
-            </span>
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#0C55B8]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-muted-foreground">Move NDCs</p>
+            <ArrowRightLeft className="h-4 w-4 text-[#0C55B8]" />
           </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.moveNdcs}</p>
-          <p className="text-xs text-[#0C55B8] mt-2 flex items-center gap-1">
-            {stats.total > 0 ? Math.round((stats.moveNdcs / stats.total) * 100) : 0}% of total
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.moveNdcs}</p>
+          <p className="text-[10px] text-[#0C55B8] mt-1">
+            {filteredStats.total > 0 ? Math.round((filteredStats.moveNdcs / filteredStats.total) * 100) : 0}% of total
           </p>
         </div>
 
         {/* Unique Old GPIs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#8B5CF6]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Old GPIs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50">
-              <Layers className="h-4.5 w-4.5 text-[#8B5CF6]" />
-            </span>
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#8B5CF6]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-muted-foreground">Old GPIs</p>
+            <Layers className="h-4 w-4 text-[#8B5CF6]" />
           </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.uniqueOldGpis}</p>
-          <p className="text-xs text-[#8B5CF6] mt-2 flex items-center gap-1">
-            <Hash className="h-3.5 w-3.5" />
-            Source GPIs
-          </p>
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.uniqueOldGpis}</p>
+          {filteredStats.excludedOldGpis > 0 && (
+            <p className="text-[10px] text-red-500 mt-1">-{filteredStats.excludedOldGpis} excluded</p>
+          )}
         </div>
 
         {/* Unique New GPIs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#06B6D4]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">New GPIs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-50">
-              <Layers className="h-4.5 w-4.5 text-[#06B6D4]" />
-            </span>
-          </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.uniqueNewGpis}</p>
-          <p className="text-xs text-[#06B6D4] mt-2 flex items-center gap-1">
-            <Hash className="h-3.5 w-3.5" />
-            Target GPIs
-          </p>
-        </div>
-        </div>
-        
-      {/* Replication Control Panel */}
-      <Card>
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                <Filter className="h-5 w-5 text-[#0C55B8]" />
-                Replication Control
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Define which GPIs should be replicated and which should be excluded from processing
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setAllReplication(true)}
-                className="text-xs h-8 gap-1.5"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#007000]" />
-                Replicate All
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setAllReplication(false)}
-                className="text-xs h-8 gap-1.5"
-              >
-                <X className="h-3.5 w-3.5 text-red-500" />
-                Exclude All
-              </Button>
-            </div>
-          </div>
-          
-          {/* Replication Stats */}
-          <div className="grid grid-cols-3 gap-4 mb-4">
-            <div className="rounded-lg border border-border bg-secondary/30 p-3 text-center">
-              <p className="text-2xl font-bold text-foreground">{replicationStats.total}</p>
-              <p className="text-xs text-muted-foreground">Total Mappings</p>
-            </div>
-            <div className="rounded-lg border border-[#007000]/30 bg-[#E8F5E9] p-3 text-center">
-              <p className="text-2xl font-bold text-[#007000]">{replicationStats.replicating}</p>
-              <p className="text-xs text-[#007000]">Will Replicate</p>
-            </div>
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center">
-              <p className="text-2xl font-bold text-red-600">{replicationStats.excluded}</p>
-              <p className="text-xs text-red-600">Will Exclude</p>
-            </div>
-          </div>
-          
-          {/* Quick Actions by Change Type */}
-          <div className="border border-border rounded-lg p-4 space-y-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Quick Actions by Change Type</p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const updated = { ...replicationSettings }
-                  ndcMappingData.filter(r => r.changeType === "Split").forEach(row => {
-                    updated[`${row.oldGpi}-${row.newGpi}`] = true
-                  })
-                  setReplicationSettings(updated)
-                  toast.success("All Split mappings set to replicate")
-                }}
-                className="text-xs h-7 gap-1.5 border-[#007000]/30 hover:bg-[#E8F5E9]"
-              >
-                <GitBranch className="h-3 w-3 text-[#007000]" />
-                Replicate All Splits
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const updated = { ...replicationSettings }
-                  ndcMappingData.filter(r => r.changeType === "Merge").forEach(row => {
-                    updated[`${row.oldGpi}-${row.newGpi}`] = true
-                  })
-                  setReplicationSettings(updated)
-                  toast.success("All Merge mappings set to replicate")
-                }}
-                className="text-xs h-7 gap-1.5 border-[#F59E0B]/30 hover:bg-amber-50"
-              >
-                <GitMerge className="h-3 w-3 text-[#F59E0B]" />
-                Replicate All Merges
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const updated = { ...replicationSettings }
-                  ndcMappingData.filter(r => r.changeType === "Move").forEach(row => {
-                    updated[`${row.oldGpi}-${row.newGpi}`] = true
-                  })
-                  setReplicationSettings(updated)
-                  toast.success("All Move mappings set to replicate")
-                }}
-                className="text-xs h-7 gap-1.5 border-[#0C55B8]/30 hover:bg-blue-50"
-              >
-                <ArrowRightLeft className="h-3 w-3 text-[#0C55B8]" />
-                Replicate All Moves
-              </Button>
-              <div className="w-px h-6 bg-border mx-1" />
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const updated = { ...replicationSettings }
-                  ndcMappingData.filter(r => r.changeType === "Split").forEach(row => {
-                    updated[`${row.oldGpi}-${row.newGpi}`] = false
-                  })
-                  setReplicationSettings(updated)
-                  toast.info("All Split mappings excluded")
-                }}
-                className="text-xs h-7 gap-1.5 text-red-600 border-red-200 hover:bg-red-50"
-              >
-                Exclude All Splits
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const updated = { ...replicationSettings }
-                  ndcMappingData.filter(r => r.changeType === "Merge").forEach(row => {
-                    updated[`${row.oldGpi}-${row.newGpi}`] = false
-                  })
-                  setReplicationSettings(updated)
-                  toast.info("All Merge mappings excluded")
-                }}
-                className="text-xs h-7 gap-1.5 text-red-600 border-red-200 hover:bg-red-50"
-              >
-                Exclude All Merges
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const updated = { ...replicationSettings }
-                  ndcMappingData.filter(r => r.changeType === "Move").forEach(row => {
-                    updated[`${row.oldGpi}-${row.newGpi}`] = false
-                  })
-                  setReplicationSettings(updated)
-                  toast.info("All Move mappings excluded")
-                }}
-                className="text-xs h-7 gap-1.5 text-red-600 border-red-200 hover:bg-red-50"
-              >
-                Exclude All Moves
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Generate GPI Change File */}
-      <Card className="border-[#0C55B8]/30 bg-gradient-to-r from-[#0C55B8]/5 to-transparent">
-        <CardContent className="p-6">
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#06B6D4]">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#0C55B8]/10">
-                <FileOutput className="h-6 w-6 text-[#0C55B8]" />
+            <p className="text-xs font-medium text-muted-foreground">New GPIs</p>
+            <Layers className="h-4 w-4 text-[#06B6D4]" />
+          </div>
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.uniqueNewGpis}</p>
+          {filteredStats.excludedNewGpis > 0 && (
+            <p className="text-[10px] text-red-500 mt-1">-{filteredStats.excludedNewGpis} excluded</p>
+          )}
+        </div>
+      </div>
+        
+      {/* Combined Replication Control & Export Panel */}
+      <Card className="border-[#0C55B8]/20">
+        <CardContent className="p-4">
+          <div className="flex flex-col lg:flex-row lg:items-start gap-4">
+            {/* Left: Replication Control */}
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <Filter className="h-4 w-4 text-[#0C55B8]" />
+                  Replication Control
+                </h3>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setAllReplication(true)} className="text-[10px] h-6 px-2 gap-1">
+                    <CheckCircle2 className="h-3 w-3 text-[#007000]" /> All
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => setAllReplication(false)} className="text-[10px] h-6 px-2 gap-1">
+                    <X className="h-3 w-3 text-red-500" /> None
+                  </Button>
+                </div>
               </div>
-              <div>
-                <h2 className="text-lg font-semibold text-foreground">Generate GPI Change File</h2>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Export the configured GPI mappings with replication settings for downstream processing
-                </p>
+              
+              {/* Compact Stats Row */}
+              <div className="flex items-center gap-3 mb-3">
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-secondary/50 text-xs">
+                  <span className="text-muted-foreground">Total:</span>
+                  <span className="font-bold">{replicationStats.total}</span>
+                </div>
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-[#E8F5E9] text-xs">
+                  <span className="text-[#007000]">Replicate:</span>
+                  <span className="font-bold text-[#007000]">{replicationStats.replicating}</span>
+                </div>
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-red-50 text-xs">
+                  <span className="text-red-600">Exclude:</span>
+                  <span className="font-bold text-red-600">{replicationStats.excluded}</span>
+                </div>
+              </div>
+              
+              {/* Quick Actions - Compact */}
+              <div className="flex flex-wrap gap-1.5">
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Split").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = true })
+                  setReplicationSettings(updated)
+                  toast.success("All Splits set to replicate")
+                }} className="text-[10px] h-6 px-2 gap-1 border-[#007000]/30 hover:bg-[#E8F5E9]">
+                  <GitBranch className="h-3 w-3 text-[#007000]" /> +Splits
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Merge").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = true })
+                  setReplicationSettings(updated)
+                  toast.success("All Merges set to replicate")
+                }} className="text-[10px] h-6 px-2 gap-1 border-[#F59E0B]/30 hover:bg-amber-50">
+                  <GitMerge className="h-3 w-3 text-[#F59E0B]" /> +Merges
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Move").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = true })
+                  setReplicationSettings(updated)
+                  toast.success("All Moves set to replicate")
+                }} className="text-[10px] h-6 px-2 gap-1 border-[#0C55B8]/30 hover:bg-blue-50">
+                  <ArrowRightLeft className="h-3 w-3 text-[#0C55B8]" /> +Moves
+                </Button>
+                <div className="w-px h-5 bg-border mx-0.5" />
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Split").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = false })
+                  setReplicationSettings(updated)
+                  toast.info("All Splits excluded")
+                }} className="text-[10px] h-6 px-2 text-red-600 border-red-200 hover:bg-red-50">
+                  -Splits
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Merge").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = false })
+                  setReplicationSettings(updated)
+                  toast.info("All Merges excluded")
+                }} className="text-[10px] h-6 px-2 text-red-600 border-red-200 hover:bg-red-50">
+                  -Merges
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Move").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = false })
+                  setReplicationSettings(updated)
+                  toast.info("All Moves excluded")
+                }} className="text-[10px] h-6 px-2 text-red-600 border-red-200 hover:bg-red-50">
+                  -Moves
+                </Button>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="text-right mr-4">
-                <p className="text-sm text-muted-foreground">Ready to export</p>
-                <p className="text-lg font-bold text-foreground">
-                  {replicationStats.replicating} GPIs
-                  {replicationStats.excluded > 0 && (
-                    <span className="text-sm font-normal text-red-500 ml-2">
-                      ({replicationStats.excluded} excluded)
-                    </span>
-                  )}
-                </p>
+            
+            {/* Divider */}
+            <div className="hidden lg:block w-px bg-border self-stretch" />
+            <div className="lg:hidden h-px bg-border w-full" />
+            
+            {/* Right: Generate File */}
+            <div className="lg:w-[320px]">
+              <div className="flex items-center gap-3 mb-3">
+                <FileOutput className="h-5 w-5 text-[#0C55B8]" />
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Generate Change File</h3>
+                  <p className="text-[10px] text-muted-foreground">Export configured mappings</p>
+                </div>
               </div>
-              <Button
-                variant="outline"
-                className="gap-2"
-                onClick={() => {
-                  // Generate CSV content
+              
+              <div className="flex items-center gap-2 mb-3">
+                <div className="flex-1 bg-[#0C55B8]/5 rounded-lg p-2 text-center">
+                  <p className="text-lg font-bold text-[#0C55B8]">{replicationStats.replicating}</p>
+                  <p className="text-[9px] text-muted-foreground">Ready to export</p>
+                </div>
+                {replicationStats.excluded > 0 && (
+                  <div className="bg-red-50 rounded-lg p-2 text-center">
+                    <p className="text-lg font-bold text-red-500">{replicationStats.excluded}</p>
+                    <p className="text-[9px] text-red-500">Excluded</p>
+                  </div>
+                )}
+              </div>
+              
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" className="flex-1 text-xs h-8 gap-1.5" onClick={() => {
                   const headers = ["Old GPI", "New GPI", "Change Type", "NDC Count", "Action", "Drug Name"]
-                  const rows = ndcMappingData.map(row => {
-                    const key = `${row.oldGpi}-${row.newGpi}`
-                    const action = replicationSettings[key] ? "REPLICATE" : "EXCLUDE"
-                    return [row.oldGpi, row.newGpi, row.changeType, row.ndcCount.toString(), action, row.drugName]
-                  })
+  const rows = ndcMappingData.filter(row => row && row.oldGpi && row.newGpi).map(row => {
+  const key = `${row.oldGpi}-${row.newGpi}`
+  const action = replicationSettings[key] ? "REPLICATE" : "EXCLUDE"
+  return [row.oldGpi || "", row.newGpi || "", row.changeType || "", (row.ndcCount || 0).toString(), action, row.drugName || ""]
+  })
                   const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
-                  
-                  // Create download
                   const blob = new Blob([csvContent], { type: "text/csv" })
                   const url = URL.createObjectURL(blob)
                   const a = document.createElement("a")
@@ -1137,54 +1073,16 @@ function Step3Content({
                   a.download = `gpi-change-file-${new Date().toISOString().split('T')[0]}.csv`
                   a.click()
                   URL.revokeObjectURL(url)
-                  
-                  toast.success(`GPI Change File generated with ${replicationStats.replicating} replications and ${replicationStats.excluded} exclusions`)
-                }}
-              >
-                <Download className="h-4 w-4" />
-                Export CSV
-              </Button>
-              <Button
-                className="bg-[#0C55B8] hover:bg-[#0A4A9E] text-white gap-2"
-                onClick={() => {
-                  toast.success("GPI Change File submitted for processing", {
-                    description: `${replicationStats.replicating} GPIs will be replicated, ${replicationStats.excluded} excluded`
-                  })
-                }}
-              >
-                <FileOutput className="h-4 w-4" />
-                Generate & Submit
-              </Button>
-            </div>
-          </div>
-          
-          {/* Summary breakdown */}
-          <div className="mt-4 pt-4 border-t border-border flex flex-wrap gap-6 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#007000]" />
-              <span className="text-muted-foreground">Splits to Replicate:</span>
-              <span className="font-semibold text-foreground">
-                {ndcMappingData.filter(r => r.changeType === "Split" && replicationSettings[`${r.oldGpi}-${r.newGpi}`]).length}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
-              <span className="text-muted-foreground">Merges to Replicate:</span>
-              <span className="font-semibold text-foreground">
-                {ndcMappingData.filter(r => r.changeType === "Merge" && replicationSettings[`${r.oldGpi}-${r.newGpi}`]).length}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#0C55B8]" />
-              <span className="text-muted-foreground">Moves to Replicate:</span>
-              <span className="font-semibold text-foreground">
-                {ndcMappingData.filter(r => r.changeType === "Move" && replicationSettings[`${r.oldGpi}-${r.newGpi}`]).length}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-red-500" />
-              <span className="text-muted-foreground">Total Excluded:</span>
-              <span className="font-semibold text-red-500">{replicationStats.excluded}</span>
+                  toast.success(`Exported ${replicationStats.replicating} replications, ${replicationStats.excluded} exclusions`)
+                }}>
+                  <Download className="h-3.5 w-3.5" /> Export CSV
+                </Button>
+                <Button size="sm" className="flex-1 text-xs h-8 gap-1.5 bg-[#0C55B8] hover:bg-[#0A4A9E] text-white" onClick={() => {
+                  toast.success("Change file submitted", { description: `${replicationStats.replicating} GPIs will be replicated` })
+                }}>
+                  <FileOutput className="h-3.5 w-3.5" /> Submit
+                </Button>
+              </div>
             </div>
           </div>
         </CardContent>
