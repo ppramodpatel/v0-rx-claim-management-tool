@@ -741,6 +741,37 @@ function Step3Content({
   const [filterOldGpi, setFilterOldGpi] = useState<string>("All")
   const [filterNewGpi, setFilterNewGpi] = useState<string>("All")
   const [openFilter, setOpenFilter] = useState<string | null>(null)
+  
+  // Replication Control - track which GPIs to replicate (true) or exclude (false)
+  const [replicationSettings, setReplicationSettings] = useState<Record<string, boolean>>(() => {
+    // Initialize all GPIs to replicate by default
+    const initial: Record<string, boolean> = {}
+    ndcMappingData.forEach(row => {
+      initial[`${row.oldGpi}-${row.newGpi}`] = true
+    })
+    return initial
+  })
+  
+  const toggleReplication = (oldGpi: string, newGpi: string) => {
+    const key = `${oldGpi}-${newGpi}`
+    setReplicationSettings(prev => ({ ...prev, [key]: !prev[key] }))
+  }
+  
+  const setAllReplication = (replicate: boolean) => {
+    const updated: Record<string, boolean> = {}
+    ndcMappingData.forEach(row => {
+      updated[`${row.oldGpi}-${row.newGpi}`] = replicate
+    })
+    setReplicationSettings(updated)
+  }
+  
+  // Compute replication stats
+  const replicationStats = useMemo(() => {
+    const total = Object.keys(replicationSettings).length
+    const replicating = Object.values(replicationSettings).filter(v => v).length
+    const excluded = total - replicating
+    return { total, replicating, excluded }
+  }, [replicationSettings])
 
   const allOldGpis = useMemo(() => Array.from(new Set(ndcMappingData.map((r) => r.oldGpi))).sort(), [])
   const allNewGpis = useMemo(() => Array.from(new Set(ndcMappingData.map((r) => r.newGpi))).sort(), [])
@@ -895,7 +926,161 @@ function Step3Content({
             Target GPIs
           </p>
         </div>
-      </div>
+        </div>
+        
+      {/* Replication Control Panel */}
+      <Card>
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                <Filter className="h-5 w-5 text-[#0C55B8]" />
+                Replication Control
+              </h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Define which GPIs should be replicated and which should be excluded from processing
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setAllReplication(true)}
+                className="text-xs h-8 gap-1.5"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#007000]" />
+                Replicate All
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setAllReplication(false)}
+                className="text-xs h-8 gap-1.5"
+              >
+                <X className="h-3.5 w-3.5 text-red-500" />
+                Exclude All
+              </Button>
+            </div>
+          </div>
+          
+          {/* Replication Stats */}
+          <div className="grid grid-cols-3 gap-4 mb-4">
+            <div className="rounded-lg border border-border bg-secondary/30 p-3 text-center">
+              <p className="text-2xl font-bold text-foreground">{replicationStats.total}</p>
+              <p className="text-xs text-muted-foreground">Total Mappings</p>
+            </div>
+            <div className="rounded-lg border border-[#007000]/30 bg-[#E8F5E9] p-3 text-center">
+              <p className="text-2xl font-bold text-[#007000]">{replicationStats.replicating}</p>
+              <p className="text-xs text-[#007000]">Will Replicate</p>
+            </div>
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center">
+              <p className="text-2xl font-bold text-red-600">{replicationStats.excluded}</p>
+              <p className="text-xs text-red-600">Will Exclude</p>
+            </div>
+          </div>
+          
+          {/* Quick Actions by Change Type */}
+          <div className="border border-border rounded-lg p-4 space-y-3">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Quick Actions by Change Type</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Split").forEach(row => {
+                    updated[`${row.oldGpi}-${row.newGpi}`] = true
+                  })
+                  setReplicationSettings(updated)
+                  toast.success("All Split mappings set to replicate")
+                }}
+                className="text-xs h-7 gap-1.5 border-[#007000]/30 hover:bg-[#E8F5E9]"
+              >
+                <GitBranch className="h-3 w-3 text-[#007000]" />
+                Replicate All Splits
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Merge").forEach(row => {
+                    updated[`${row.oldGpi}-${row.newGpi}`] = true
+                  })
+                  setReplicationSettings(updated)
+                  toast.success("All Merge mappings set to replicate")
+                }}
+                className="text-xs h-7 gap-1.5 border-[#F59E0B]/30 hover:bg-amber-50"
+              >
+                <GitMerge className="h-3 w-3 text-[#F59E0B]" />
+                Replicate All Merges
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Move").forEach(row => {
+                    updated[`${row.oldGpi}-${row.newGpi}`] = true
+                  })
+                  setReplicationSettings(updated)
+                  toast.success("All Move mappings set to replicate")
+                }}
+                className="text-xs h-7 gap-1.5 border-[#0C55B8]/30 hover:bg-blue-50"
+              >
+                <ArrowRightLeft className="h-3 w-3 text-[#0C55B8]" />
+                Replicate All Moves
+              </Button>
+              <div className="w-px h-6 bg-border mx-1" />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Split").forEach(row => {
+                    updated[`${row.oldGpi}-${row.newGpi}`] = false
+                  })
+                  setReplicationSettings(updated)
+                  toast.info("All Split mappings excluded")
+                }}
+                className="text-xs h-7 gap-1.5 text-red-600 border-red-200 hover:bg-red-50"
+              >
+                Exclude All Splits
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Merge").forEach(row => {
+                    updated[`${row.oldGpi}-${row.newGpi}`] = false
+                  })
+                  setReplicationSettings(updated)
+                  toast.info("All Merge mappings excluded")
+                }}
+                className="text-xs h-7 gap-1.5 text-red-600 border-red-200 hover:bg-red-50"
+              >
+                Exclude All Merges
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Move").forEach(row => {
+                    updated[`${row.oldGpi}-${row.newGpi}`] = false
+                  })
+                  setReplicationSettings(updated)
+                  toast.info("All Move mappings excluded")
+                }}
+                className="text-xs h-7 gap-1.5 text-red-600 border-red-200 hover:bg-red-50"
+              >
+                Exclude All Moves
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* GPI Mapping Table - Grouped by Old GPI with column filters */}
       <Card>
@@ -1001,6 +1186,7 @@ function Step3Content({
                     </div>
                   </th>
                   <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Notes</th>
+                  <th className="px-4 py-3 text-center font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Replicate</th>
                 </tr>
               </thead>
               <tbody>
@@ -1093,12 +1279,36 @@ function Step3Content({
                         <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
                           {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
                         </td>
+                        {/* Replicate Toggle */}
+                        <td className="px-4 py-3 align-top text-center">
+                          {(() => {
+                            const allKeys = uniqueOldGpis.map(oldGpi => `${oldGpi}-${group.newGpi}`)
+                            const allReplicate = allKeys.every(k => replicationSettings[k])
+                            const someReplicate = allKeys.some(k => replicationSettings[k])
+                            return (
+                              <div className="flex flex-col items-center gap-1">
+                                <Switch
+                                  checked={allReplicate}
+                                  onCheckedChange={(checked) => {
+                                    const updated = { ...replicationSettings }
+                                    allKeys.forEach(k => { updated[k] = checked })
+                                    setReplicationSettings(updated)
+                                  }}
+                                  className="data-[state=checked]:bg-[#007000]"
+                                />
+                                <span className={`text-[9px] font-medium ${allReplicate ? "text-[#007000]" : someReplicate ? "text-amber-500" : "text-red-500"}`}>
+                                  {allReplicate ? "Replicate" : someReplicate ? "Partial" : "Excluded"}
+                                </span>
+                              </div>
+                            )
+                          })()}
+                        </td>
                       </tr>
                       
                       {/* Expanded NDC Details Row for Merge */}
                       {isExpanded && (
                         <tr className="border-b-2 border-border bg-amber-50/20">
-                          <td colSpan={5} className="px-4 py-4">
+                          <td colSpan={6} className="px-4 py-4">
                             <div className="grid grid-cols-2 gap-4">
                               {/* Left: NDCs by Source GPI (moving + remaining) */}
                               <div className="space-y-3">
@@ -1278,12 +1488,36 @@ function Step3Content({
                         <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
                           {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
                         </td>
+                        {/* Replicate Toggle */}
+                        <td className="px-4 py-3 align-top text-center">
+                          {(() => {
+                            const allKeys = uniqueOldGpis.map(oldGpi => `${oldGpi}-${group.newGpi}`)
+                            const allReplicate = allKeys.every(k => replicationSettings[k])
+                            const someReplicate = allKeys.some(k => replicationSettings[k])
+                            return (
+                              <div className="flex flex-col items-center gap-1">
+                                <Switch
+                                  checked={allReplicate}
+                                  onCheckedChange={(checked) => {
+                                    const updated = { ...replicationSettings }
+                                    allKeys.forEach(k => { updated[k] = checked })
+                                    setReplicationSettings(updated)
+                                  }}
+                                  className="data-[state=checked]:bg-[#007000]"
+                                />
+                                <span className={`text-[9px] font-medium ${allReplicate ? "text-[#007000]" : someReplicate ? "text-amber-500" : "text-red-500"}`}>
+                                  {allReplicate ? "Replicate" : someReplicate ? "Partial" : "Excluded"}
+                                </span>
+                              </div>
+                            )
+                          })()}
+                        </td>
                       </tr>
                       
                       {/* Expanded NDC Details Row for Move */}
                       {isExpanded && (
                         <tr className="border-b-2 border-border bg-blue-50/20">
-                          <td colSpan={5} className="px-4 py-4">
+                          <td colSpan={6} className="px-4 py-4">
                             <div className="grid grid-cols-2 gap-4">
                               {/* Left: NDCs by Source GPI (moving + remaining) */}
                               <div className="space-y-3">
@@ -1466,12 +1700,36 @@ function Step3Content({
                         <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
                           {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
                         </td>
+                        {/* Replicate Toggle */}
+                        <td className="px-4 py-3 align-top text-center">
+                          {(() => {
+                            const allKeys = uniqueNewGpis.map(newGpi => `${group.oldGpi}-${newGpi}`)
+                            const allReplicate = allKeys.every(k => replicationSettings[k])
+                            const someReplicate = allKeys.some(k => replicationSettings[k])
+                            return (
+                              <div className="flex flex-col items-center gap-1">
+                                <Switch
+                                  checked={allReplicate}
+                                  onCheckedChange={(checked) => {
+                                    const updated = { ...replicationSettings }
+                                    allKeys.forEach(k => { updated[k] = checked })
+                                    setReplicationSettings(updated)
+                                  }}
+                                  className="data-[state=checked]:bg-[#007000]"
+                                />
+                                <span className={`text-[9px] font-medium ${allReplicate ? "text-[#007000]" : someReplicate ? "text-amber-500" : "text-red-500"}`}>
+                                  {allReplicate ? "Replicate" : someReplicate ? "Partial" : "Excluded"}
+                                </span>
+                              </div>
+                            )
+                          })()}
+                        </td>
                       </tr>
                       
                       {/* Expanded NDC Details Row for Split */}
                       {isExpanded && (
                         <tr className="border-b-2 border-border bg-green-50/20">
-                          <td colSpan={5} className="px-4 py-4">
+                          <td colSpan={6} className="px-4 py-4">
                             <div className="grid grid-cols-2 gap-4">
                               {/* Left: Source GPI breakdown */}
                               <div className="space-y-3">
@@ -1575,7 +1833,7 @@ function Step3Content({
                 })}
                 {filteredData.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground text-sm">
+                    <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground text-sm">
                       <Filter className="h-5 w-5 mx-auto mb-2 text-muted-foreground/50" />
                       No records match the current filters.
                       <button onClick={clearAllFilters} className="text-[#0C55B8] hover:underline ml-1">Clear filters</button>
