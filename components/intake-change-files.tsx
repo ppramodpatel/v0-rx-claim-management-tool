@@ -1,5 +1,6 @@
 "use client"
 
+// Intake and Change Files Component
 import { useState, useRef, useMemo, useCallback, Fragment } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -13,6 +14,7 @@ import {
   CheckCircle2,
   Clock,
   AlertCircle,
+  AlertTriangle,
   X,
   ChevronRight,
   Filter,
