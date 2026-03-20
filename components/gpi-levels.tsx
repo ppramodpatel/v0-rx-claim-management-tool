@@ -8,9 +8,29 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Switch } from "@/components/ui/switch"
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Info, ChevronUp, ChevronDown, Shield, Save, Trash2, FolderOpen, Plus, Pencil } from "lucide-react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Info, ChevronUp, ChevronDown, Shield, Save, Trash2, FolderOpen, Plus, Pencil, Building2, ListChecks, Users } from "lucide-react"
 import { toast } from "sonner"
 import { Input } from "@/components/ui/input"
+
+// Mock data for carriers and lists
+const CARRIERS = [
+  { id: "aetna", name: "Aetna", gpiLevel: 8 },
+  { id: "bcbs", name: "Blue Cross Blue Shield", gpiLevel: 10 },
+  { id: "cigna", name: "Cigna", gpiLevel: 8 },
+  { id: "united", name: "UnitedHealthcare", gpiLevel: 10 },
+  { id: "humana", name: "Humana", gpiLevel: 12 },
+  { id: "anthem", name: "Anthem", gpiLevel: 8 },
+]
+
+const LISTS = [
+  { id: "list1", name: "Standard Formulary A", carrier: "Aetna", gpiLevel: 8 },
+  { id: "list2", name: "Medicare Part D", carrier: "Aetna", gpiLevel: 10 },
+  { id: "list3", name: "Specialty Pharmacy", carrier: "Blue Cross Blue Shield", gpiLevel: 12 },
+  { id: "list4", name: "Commercial Formulary", carrier: "Cigna", gpiLevel: 8 },
+  { id: "list5", name: "Exchange Plans", carrier: "UnitedHealthcare", gpiLevel: 10 },
+  { id: "list6", name: "Medicaid Formulary", carrier: "Humana", gpiLevel: 8 },
+]
 
 interface SavedConfiguration {
   id: string
@@ -106,6 +126,15 @@ export function GPILevels() {
   // Existing GPI Hierarchy Visual Selector state
   const [hierarchyLevel, setHierarchyLevel] = useState(8)
   const [wildcardLevels, setWildcardLevels] = useState<number[]>([10, 12, 14])
+
+  // Configuration Level (Client, Carrier, List)
+  const [configLevel, setConfigLevel] = useState<"client" | "carrier" | "list">("client")
+  const [carrierSettings, setCarrierSettings] = useState<Record<string, { gpiLevel: number; enabled: boolean }>>(
+    Object.fromEntries(CARRIERS.map(c => [c.id, { gpiLevel: c.gpiLevel, enabled: true }]))
+  )
+  const [listSettings, setListSettings] = useState<Record<string, { gpiLevel: number; enabled: boolean }>>(
+    Object.fromEntries(LISTS.map(l => [l.id, { gpiLevel: l.gpiLevel, enabled: true }]))
+  )
 
   // Saved Configurations
   const [savedConfigurations, setSavedConfigurations] = useState<SavedConfiguration[]>(INITIAL_SAVED_CONFIGS)
@@ -368,6 +397,215 @@ export function GPILevels() {
               <label htmlFor="team-defaults-gpi" className="text-xs text-foreground cursor-pointer">Use Team Defaults</label>
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Configuration Level Selection */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Building2 className="h-5 w-5 text-[#0C55B8]" />
+              <div>
+                <CardTitle className="text-base font-semibold">Configuration Level</CardTitle>
+                <p className="text-xs text-muted-foreground mt-0.5">Define GPI levels at Client, Carrier, or List granularity</p>
+              </div>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Tabs value={configLevel} onValueChange={(v) => setConfigLevel(v as "client" | "carrier" | "list")} className="w-full">
+            <TabsList className="grid w-full grid-cols-3 mb-4">
+              <TabsTrigger value="client" className="text-xs gap-1.5">
+                <Users className="h-3.5 w-3.5" /> Client Level
+              </TabsTrigger>
+              <TabsTrigger value="carrier" className="text-xs gap-1.5">
+                <Building2 className="h-3.5 w-3.5" /> Carrier Level
+              </TabsTrigger>
+              <TabsTrigger value="list" className="text-xs gap-1.5">
+                <ListChecks className="h-3.5 w-3.5" /> List Level
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="client" className="mt-0">
+              <div className="rounded-lg border border-[#0C55B8]/20 bg-[#0C55B8]/5 p-3">
+                <p className="text-xs text-muted-foreground">
+                  Client-level configuration applies the same GPI level and wildcarding rules across all carriers and lists.
+                  Use the GPI Level selector below to set the configuration.
+                </p>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="carrier" className="mt-0">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-muted-foreground">Configure GPI levels per carrier</p>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" className="text-[10px] h-6 px-2" onClick={() => {
+                      const updated = { ...carrierSettings }
+                      Object.keys(updated).forEach(k => { updated[k].enabled = true })
+                      setCarrierSettings(updated)
+                    }}>Enable All</Button>
+                    <Button variant="outline" size="sm" className="text-[10px] h-6 px-2" onClick={() => {
+                      const updated = { ...carrierSettings }
+                      Object.keys(updated).forEach(k => { updated[k].gpiLevel = hierarchyLevel })
+                      setCarrierSettings(updated)
+                      toast.success(`All carriers set to Level ${hierarchyLevel}`)
+                    }}>Apply Current Level</Button>
+                  </div>
+                </div>
+                <div className="border border-border rounded-lg overflow-hidden">
+                  <table className="w-full text-xs">
+                    <thead className="bg-secondary/50">
+                      <tr>
+                        <th className="text-left px-3 py-2 font-semibold text-muted-foreground">Carrier</th>
+                        <th className="text-center px-3 py-2 font-semibold text-muted-foreground w-24">Enabled</th>
+                        <th className="text-center px-3 py-2 font-semibold text-muted-foreground w-32">GPI Level</th>
+                        <th className="text-center px-3 py-2 font-semibold text-muted-foreground w-28">Wildcard</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {CARRIERS.map((carrier) => (
+                        <tr key={carrier.id} className="border-t border-border hover:bg-secondary/20">
+                          <td className="px-3 py-2 font-medium text-foreground">{carrier.name}</td>
+                          <td className="px-3 py-2 text-center">
+                            <Switch
+                              checked={carrierSettings[carrier.id]?.enabled ?? true}
+                              onCheckedChange={(checked) => {
+                                setCarrierSettings(prev => ({
+                                  ...prev,
+                                  [carrier.id]: { ...prev[carrier.id], enabled: checked }
+                                }))
+                              }}
+                              className="data-[state=checked]:bg-[#007000]"
+                            />
+                          </td>
+                          <td className="px-3 py-2 text-center">
+                            <Select
+                              value={String(carrierSettings[carrier.id]?.gpiLevel ?? 8)}
+                              onValueChange={(v) => {
+                                setCarrierSettings(prev => ({
+                                  ...prev,
+                                  [carrier.id]: { ...prev[carrier.id], gpiLevel: parseInt(v) }
+                                }))
+                              }}
+                              disabled={!carrierSettings[carrier.id]?.enabled}
+                            >
+                              <SelectTrigger className="h-7 text-xs w-20 mx-auto">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {GPI_LEVELS.map(l => (
+                                  <SelectItem key={l.level} value={String(l.level)} className="text-xs">
+                                    Level {l.level}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </td>
+                          <td className="px-3 py-2 text-center">
+                            <code className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                              carrierSettings[carrier.id]?.enabled
+                                ? "bg-[#0C55B8]/10 text-[#0C55B8]"
+                                : "bg-secondary text-muted-foreground"
+                            }`}>
+                              {14 - (carrierSettings[carrier.id]?.gpiLevel ?? 8)} digits
+                            </code>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="list" className="mt-0">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-muted-foreground">Configure GPI levels per list</p>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" className="text-[10px] h-6 px-2" onClick={() => {
+                      const updated = { ...listSettings }
+                      Object.keys(updated).forEach(k => { updated[k].enabled = true })
+                      setListSettings(updated)
+                    }}>Enable All</Button>
+                    <Button variant="outline" size="sm" className="text-[10px] h-6 px-2" onClick={() => {
+                      const updated = { ...listSettings }
+                      Object.keys(updated).forEach(k => { updated[k].gpiLevel = hierarchyLevel })
+                      setListSettings(updated)
+                      toast.success(`All lists set to Level ${hierarchyLevel}`)
+                    }}>Apply Current Level</Button>
+                  </div>
+                </div>
+                <div className="border border-border rounded-lg overflow-hidden max-h-[280px] overflow-y-auto">
+                  <table className="w-full text-xs">
+                    <thead className="bg-secondary/50 sticky top-0">
+                      <tr>
+                        <th className="text-left px-3 py-2 font-semibold text-muted-foreground">List Name</th>
+                        <th className="text-left px-3 py-2 font-semibold text-muted-foreground w-36">Carrier</th>
+                        <th className="text-center px-3 py-2 font-semibold text-muted-foreground w-20">Enabled</th>
+                        <th className="text-center px-3 py-2 font-semibold text-muted-foreground w-28">GPI Level</th>
+                        <th className="text-center px-3 py-2 font-semibold text-muted-foreground w-24">Wildcard</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {LISTS.map((list) => (
+                        <tr key={list.id} className="border-t border-border hover:bg-secondary/20">
+                          <td className="px-3 py-2 font-medium text-foreground">{list.name}</td>
+                          <td className="px-3 py-2 text-muted-foreground">{list.carrier}</td>
+                          <td className="px-3 py-2 text-center">
+                            <Switch
+                              checked={listSettings[list.id]?.enabled ?? true}
+                              onCheckedChange={(checked) => {
+                                setListSettings(prev => ({
+                                  ...prev,
+                                  [list.id]: { ...prev[list.id], enabled: checked }
+                                }))
+                              }}
+                              className="data-[state=checked]:bg-[#007000]"
+                            />
+                          </td>
+                          <td className="px-3 py-2 text-center">
+                            <Select
+                              value={String(listSettings[list.id]?.gpiLevel ?? 8)}
+                              onValueChange={(v) => {
+                                setListSettings(prev => ({
+                                  ...prev,
+                                  [list.id]: { ...prev[list.id], gpiLevel: parseInt(v) }
+                                }))
+                              }}
+                              disabled={!listSettings[list.id]?.enabled}
+                            >
+                              <SelectTrigger className="h-7 text-xs w-20 mx-auto">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {GPI_LEVELS.map(l => (
+                                  <SelectItem key={l.level} value={String(l.level)} className="text-xs">
+                                    Level {l.level}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </td>
+                          <td className="px-3 py-2 text-center">
+                            <code className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                              listSettings[list.id]?.enabled
+                                ? "bg-[#0C55B8]/10 text-[#0C55B8]"
+                                : "bg-secondary text-muted-foreground"
+                            }`}>
+                              {14 - (listSettings[list.id]?.gpiLevel ?? 8)} digits
+                            </code>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
 
