@@ -876,7 +876,7 @@ function InlineReportViewer({
                             <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap pt-0.5">Impacted NDCs:</span>
                             <div className="flex flex-wrap gap-1.5">
                               {row.impactedNdcs.map((ndc) => (
-                                <Badge key={ndc} variant="outline" className="font-mono text-[11px] bg-white border-border px-2 py-0.5">{ndc}</Badge>
+                                <Badge key={ndc} variant="outline" className="font-mono text-[11px] bg-white border-border px-2 py-0.5" title={`NDC: ${ndc}`}>{ndc}</Badge>
                               ))}
                             </div>
                           </div>
