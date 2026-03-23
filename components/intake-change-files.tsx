@@ -1062,32 +1062,25 @@ function Step3Content({
                 )}
               </div>
               
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" className="flex-1 text-xs h-8 gap-1.5" onClick={() => {
-                  const headers = ["NDC", "Old GPI", "New GPI", "Change Type", "Action", "Notes"]
-  const rows = ndcMappingData.filter(row => row && row.oldGpi && row.newGpi).map(row => {
-  const key = `${row.oldGpi}-${row.newGpi}`
-  const action = replicationSettings[key] ? "REPLICATE" : "EXCLUDE"
-  return [row.ndc || "", row.oldGpi || "", row.newGpi || "", row.changeType || "", action, row.notes || ""]
-  })
-                  const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
-                  const blob = new Blob([csvContent], { type: "text/csv" })
-                  const url = URL.createObjectURL(blob)
-                  const a = document.createElement("a")
-                  a.href = url
-                  a.download = `gpi-change-file-${new Date().toISOString().split('T')[0]}.csv`
-                  a.click()
-                  URL.revokeObjectURL(url)
-                  toast.success(`Exported ${replicationStats.replicating} replications, ${replicationStats.excluded} exclusions`)
-                }}>
-                  <Download className="h-3.5 w-3.5" /> Export CSV
-                </Button>
-                <Button size="sm" className="flex-1 text-xs h-8 gap-1.5 bg-[#0C55B8] hover:bg-[#0A4A9E] text-white" onClick={() => {
-                  toast.success("Change file submitted", { description: `${replicationStats.replicating} GPIs will be replicated` })
-                }}>
-                  <FileOutput className="h-3.5 w-3.5" /> Submit
-                </Button>
-              </div>
+              <Button variant="outline" size="sm" className="text-xs h-8 gap-1.5" onClick={() => {
+                const headers = ["NDC", "Old GPI", "New GPI", "Change Type", "Action"]
+                const rows = ndcMappingData.filter(row => row && row.oldGpi && row.newGpi).map(row => {
+                  const key = `${row.oldGpi}-${row.newGpi}`
+                  const action = replicationSettings[key] ? "REPLICATE" : "EXCLUDE"
+                  return [row.ndc || "", row.oldGpi || "", row.newGpi || "", row.changeType || "", action]
+                })
+                const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
+                const blob = new Blob([csvContent], { type: "text/csv" })
+                const url = URL.createObjectURL(blob)
+                const a = document.createElement("a")
+                a.href = url
+                a.download = `gpi-change-file-${new Date().toISOString().split('T')[0]}.csv`
+                a.click()
+                URL.revokeObjectURL(url)
+                toast.success(`Exported ${replicationStats.replicating} replications, ${replicationStats.excluded} exclusions`)
+              }}>
+                <Download className="h-3.5 w-3.5" /> Export CSV
+              </Button>
             </div>
           </div>
         </CardContent>
@@ -1199,7 +1192,6 @@ function Step3Content({
                       )}
                     </div>
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Notes</th>
                   <th className="px-4 py-3 text-center font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Replicate</th>
                 </tr>
               </thead>
@@ -1311,10 +1303,6 @@ function Step3Content({
                           <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
                             Merge
                           </Badge>
-                        </td>
-                        {/* Notes */}
-                        <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
-                          {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
                         </td>
                         {/* Replicate Toggle */}
                         <td className="px-4 py-3 align-top text-center">
@@ -1548,10 +1536,6 @@ function Step3Content({
                           <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
                             Move
                           </Badge>
-                        </td>
-                        {/* Notes */}
-                        <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
-                          {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
                         </td>
                         {/* Replicate Toggle */}
                         <td className="px-4 py-3 align-top text-center">
@@ -1788,10 +1772,6 @@ function Step3Content({
                           <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
                             Split
                           </Badge>
-                        </td>
-                        {/* Notes */}
-                        <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
-                          {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
                         </td>
                         {/* Replicate Toggle */}
                         <td className="px-4 py-3 align-top text-center">
