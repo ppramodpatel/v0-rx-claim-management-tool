@@ -41,8 +41,8 @@ const navItems: (
   { type: "item", id: "intake-change-files", label: "Intake & Change Files", icon: FolderOpen },
   {
     type: "group",
-    id: "ndc-impact",
-    label: "NDC Impact",
+    id: "reports-analysis",
+    label: "Reports & Analysis",
     icon: BarChart3,
     autoNavigate: "reporting-center",
     children: [
