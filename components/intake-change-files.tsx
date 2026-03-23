@@ -1365,9 +1365,12 @@ function Step3Content({
                                             {movingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-0.5 max-h-20 overflow-y-auto">
+                                        <div className="space-y-1 max-h-28 overflow-y-auto">
                                           {movingNdcs.map(({ ndc, ndcName }) => (
-                                            <div key={ndc} className="font-mono text-[10px] text-foreground" title={ndcName}>{ndc}</div>
+                                            <div key={ndc} className="flex flex-col">
+                                              <span className="font-mono text-[10px] text-foreground">{ndc}</span>
+                                              <span className="text-[9px] text-muted-foreground truncate max-w-[140px]" title={ndcName}>{ndcName}</span>
+                                            </div>
                                           ))}
                                         </div>
                                       </div>
@@ -1599,9 +1602,12 @@ function Step3Content({
                                             {movingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-0.5 max-h-20 overflow-y-auto">
+                                        <div className="space-y-1 max-h-28 overflow-y-auto">
                                           {movingNdcs.map(({ ndc, ndcName }) => (
-                                            <div key={ndc} className="font-mono text-[10px] text-foreground" title={ndcName}>{ndc}</div>
+                                            <div key={ndc} className="flex flex-col">
+                                              <span className="font-mono text-[10px] text-foreground">{ndc}</span>
+                                              <span className="text-[9px] text-muted-foreground truncate max-w-[140px]" title={ndcName}>{ndcName}</span>
+                                            </div>
                                           ))}
                                         </div>
                                       </div>
@@ -1882,9 +1888,12 @@ function Step3Content({
                                               {ndcsToThisGpi.length}
                                             </Badge>
                                           </div>
-                                          <div className="space-y-0.5">
+                                          <div className="space-y-1">
                                             {ndcsToThisGpi.map(({ ndc, ndcName }) => (
-                                              <div key={ndc} className="font-mono text-[9px] text-foreground" title={ndcName}>{ndc}</div>
+                                              <div key={ndc} className="flex flex-col">
+                                                <span className="font-mono text-[9px] text-foreground">{ndc}</span>
+                                                <span className="text-[8px] text-muted-foreground truncate max-w-[120px]" title={ndcName}>{ndcName}</span>
+                                              </div>
                                             ))}
                                           </div>
                                         </div>
