@@ -343,31 +343,68 @@ function getSchemaForReport(reportCode: string) {
   return REPORT_SCHEMAS["RCGCD001"] // fallback
 }
 
+// ==================== NDC NAME MAPPING ====================
+
+const NDC_NAME_MAP: Record<string, string> = {
+  "67467018300": "Ferric Subsulfate 20% Soln",
+  "67467018310": "Ferric Subsulfate 20% Soln 8oz",
+  "96525052800": "Ferric Subsulfate Bulk Soln",
+  "96525052801": "Ferric Subsulfate Bulk Powder",
+  "00065903573": "Restasis 0.05% Eye Emulsion",
+  "00065904072": "Restasis 0.1% Eye Emulsion",
+  "00591216901": "Niacin 500mg Tab",
+  "00591216910": "Niacin 500mg Tab 100ct",
+  "63739031210": "Niacin ER 500mg Tab",
+  "10135016801": "Iron Polysaccharide 60mg Cap",
+  "10135016802": "Iron Polysaccharide 60mg Cap 90ct",
+  "00904650806": "Ferrous Fumarate 106mg Cap",
+  "00904650860": "Ferrous Fumarate 106mg Cap 60ct",
+  "63044045001": "Folic Acid-B12-B6 Tab",
+  "00143959201": "Glycopyrrolate 0.4mg/2ml Inj",
+  "63323026402": "Glycopyrrolate 0.2mg/ml Inj",
+  "00143959205": "Glycopyrrolate 1mg/5ml Inj",
+  "00143959220": "Glycopyrrolate 4mg/20ml Inj",
+  "55494010030": "Doxylamine-Pyridoxine DR Tab",
+  "00641113125": "Morphine Sulfate 2mg/ml Inj",
+  "00641113201": "Morphine Sulfate 2mg/ml Vial",
+  "00409174211": "Morphine Sulfate PF 2mg/ml",
+  "00517117101": "Lisinopril 10mg Tab",
+  "00517117110": "Lisinopril 20mg Tab",
+  "00378201001": "ACE Inhibitor Combo 5mg",
+  "00378201010": "ACE Inhibitor Combo 10mg",
+  "00378201020": "ACE Inhibitor Combo 20mg",
+}
+
 // ==================== REPORT DATA ====================
 
-type ReportRowGeneric = Record<string, string> & { impactedNdcs: string[] }
+type ReportRowGeneric = Record<string, string> & { impactedNdcs: (string | { ndc: string; ndcName: string })[] }
+
+// Helper to convert NDC string array to objects with names
+function ndcsWithNames(ndcs: string[]): { ndc: string; ndcName: string }[] {
+  return ndcs.map(ndc => ({ ndc, ndcName: NDC_NAME_MAP[ndc] || "Unknown Drug" }))
+}
 
 function buildMemberPAData(reportCode: string): ReportRowGeneric[] {
   if (reportCode === "RCGCD002WA") {
     // Records to be Updated / Added - distinct WA data
     return [
-      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "84200007302000", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "84200007302000", impactedNdcs: ["67467018300", "67467018310"] },
-      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802000", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "96525052802000", impactedNdcs: ["96525052800"] },
-      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802900", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "96525052802900", impactedNdcs: ["96525052801"] },
-      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "81259905400320", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "81259905400320", impactedNdcs: ["00065903573", "00065904072"] },
-      { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "OD", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901", "00591216910"] },
-      { carrierId: "FLEXCEPT", accountId: "FLEXCEPT_AC", groupId: "GRP_FLX01", memberId: "MBR_FLX1001", priorAuthNumber: "PA002201", existingGpiId: "77************", effectiveDate: "7/01/14", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "39450050000350", impactedNdcs: ["00591216901", "63739031210"] },
-      { carrierId: "FLEXCEPT", accountId: "FLEXCEPT_AC", groupId: "GRP_FLX01", memberId: "MBR_FLX1001", priorAuthNumber: "PA002202", existingGpiId: "78************", effectiveDate: "7/01/14", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "82992006550330", impactedNdcs: ["10135016801", "10135016802"] },
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "84200007302000", existingGpiName: "Ferric Subsulfate Soln", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "84200007302000", newGpiName: "Ferric Subsulfate Soln", impactedNdcs: ndcsWithNames(["67467018300", "67467018310"]) },
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802000", existingGpiName: "Ferric Subsulfate Bulk Soln", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "96525052802000", newGpiName: "Ferric Subsulfate Bulk Soln", impactedNdcs: ndcsWithNames(["96525052800"]) },
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802900", existingGpiName: "Ferric Subsulfate Bulk Powder", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "96525052802900", newGpiName: "Ferric Subsulfate Bulk Powder", impactedNdcs: ndcsWithNames(["96525052801"]) },
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "81259905400320", existingGpiName: "Folic Acid-B12-B6-Arginine Tab", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "81259905400320", newGpiName: "Folic Acid-B12-B6-Arginine Tab", impactedNdcs: ndcsWithNames(["00065903573", "00065904072"]) },
+      { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", existingGpiName: "Niacin Antihyperlipidemic", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "OD", agentCode: "@", newGpiId: "39450050******", newGpiName: "Niacin Antihyperlipidemic Tab", impactedNdcs: ndcsWithNames(["00591216901", "00591216910"]) },
+      { carrierId: "FLEXCEPT", accountId: "FLEXCEPT_AC", groupId: "GRP_FLX01", memberId: "MBR_FLX1001", priorAuthNumber: "PA002201", existingGpiId: "77************", existingGpiName: "Vitamins", effectiveDate: "7/01/14", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "39450050000350", newGpiName: "Niacin Antihyperlipidemic Tab 500mg", impactedNdcs: ndcsWithNames(["00591216901", "63739031210"]) },
+      { carrierId: "FLEXCEPT", accountId: "FLEXCEPT_AC", groupId: "GRP_FLX01", memberId: "MBR_FLX1001", priorAuthNumber: "PA002202", existingGpiId: "78************", existingGpiName: "Multivitamins", effectiveDate: "7/01/14", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "82992006550330", newGpiName: "Iron Polysacch-FA-B Complex Tab", impactedNdcs: ndcsWithNames(["10135016801", "10135016802"]) },
     ]
   }
   // RCGCD002WT - Termed Records to be Updated
   return [
-    { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "AA", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901", "00591216910"] },
-    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "84200007302000", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "84200007302000", impactedNdcs: ["67467018300"] },
-    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802000", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802000", impactedNdcs: ["96525052800"] },
-    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802900", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802900", impactedNdcs: ["96525052801"] },
-    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "81259905400320", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "81259905400320", impactedNdcs: ["00065903573"] },
-    { carrierId: "TEST", accountId: "ACC_TEST_1", groupId: "GRP_TEST_1", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "AA", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901"] },
+    { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", existingGpiName: "Niacin Antihyperlipidemic", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "AA", agentCode: "@", newGpiId: "39450050******", newGpiName: "Niacin Antihyperlipidemic Tab", impactedNdcs: ndcsWithNames(["00591216901", "00591216910"]) },
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "84200007302000", existingGpiName: "Ferric Subsulfate Soln", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "84200007302000", newGpiName: "Ferric Subsulfate Soln", impactedNdcs: ndcsWithNames(["67467018300"]) },
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802000", existingGpiName: "Ferric Subsulfate Bulk Soln", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802000", newGpiName: "Ferric Subsulfate Bulk Soln", impactedNdcs: ndcsWithNames(["96525052800"]) },
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802900", existingGpiName: "Ferric Subsulfate Bulk Powder", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802900", newGpiName: "Ferric Subsulfate Bulk Powder", impactedNdcs: ndcsWithNames(["96525052801"]) },
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "81259905400320", existingGpiName: "Folic Acid-B12-B6-Arginine Tab", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "81259905400320", newGpiName: "Folic Acid-B12-B6-Arginine Tab", impactedNdcs: ndcsWithNames(["00065903573"]) },
+    { carrierId: "TEST", accountId: "ACC_TEST_1", groupId: "GRP_TEST_1", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", existingGpiName: "Niacin Antihyperlipidemic", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "AA", agentCode: "@", newGpiId: "39450050******", newGpiName: "Niacin Antihyperlipidemic Tab", impactedNdcs: ndcsWithNames(["00591216901"]) },
   ]
 }
 
@@ -654,7 +691,10 @@ function InlineReportViewer({
         const fv = filters[col.key]
         if (fv && !(row[col.key] || "").toLowerCase().includes(fv.toLowerCase())) return false
       }
-      if (filters.ndc && !row.impactedNdcs.some((n: string) => n.includes(filters.ndc))) return false
+      if (filters.ndc && !row.impactedNdcs.some((n) => {
+      const ndcVal = typeof n === "string" ? n : n.ndc
+      return ndcVal.includes(filters.ndc)
+    })) return false
       return true
     })
   }, [allRows, filters, schema])
@@ -868,16 +908,43 @@ function InlineReportViewer({
                   )
 
                   if (isExpanded) {
+                    const gpiName = row.gpiName || row.existingGpiName || ""
+                    const newGpiNameVal = row.newGpiName || ""
                     rows.push(
                       <tr key={`ndc-${globalIdx}`} className="bg-blue-50/60">
                         <td></td>
                         <td colSpan={schema.columns.length + 1} className="px-3 py-2">
-                          <div className="flex items-start gap-3">
-                            <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap pt-0.5">Impacted NDCs:</span>
-                            <div className="flex flex-wrap gap-1.5">
-                              {row.impactedNdcs.map((ndc) => (
-                                <Badge key={ndc} variant="outline" className="font-mono text-[11px] bg-white border-border px-2 py-0.5" title={`NDC: ${ndc}`}>{ndc}</Badge>
-                              ))}
+                          <div className="space-y-2">
+                            {/* GPI Names row */}
+                            <div className="flex items-center gap-4 text-[11px]">
+                              {gpiName && (
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-semibold text-muted-foreground">Existing GPI:</span>
+                                  <span className="text-foreground">{gpiName}</span>
+                                </div>
+                              )}
+                              {newGpiNameVal && (
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-semibold text-[#0C55B8]">New GPI:</span>
+                                  <span className="text-foreground">{newGpiNameVal}</span>
+                                </div>
+                              )}
+                            </div>
+                            {/* NDCs row */}
+                            <div className="flex items-start gap-3">
+                              <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap pt-0.5">Impacted NDCs:</span>
+                              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                                {row.impactedNdcs.map((item) => {
+                                  const ndc = typeof item === "string" ? item : item.ndc
+                                  const ndcName = typeof item === "string" ? (NDC_NAME_MAP[item] || "") : item.ndcName
+                                  return (
+                                    <div key={ndc} className="flex items-center gap-1.5">
+                                      <Badge variant="outline" className="font-mono text-[11px] bg-white border-border px-2 py-0.5">{ndc}</Badge>
+                                      {ndcName && <span className="text-[10px] text-muted-foreground">{ndcName}</span>}
+                                    </div>
+                                  )
+                                })}
+                              </div>
                             </div>
                           </div>
                         </td>
