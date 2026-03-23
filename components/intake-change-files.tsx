@@ -1414,11 +1414,11 @@ function Step3Content({
                                             {movingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-1 max-h-28 overflow-y-auto">
+                                        <div className="space-y-0.5 max-h-24 overflow-y-auto">
                                           {movingNdcs.map(({ ndc, ndcName }) => (
-                                            <div key={ndc} className="flex flex-col">
-                                              <span className="font-mono text-[10px] text-foreground">{ndc}</span>
-                                              <span className="text-[9px] text-muted-foreground truncate max-w-[140px]" title={ndcName}>{ndcName}</span>
+                                            <div key={ndc} className="flex items-center gap-2">
+                                              <span className="font-mono text-[10px] text-foreground shrink-0">{ndc}</span>
+                                              <span className="text-[9px] text-muted-foreground truncate" title={ndcName}>{ndcName}</span>
                                             </div>
                                           ))}
                                         </div>
@@ -1431,12 +1431,12 @@ function Step3Content({
                                             {remainingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-1 max-h-28 overflow-y-auto">
+                                        <div className="space-y-0.5 max-h-24 overflow-y-auto">
                                           {remainingNdcs.length > 0 ? (
                                             remainingNdcs.map((item) => (
-                                              <div key={item.ndc} className="flex flex-col">
-                                                <span className="font-mono text-[10px] text-muted-foreground">{item.ndc}</span>
-                                                <span className="text-[9px] text-muted-foreground/70 truncate max-w-[140px]" title={item.ndcName}>{item.ndcName}</span>
+                                              <div key={item.ndc} className="flex items-center gap-2">
+                                                <span className="font-mono text-[10px] text-muted-foreground shrink-0">{item.ndc}</span>
+                                                <span className="text-[9px] text-muted-foreground/70 truncate" title={item.ndcName}>{item.ndcName}</span>
                                               </div>
                                             ))
                                           ) : (
@@ -1464,12 +1464,12 @@ function Step3Content({
                                         {existingNewNdcs.length}
                                       </Badge>
                                     </div>
-                                    <div className="space-y-1 max-h-32 overflow-y-auto">
+                                    <div className="space-y-0.5 max-h-28 overflow-y-auto">
                                       {existingNewNdcs.length > 0 ? (
                                         existingNewNdcs.map((item) => (
-                                          <div key={item.ndc} className="flex flex-col">
-                                            <span className="font-mono text-[10px] text-foreground/70">{item.ndc}</span>
-                                            <span className="text-[9px] text-muted-foreground truncate max-w-[180px]" title={item.ndcName}>{item.ndcName}</span>
+                                          <div key={item.ndc} className="flex items-center gap-2">
+                                            <span className="font-mono text-[10px] text-foreground/70 shrink-0">{item.ndc}</span>
+                                            <span className="text-[9px] text-muted-foreground truncate" title={item.ndcName}>{item.ndcName}</span>
                                           </div>
                                         ))
                                       ) : (
@@ -1653,11 +1653,11 @@ function Step3Content({
                                             {movingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-1 max-h-28 overflow-y-auto">
+                                        <div className="space-y-0.5 max-h-24 overflow-y-auto">
                                           {movingNdcs.map(({ ndc, ndcName }) => (
-                                            <div key={ndc} className="flex flex-col">
-                                              <span className="font-mono text-[10px] text-foreground">{ndc}</span>
-                                              <span className="text-[9px] text-muted-foreground truncate max-w-[140px]" title={ndcName}>{ndcName}</span>
+                                            <div key={ndc} className="flex items-center gap-2">
+                                              <span className="font-mono text-[10px] text-foreground shrink-0">{ndc}</span>
+                                              <span className="text-[9px] text-muted-foreground truncate" title={ndcName}>{ndcName}</span>
                                             </div>
                                           ))}
                                         </div>
@@ -1670,12 +1670,12 @@ function Step3Content({
                                             {remainingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-1 max-h-28 overflow-y-auto">
+                                        <div className="space-y-0.5 max-h-24 overflow-y-auto">
                                           {remainingNdcs.length > 0 ? (
                                             remainingNdcs.map((item) => (
-                                              <div key={item.ndc} className="flex flex-col">
-                                                <span className="font-mono text-[10px] text-muted-foreground">{item.ndc}</span>
-                                                <span className="text-[9px] text-muted-foreground/70 truncate max-w-[140px]" title={item.ndcName}>{item.ndcName}</span>
+                                              <div key={item.ndc} className="flex items-center gap-2">
+                                                <span className="font-mono text-[10px] text-muted-foreground shrink-0">{item.ndc}</span>
+                                                <span className="text-[9px] text-muted-foreground/70 truncate" title={item.ndcName}>{item.ndcName}</span>
                                               </div>
                                             ))
                                           ) : (
@@ -1703,12 +1703,12 @@ function Step3Content({
                                         {existingNewNdcs.length}
                                       </Badge>
                                     </div>
-                                    <div className="space-y-1 max-h-32 overflow-y-auto">
+                                    <div className="space-y-0.5 max-h-28 overflow-y-auto">
                                       {existingNewNdcs.length > 0 ? (
                                         existingNewNdcs.map((item) => (
-                                          <div key={item.ndc} className="flex flex-col">
-                                            <span className="font-mono text-[10px] text-foreground/70">{item.ndc}</span>
-                                            <span className="text-[9px] text-muted-foreground truncate max-w-[180px]" title={item.ndcName}>{item.ndcName}</span>
+                                          <div key={item.ndc} className="flex items-center gap-2">
+                                            <span className="font-mono text-[10px] text-foreground/70 shrink-0">{item.ndc}</span>
+                                            <span className="text-[9px] text-muted-foreground truncate" title={item.ndcName}>{item.ndcName}</span>
                                           </div>
                                         ))
                                       ) : (
@@ -1907,12 +1907,12 @@ function Step3Content({
                                           {remainingOldNdcs.length}
                                         </Badge>
                                       </div>
-                                      <div className="space-y-1 max-h-28 overflow-y-auto">
+                                      <div className="space-y-0.5 max-h-24 overflow-y-auto">
                                         {remainingOldNdcs.length > 0 ? (
                                           remainingOldNdcs.map((item) => (
-                                            <div key={item.ndc} className="flex flex-col">
-                                              <span className="font-mono text-[10px] text-muted-foreground">{item.ndc}</span>
-                                              <span className="text-[9px] text-muted-foreground/70 truncate max-w-[140px]" title={item.ndcName}>{item.ndcName}</span>
+                                            <div key={item.ndc} className="flex items-center gap-2">
+                                              <span className="font-mono text-[10px] text-muted-foreground shrink-0">{item.ndc}</span>
+                                              <span className="text-[9px] text-muted-foreground/70 truncate" title={item.ndcName}>{item.ndcName}</span>
                                             </div>
                                           ))
                                         ) : (
@@ -1936,7 +1936,7 @@ function Step3Content({
                                         <span className="font-mono text-xs font-semibold text-[#007000]">{newGpi}</span>
                                       </div>
                                       <div className="text-[10px] text-muted-foreground mb-1.5">{newGpiName}</div>
-                                      <div className="grid grid-cols-2 gap-2">
+                                      <div className="grid grid-cols-2 gap-3">
                                         <div>
                                           <div className="flex items-center gap-1 mb-0.5">
                                             <span className="text-[9px] font-semibold text-[#007000]">Incoming</span>
@@ -1944,11 +1944,11 @@ function Step3Content({
                                               {ndcsToThisGpi.length}
                                             </Badge>
                                           </div>
-                                          <div className="space-y-1">
+                                          <div className="space-y-0.5">
                                             {ndcsToThisGpi.map(({ ndc, ndcName }) => (
-                                              <div key={ndc} className="flex flex-col">
-                                                <span className="font-mono text-[9px] text-foreground">{ndc}</span>
-                                                <span className="text-[8px] text-muted-foreground truncate max-w-[120px]" title={ndcName}>{ndcName}</span>
+                                              <div key={ndc} className="flex items-center gap-1.5">
+                                                <span className="font-mono text-[9px] text-foreground shrink-0">{ndc}</span>
+                                                <span className="text-[8px] text-muted-foreground truncate" title={ndcName}>{ndcName}</span>
                                               </div>
                                             ))}
                                           </div>
@@ -1960,12 +1960,12 @@ function Step3Content({
                                               {existingNewNdcs.length}
                                             </Badge>
                                           </div>
-                                          <div className="space-y-1">
+                                          <div className="space-y-0.5">
                                             {existingNewNdcs.length > 0 ? (
                                               existingNewNdcs.map((item) => (
-                                                <div key={item.ndc} className="flex flex-col">
-                                                  <span className="font-mono text-[9px] text-muted-foreground">{item.ndc}</span>
-                                                  <span className="text-[8px] text-muted-foreground/70 truncate max-w-[120px]" title={item.ndcName}>{item.ndcName}</span>
+                                                <div key={item.ndc} className="flex items-center gap-1.5">
+                                                  <span className="font-mono text-[9px] text-muted-foreground shrink-0">{item.ndc}</span>
+                                                  <span className="text-[8px] text-muted-foreground/70 truncate" title={item.ndcName}>{item.ndcName}</span>
                                                 </div>
                                               ))
                                             ) : (
