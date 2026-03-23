@@ -1254,15 +1254,15 @@ function Step3Content({
                           </div>
                         </td>
                         {/* Old GPI Name */}
-                        <td className="px-4 py-3 align-top text-xs text-muted-foreground max-w-[180px]">
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
                           <div className="space-y-1">
                             {ndcsByOldGpi.map(({ oldGpi, oldGpiName }) => (
-                              <div key={oldGpi} className="truncate" title={oldGpiName}>{oldGpiName}</div>
+                              <div key={oldGpi} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={oldGpiName}>{oldGpiName || "-"}</div>
                             ))}
                           </div>
                         </td>
                         {/* Single New GPI */}
-                        <td className={`px-4 py-3 font-mono font-semibold ${cfg.color} align-top`}>
+                        <td className={`px-3 py-3 font-mono font-semibold ${cfg.color} align-top`}>
                           <div className="flex items-center gap-2">
                             <GitMerge className="h-4 w-4 shrink-0" />
                             {group.newGpi}
@@ -1272,8 +1272,8 @@ function Step3Content({
                           </p>
                         </td>
                         {/* New GPI Name */}
-                        <td className="px-4 py-3 align-top text-xs text-muted-foreground max-w-[180px]">
-                          <span className="truncate" title={newGpiName}>{newGpiName}</span>
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
+                          <div className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={newGpiName}>{newGpiName || "-"}</div>
                         </td>
                         {/* Impacted NDCs - grouped by source GPI */}
                         <td className="px-4 py-3 align-top">
@@ -1299,15 +1299,15 @@ function Step3Content({
                           </p>
                         </td>
                         {/* NDC Names */}
-                        <td className="px-4 py-3 align-top text-xs text-muted-foreground max-w-[200px]">
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[140px]">
                           <div className="space-y-0.5 max-h-32 overflow-y-auto">
                             {ndcsByOldGpi.flatMap(({ movingNdcs }) => movingNdcs).map(({ ndc, ndcName }) => (
-                              <div key={ndc} className="truncate" title={ndcName}>{ndcName}</div>
+                              <div key={ndc} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[160px]" title={ndcName}>{ndcName || "-"}</div>
                             ))}
                           </div>
                         </td>
                         {/* Change Type */}
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-3 py-3 align-top">
                           <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
                             Merge
                           </Badge>
@@ -1488,15 +1488,15 @@ function Step3Content({
                           </div>
                         </td>
                         {/* Old GPI Name */}
-                        <td className="px-4 py-3 align-top text-xs text-muted-foreground max-w-[180px]">
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
                           <div className="space-y-1">
                             {ndcsByOldGpi.map(({ oldGpi, oldGpiName }) => (
-                              <div key={oldGpi} className="truncate" title={oldGpiName}>{oldGpiName}</div>
+                              <div key={oldGpi} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={oldGpiName}>{oldGpiName || "-"}</div>
                             ))}
                           </div>
                         </td>
                         {/* Single New GPI */}
-                        <td className={`px-4 py-3 font-mono font-semibold ${cfg.color} align-top`}>
+                        <td className={`px-3 py-3 font-mono font-semibold ${cfg.color} align-top`}>
                           <div className="flex items-center gap-2">
                             <ArrowRightLeft className="h-4 w-4 shrink-0" />
                             {group.newGpi}
@@ -1506,11 +1506,11 @@ function Step3Content({
                           </p>
                         </td>
                         {/* New GPI Name */}
-                        <td className="px-4 py-3 align-top text-xs text-muted-foreground max-w-[180px]">
-                          <span className="truncate" title={newGpiName}>{newGpiName}</span>
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
+                          <div className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={newGpiName}>{newGpiName || "-"}</div>
                         </td>
                         {/* Impacted NDCs - grouped by source GPI */}
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-3 py-3 align-top">
                           <div className="space-y-2 max-h-32 overflow-y-auto">
                             {ndcsByOldGpi.map(({ oldGpi, movingNdcs }, gpiIdx) => (
                               <div key={oldGpi} className={`${gpiIdx > 0 ? "pt-2 border-t border-dashed border-border" : ""}`}>
@@ -1533,15 +1533,15 @@ function Step3Content({
                           </p>
                         </td>
                         {/* NDC Names */}
-                        <td className="px-4 py-3 align-top text-xs text-muted-foreground max-w-[200px]">
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[140px]">
                           <div className="space-y-0.5 max-h-32 overflow-y-auto">
                             {ndcsByOldGpi.flatMap(({ movingNdcs }) => movingNdcs).map(({ ndc, ndcName }) => (
-                              <div key={ndc} className="truncate" title={ndcName}>{ndcName}</div>
+                              <div key={ndc} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[160px]" title={ndcName}>{ndcName || "-"}</div>
                             ))}
                           </div>
                         </td>
                         {/* Change Type */}
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-3 py-3 align-top">
                           <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
                             Move
                           </Badge>
@@ -1716,11 +1716,11 @@ function Step3Content({
                           </div>
                         </td>
                         {/* Old GPI Name */}
-                        <td className="px-4 py-3 align-top text-xs text-muted-foreground max-w-[180px]">
-                          <span className="truncate" title={oldGpiName}>{oldGpiName}</span>
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
+                          <div className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={oldGpiName}>{oldGpiName || "-"}</div>
                         </td>
                         {/* New GPIs - multiple values stacked */}
-                        <td className={`px-4 py-3 font-mono font-semibold ${cfg.color} align-top`}>
+                        <td className={`px-3 py-3 font-mono font-semibold ${cfg.color} align-top`}>
                           <div className="flex items-start gap-2">
                             <GitBranch className="h-4 w-4 shrink-0 mt-0.5" />
                             <div className="space-y-1">
@@ -1739,15 +1739,15 @@ function Step3Content({
                           </p>
                         </td>
                         {/* New GPI Names */}
-                        <td className="px-4 py-3 align-top text-xs text-muted-foreground max-w-[180px]">
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
                           <div className="space-y-1">
                             {ndcsByNewGpi.map(({ newGpi, newGpiName }) => (
-                              <div key={newGpi} className="truncate" title={newGpiName}>{newGpiName}</div>
+                              <div key={newGpi} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={newGpiName}>{newGpiName || "-"}</div>
                             ))}
                           </div>
                         </td>
                         {/* Impacted NDCs - grouped by target GPI */}
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-3 py-3 align-top">
                           <div className="space-y-2 max-h-32 overflow-y-auto">
                             {ndcsByNewGpi.map(({ newGpi, ndcsToThisGpi }, gpiIdx) => (
                               <div key={newGpi} className={`${gpiIdx > 0 ? "pt-2 border-t border-dashed border-border" : ""}`}>
@@ -1770,15 +1770,15 @@ function Step3Content({
                           </p>
                         </td>
                         {/* NDC Names */}
-                        <td className="px-4 py-3 align-top text-xs text-muted-foreground max-w-[200px]">
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[140px]">
                           <div className="space-y-0.5 max-h-32 overflow-y-auto">
                             {ndcsByNewGpi.flatMap(({ ndcsToThisGpi }) => ndcsToThisGpi).map(({ ndc, ndcName }) => (
-                              <div key={ndc} className="truncate" title={ndcName}>{ndcName}</div>
+                              <div key={ndc} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[160px]" title={ndcName}>{ndcName || "-"}</div>
                             ))}
                           </div>
                         </td>
                         {/* Change Type */}
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-3 py-3 align-top">
                           <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
                             Split
                           </Badge>
