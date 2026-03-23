@@ -1039,15 +1039,15 @@ export function ReportingCenter() {
                 {/* Application & Report Name */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-xs font-medium text-foreground">Application</Label>
+                    <Label className="text-xs font-medium text-foreground">Report Section</Label>
                     <Select value={application} onValueChange={(val) => {
                       setApplication(val)
                       setGeneratedReport(null)
                       if (CARRIER_LIST_ONLY_APPS.includes(val)) { setDateFrom(""); setDateThru(""); setGpiLevel("all") }
                     }}>
-                      <SelectTrigger className="mt-1.5"><SelectValue placeholder="Select Application" /></SelectTrigger>
+                      <SelectTrigger className="mt-1.5"><SelectValue placeholder="Select Report Section" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Applications</SelectItem>
+                        <SelectItem value="all">All Sections</SelectItem>
                         {APPLICATION_OPTIONS.map((opt) => (<SelectItem key={opt} value={opt}>{opt}</SelectItem>))}
                       </SelectContent>
                     </Select>
@@ -1056,7 +1056,7 @@ export function ReportingCenter() {
                     <Label className="text-xs font-medium text-foreground">Report Name</Label>
                     <Select value={reportName} onValueChange={(val) => { setReportName(val); setGeneratedReport(null) }} disabled={application === "all" || availableReportNames.length === 0}>
                       <SelectTrigger className="mt-1.5">
-                        <SelectValue placeholder={application === "all" ? "Select Application first" : availableReportNames.length === 0 ? "No reports available" : "Select Report Name"} />
+                        <SelectValue placeholder={application === "all" ? "Select Report Section first" : availableReportNames.length === 0 ? "No reports available" : "Select Report Name"} />
                       </SelectTrigger>
                       <SelectContent>
                         {availableReportNames.length > 1 && <SelectItem value="all">All Reports</SelectItem>}
@@ -1074,7 +1074,7 @@ export function ReportingCenter() {
                 {isCarrierListOnly && (
                   <p className="text-xs text-[#0C55B8] flex items-center gap-1 -mt-2">
                     <AlertCircle className="h-3 w-3" />
-                    This application only requires Carrier ID and List ID
+                    This report section only requires Carrier ID and List ID
                   </p>
                 )}
 
