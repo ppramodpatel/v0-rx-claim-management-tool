@@ -166,11 +166,13 @@ const REPORT_SCHEMAS: Record<string, { title: string; subtitle: string; columns:
       { key: "memberId", label: "Member ID", mono: true },
       { key: "priorAuthNumber", label: "Prior Auth Number", mono: true },
       { key: "existingGpiId", label: "Existing GPI ID", mono: true },
+      { key: "existingGpiName", label: "GPI Name", maxW: "160px" },
       { key: "effectiveDate", label: "Eff. Date", mono: true },
       { key: "termedDate", label: "Termed Date", mono: true },
       { key: "reasonCode", label: "Reason Code", center: true, mono: true },
       { key: "agentCode", label: "Agent Code", center: true, mono: true },
       { key: "newGpiId", label: "New GPI ID", mono: true },
+      { key: "newGpiName", label: "New GPI Name", maxW: "160px" },
     ],
   },
   RCGCD002WT: {
@@ -183,11 +185,13 @@ const REPORT_SCHEMAS: Record<string, { title: string; subtitle: string; columns:
       { key: "memberId", label: "Member ID", mono: true },
       { key: "priorAuthNumber", label: "Prior Auth Number", mono: true },
       { key: "existingGpiId", label: "Existing GPI ID", mono: true },
+      { key: "existingGpiName", label: "GPI Name", maxW: "160px" },
       { key: "effectiveDate", label: "Eff. Date", mono: true },
       { key: "termedDate", label: "Termed Date", mono: true },
       { key: "reasonCode", label: "Reason Code", center: true, mono: true },
       { key: "agentCode", label: "Agent Code", center: true, mono: true },
       { key: "newGpiId", label: "New GPI ID", mono: true },
+      { key: "newGpiName", label: "New GPI Name", maxW: "160px" },
     ],
   },
   RCGCD003W: {
@@ -908,43 +912,23 @@ function InlineReportViewer({
                   )
 
                   if (isExpanded) {
-                    const gpiName = row.gpiName || row.existingGpiName || ""
-                    const newGpiNameVal = row.newGpiName || ""
                     rows.push(
                       <tr key={`ndc-${globalIdx}`} className="bg-blue-50/60">
                         <td></td>
                         <td colSpan={schema.columns.length + 1} className="px-3 py-2">
-                          <div className="space-y-2">
-                            {/* GPI Names row */}
-                            <div className="flex items-center gap-4 text-[11px]">
-                              {gpiName && (
-                                <div className="flex items-center gap-1.5">
-                                  <span className="font-semibold text-muted-foreground">Existing GPI:</span>
-                                  <span className="text-foreground">{gpiName}</span>
-                                </div>
-                              )}
-                              {newGpiNameVal && (
-                                <div className="flex items-center gap-1.5">
-                                  <span className="font-semibold text-[#0C55B8]">New GPI:</span>
-                                  <span className="text-foreground">{newGpiNameVal}</span>
-                                </div>
-                              )}
-                            </div>
-                            {/* NDCs row */}
-                            <div className="flex items-start gap-3">
-                              <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap pt-0.5">Impacted NDCs:</span>
-                              <div className="flex flex-wrap gap-x-4 gap-y-1">
-                                {row.impactedNdcs.map((item) => {
-                                  const ndc = typeof item === "string" ? item : item.ndc
-                                  const ndcName = typeof item === "string" ? (NDC_NAME_MAP[item] || "") : item.ndcName
-                                  return (
-                                    <div key={ndc} className="flex items-center gap-1.5">
-                                      <Badge variant="outline" className="font-mono text-[11px] bg-white border-border px-2 py-0.5">{ndc}</Badge>
-                                      {ndcName && <span className="text-[10px] text-muted-foreground">{ndcName}</span>}
-                                    </div>
-                                  )
-                                })}
-                              </div>
+                          <div className="flex items-start gap-3">
+                            <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap pt-0.5">Impacted NDCs:</span>
+                            <div className="flex flex-wrap gap-x-4 gap-y-1">
+                              {row.impactedNdcs.map((item) => {
+                                const ndc = typeof item === "string" ? item : item.ndc
+                                const ndcName = typeof item === "string" ? (NDC_NAME_MAP[item] || "") : item.ndcName
+                                return (
+                                  <div key={ndc} className="flex items-center gap-1.5">
+                                    <Badge variant="outline" className="font-mono text-[11px] bg-white border-border px-2 py-0.5">{ndc}</Badge>
+                                    {ndcName && <span className="text-[10px] text-muted-foreground">{ndcName}</span>}
+                                  </div>
+                                )
+                              })}
                             </div>
                           </div>
                         </td>
@@ -1219,41 +1203,6 @@ export function ReportingCenter() {
             </CardContent>
           </Card>
 
-          {/* Select Report Type */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">Select Report Type</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {REPORT_TYPES.map((report) => {
-                const isSelected = selectedReport === report.id
-                return (
-                  <button key={report.id} onClick={() => setSelectedReport(report.id)} className={`w-full flex items-center gap-4 p-4 rounded-lg border transition-all text-left ${isSelected ? "border-[#007000] bg-[#F0FDF4]" : "border-border hover:bg-secondary/50"}`}>
-                    <div className={`shrink-0 rounded-lg p-2.5 ${report.iconBg}`}>
-                      <FileText className={`h-5 w-5 ${report.iconColor}`} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-foreground">{report.title}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{report.description}</p>
-                    </div>
-                    {isSelected && <CheckCircle2 className="h-5 w-5 text-[#007000] shrink-0" />}
-                  </button>
-                )
-              })}
-            </CardContent>
-          </Card>
-
-          {/* Output Format */}
-          <Card>
-            <CardContent className="pt-6">
-              <h3 className="text-base font-semibold text-foreground mb-4">Output Format</h3>
-              <div className="grid grid-cols-3 gap-4">
-                <Button className="bg-[#002677] hover:bg-[#001B5E] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading CSV report...")}><Download className="h-4 w-4 mr-2" />Download CSV</Button>
-                <Button className="bg-[#EF4444] hover:bg-[#DC2626] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading PDF report...")}><Download className="h-4 w-4 mr-2" />Download PDF</Button>
-                <Button className="bg-[#0C55B8] hover:bg-[#0052A3] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading Excel report...")}><Download className="h-4 w-4 mr-2" />Download Excel</Button>
-              </div>
-            </CardContent>
-          </Card>
         </div>
 
         {/* Right Column */}
