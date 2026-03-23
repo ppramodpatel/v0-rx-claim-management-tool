@@ -81,23 +81,84 @@ type NdcMapping = {
 ]
 
 // Existing NDCs in system (mock data representing current state before changes)
-const EXISTING_NDCS_BY_GPI: Record<string, string[]> = {
+const EXISTING_NDCS_BY_GPI: Record<string, { ndc: string; ndcName: string }[]> = {
   // Old GPIs - NDCs currently assigned
-  "38900040002030": ["00517117101", "00517117110", "00517117125", "00517117150", "00517117175"],
-  "38900040002060": ["00517303001", "00517303015", "00517303030", "00517303060"],
-  "38900040002070": ["00517408025", "00517408050", "00517408100"],
-  "81200000000900": ["00065903573", "00065904072", "00065904390", "00065904590", "00065914172", "00065914272", "00065915072", "00065915073", "00065915272", "00065915273", "00065916001", "00065916002"],
-  "27100015001510": ["00093310556", "00093310605", "00093310710", "00093310801", "00093310901"],
-  "49280030201020": ["00093311001", "00093311010", "00093311020"], // Complete move - ALL will move
-  "66100020001005": ["68462023530", "68462023590", "68462023630", "68462023690"], // Complete move - ALL will move (drug reformulation)
+  "38900040002030": [
+    { ndc: "00517117101", ndcName: "Lisinopril 10mg Tab" },
+    { ndc: "00517117110", ndcName: "Lisinopril 20mg Tab" },
+    { ndc: "00517117125", ndcName: "Lisinopril 25mg Tab" },
+    { ndc: "00517117150", ndcName: "Lisinopril 30mg Tab" },
+    { ndc: "00517117175", ndcName: "Lisinopril 40mg Tab" }
+  ],
+  "38900040002060": [
+    { ndc: "00517303001", ndcName: "Metformin 500mg Tab" },
+    { ndc: "00517303015", ndcName: "Metformin 750mg Tab" },
+    { ndc: "00517303030", ndcName: "Metformin 850mg Tab" },
+    { ndc: "00517303060", ndcName: "Metformin 1000mg Tab" }
+  ],
+  "38900040002070": [
+    { ndc: "00517408025", ndcName: "Atorvastatin 10mg Tab" },
+    { ndc: "00517408050", ndcName: "Atorvastatin 20mg Tab" },
+    { ndc: "00517408100", ndcName: "Atorvastatin 40mg Tab" }
+  ],
+  "81200000000900": [
+    { ndc: "00065903573", ndcName: "Restasis 0.05% Eye Drop" },
+    { ndc: "00065904072", ndcName: "Restasis 0.1% Eye Drop" },
+    { ndc: "00065904390", ndcName: "Restasis Multi 0.05%" },
+    { ndc: "00065904590", ndcName: "Restasis Multi 0.1%" },
+    { ndc: "00065914172", ndcName: "Xiidra 5% Eye Drop" },
+    { ndc: "00065914272", ndcName: "Xiidra 5% Multi" },
+    { ndc: "00065915072", ndcName: "Cequa 0.09% Eye Drop" },
+    { ndc: "00065915073", ndcName: "Cequa 0.09% Multi" },
+    { ndc: "00065915272", ndcName: "Tyrvaya 0.03mg Spray" },
+    { ndc: "00065915273", ndcName: "Tyrvaya 0.06mg Spray" },
+    { ndc: "00065916001", ndcName: "Eysuvis 0.25% Drop" },
+    { ndc: "00065916002", ndcName: "Eysuvis 0.25% Multi" }
+  ],
+  "27100015001510": [
+    { ndc: "00093310556", ndcName: "Omeprazole 10mg Cap" },
+    { ndc: "00093310605", ndcName: "Omeprazole 20mg Cap" },
+    { ndc: "00093310710", ndcName: "Omeprazole 40mg Cap" },
+    { ndc: "00093310801", ndcName: "Omeprazole DR 20mg" },
+    { ndc: "00093310901", ndcName: "Omeprazole DR 40mg" }
+  ],
+  "49280030201020": [ // Complete move - ALL will move
+    { ndc: "00093311001", ndcName: "Amlodipine 2.5mg Tab" },
+    { ndc: "00093311010", ndcName: "Amlodipine 5mg Tab" },
+    { ndc: "00093311020", ndcName: "Amlodipine 10mg Tab" }
+  ],
+  "66100020001005": [ // Complete move - ALL will move (drug reformulation)
+    { ndc: "68462023530", ndcName: "Gabapentin 100mg Cap" },
+    { ndc: "68462023590", ndcName: "Gabapentin 300mg Cap" },
+    { ndc: "68462023630", ndcName: "Gabapentin 400mg Cap" },
+    { ndc: "68462023690", ndcName: "Gabapentin 600mg Tab" }
+  ],
   // New GPIs - NDCs already existing before merge/split/move
-  "38000032002040": ["00378201001", "00378201010", "00378201020"], // Already has some NDCs
-  "81200000000910": ["00591012001", "00591012010"], // Pre-existing NDCs
-  "81200000000920": ["00591013001"], // Pre-existing NDCs
+  "38000032002040": [ // Already has some NDCs
+    { ndc: "00378201001", ndcName: "ACE Inhibitor Combo 5mg" },
+    { ndc: "00378201010", ndcName: "ACE Inhibitor Combo 10mg" },
+    { ndc: "00378201020", ndcName: "ACE Inhibitor Combo 20mg" }
+  ],
+  "81200000000910": [ // Pre-existing NDCs
+    { ndc: "00591012001", ndcName: "Cyclosporine Opth 0.05%" },
+    { ndc: "00591012010", ndcName: "Cyclosporine Opth 0.1%" }
+  ],
+  "81200000000920": [ // Pre-existing NDCs
+    { ndc: "00591013001", ndcName: "Lifitegrast Opth 5%" }
+  ],
   "81200000000930": [], // Empty - new GPI
-  "27100015001520": ["00093320101", "00093320201", "00093320301"], // Pre-existing NDCs
-  "49280030201010": ["00093321001"], // Pre-existing NDCs - will receive complete move
-  "66100020002010": ["68462024001", "68462024010"], // Pre-existing NDCs - will receive drug reformulation move
+  "27100015001520": [ // Pre-existing NDCs
+    { ndc: "00093320101", ndcName: "Esomeprazole 20mg Cap" },
+    { ndc: "00093320201", ndcName: "Esomeprazole 40mg Cap" },
+    { ndc: "00093320301", ndcName: "Esomeprazole DR 20mg" }
+  ],
+  "49280030201010": [ // Pre-existing NDCs - will receive complete move
+    { ndc: "00093321001", ndcName: "Amlodipine-Benaz 5mg" }
+  ],
+  "66100020002010": [ // Pre-existing NDCs - will receive drug reformulation move
+    { ndc: "68462024001", ndcName: "Gabapentin ER 300mg" },
+    { ndc: "68462024010", ndcName: "Gabapentin ER 600mg" }
+  ]
 }
 
 // Helper to compute summary stats from NDC data
@@ -1208,7 +1269,7 @@ function Step3Content({
                     const existingNdcs = EXISTING_NDCS_BY_GPI[oldGpi] || []
                     const rowsForGpi = group.rows.filter((r) => r.oldGpi === oldGpi)
                     const movingNdcs = rowsForGpi.map((r) => ({ ndc: r.ndc, ndcName: r.ndcName }))
-                    const remainingNdcs = existingNdcs.filter((ndc) => !rowsForGpi.some(r => r.ndc === ndc))
+                    const remainingNdcs = existingNdcs.filter((item) => !rowsForGpi.some(r => r.ndc === item.ndc))
                     const oldGpiName = rowsForGpi[0]?.oldGpiName || ""
                     return { oldGpi, oldGpiName, existingNdcs, movingNdcs, remainingNdcs }
                   })
@@ -1370,10 +1431,13 @@ function Step3Content({
                                             {remainingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-0.5 max-h-20 overflow-y-auto">
+                                        <div className="space-y-1 max-h-28 overflow-y-auto">
                                           {remainingNdcs.length > 0 ? (
-                                            remainingNdcs.map((ndc) => (
-                                              <div key={ndc} className="font-mono text-[10px] text-muted-foreground">{ndc}</div>
+                                            remainingNdcs.map((item) => (
+                                              <div key={item.ndc} className="flex flex-col">
+                                                <span className="font-mono text-[10px] text-muted-foreground">{item.ndc}</span>
+                                                <span className="text-[9px] text-muted-foreground/70 truncate max-w-[140px]" title={item.ndcName}>{item.ndcName}</span>
+                                              </div>
                                             ))
                                           ) : (
                                             <p className="text-[9px] text-muted-foreground italic">GPI empty after merge</p>
@@ -1400,10 +1464,13 @@ function Step3Content({
                                         {existingNewNdcs.length}
                                       </Badge>
                                     </div>
-                                    <div className="space-y-0.5 max-h-24 overflow-y-auto">
+                                    <div className="space-y-1 max-h-32 overflow-y-auto">
                                       {existingNewNdcs.length > 0 ? (
-                                        existingNewNdcs.map((ndc) => (
-                                          <div key={ndc} className="font-mono text-[10px] text-foreground/70">{ndc}</div>
+                                        existingNewNdcs.map((item) => (
+                                          <div key={item.ndc} className="flex flex-col">
+                                            <span className="font-mono text-[10px] text-foreground/70">{item.ndc}</span>
+                                            <span className="text-[9px] text-muted-foreground truncate max-w-[180px]" title={item.ndcName}>{item.ndcName}</span>
+                                          </div>
                                         ))
                                       ) : (
                                         <p className="text-[9px] text-muted-foreground italic">New GPI (no existing NDCs)</p>
@@ -1440,7 +1507,7 @@ function Step3Content({
                     const existingNdcs = EXISTING_NDCS_BY_GPI[oldGpi] || []
                     const rowsForGpi = group.rows.filter((r) => r.oldGpi === oldGpi)
                     const movingNdcs = rowsForGpi.map((r) => ({ ndc: r.ndc, ndcName: r.ndcName }))
-                    const remainingNdcs = existingNdcs.filter((ndc) => !rowsForGpi.some(r => r.ndc === ndc))
+                    const remainingNdcs = existingNdcs.filter((item) => !rowsForGpi.some(r => r.ndc === item.ndc))
                     const oldGpiName = rowsForGpi[0]?.oldGpiName || ""
                     return { oldGpi, oldGpiName, existingNdcs, movingNdcs, remainingNdcs }
                   })
@@ -1603,10 +1670,13 @@ function Step3Content({
                                             {remainingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-0.5 max-h-20 overflow-y-auto">
+                                        <div className="space-y-1 max-h-28 overflow-y-auto">
                                           {remainingNdcs.length > 0 ? (
-                                            remainingNdcs.map((ndc) => (
-                                              <div key={ndc} className="font-mono text-[10px] text-muted-foreground">{ndc}</div>
+                                            remainingNdcs.map((item) => (
+                                              <div key={item.ndc} className="flex flex-col">
+                                                <span className="font-mono text-[10px] text-muted-foreground">{item.ndc}</span>
+                                                <span className="text-[9px] text-muted-foreground/70 truncate max-w-[140px]" title={item.ndcName}>{item.ndcName}</span>
+                                              </div>
                                             ))
                                           ) : (
                                             <p className="text-[9px] text-muted-foreground italic">GPI empty after move</p>
@@ -1633,10 +1703,13 @@ function Step3Content({
                                         {existingNewNdcs.length}
                                       </Badge>
                                     </div>
-                                    <div className="space-y-0.5 max-h-24 overflow-y-auto">
+                                    <div className="space-y-1 max-h-32 overflow-y-auto">
                                       {existingNewNdcs.length > 0 ? (
-                                        existingNewNdcs.map((ndc) => (
-                                          <div key={ndc} className="font-mono text-[10px] text-foreground/70">{ndc}</div>
+                                        existingNewNdcs.map((item) => (
+                                          <div key={item.ndc} className="flex flex-col">
+                                            <span className="font-mono text-[10px] text-foreground/70">{item.ndc}</span>
+                                            <span className="text-[9px] text-muted-foreground truncate max-w-[180px]" title={item.ndcName}>{item.ndcName}</span>
+                                          </div>
                                         ))
                                       ) : (
                                         <p className="text-[9px] text-muted-foreground italic">New GPI (no existing NDCs)</p>
@@ -1670,7 +1743,7 @@ function Step3Content({
                   // Get existing NDCs
                   const existingOldNdcs = EXISTING_NDCS_BY_GPI[group.oldGpi] || []
                   const movingNdcs = group.rows.map((r) => r.ndc)
-                  const remainingOldNdcs = existingOldNdcs.filter((ndc) => !movingNdcs.includes(ndc))
+                  const remainingOldNdcs = existingOldNdcs.filter((item) => !movingNdcs.includes(item.ndc))
                   const oldGpiName = group.rows[0]?.oldGpiName || ""
                   
                   // Group by new GPI to show NDCs going to each target
@@ -1834,10 +1907,13 @@ function Step3Content({
                                           {remainingOldNdcs.length}
                                         </Badge>
                                       </div>
-                                      <div className="space-y-0.5 max-h-24 overflow-y-auto">
+                                      <div className="space-y-1 max-h-28 overflow-y-auto">
                                         {remainingOldNdcs.length > 0 ? (
-                                          remainingOldNdcs.map((ndc) => (
-                                            <div key={ndc} className="font-mono text-[10px] text-muted-foreground">{ndc}</div>
+                                          remainingOldNdcs.map((item) => (
+                                            <div key={item.ndc} className="flex flex-col">
+                                              <span className="font-mono text-[10px] text-muted-foreground">{item.ndc}</span>
+                                              <span className="text-[9px] text-muted-foreground/70 truncate max-w-[140px]" title={item.ndcName}>{item.ndcName}</span>
+                                            </div>
                                           ))
                                         ) : (
                                           <p className="text-[9px] text-muted-foreground italic">GPI empty after split</p>
@@ -1884,10 +1960,13 @@ function Step3Content({
                                               {existingNewNdcs.length}
                                             </Badge>
                                           </div>
-                                          <div className="space-y-0.5">
+                                          <div className="space-y-1">
                                             {existingNewNdcs.length > 0 ? (
-                                              existingNewNdcs.map((ndc) => (
-                                                <div key={ndc} className="font-mono text-[9px] text-muted-foreground">{ndc}</div>
+                                              existingNewNdcs.map((item) => (
+                                                <div key={item.ndc} className="flex flex-col">
+                                                  <span className="font-mono text-[9px] text-muted-foreground">{item.ndc}</span>
+                                                  <span className="text-[8px] text-muted-foreground/70 truncate max-w-[120px]" title={item.ndcName}>{item.ndcName}</span>
+                                                </div>
                                               ))
                                             ) : (
                                               <p className="text-[8px] text-muted-foreground italic">New GPI</p>
