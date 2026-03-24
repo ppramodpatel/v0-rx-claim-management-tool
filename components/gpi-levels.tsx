@@ -66,6 +66,104 @@ const LIST_OVERRIDES_DATA = [
   { id: "3", name: "Specialty Pharmacy", desc: "High-precision matching", level: "Level 12" },
 ]
 
+// Sample data for Plan GPI List dropdown
+const PLAN_GPI_LISTS = [
+  { id: "PGL001", name: "Commercial Standard List", status: "active" },
+  { id: "PGL002", name: "Medicare Part D List", status: "active" },
+  { id: "PGL003", name: "Medicaid Preferred List", status: "active" },
+  { id: "PGL004", name: "Specialty Drug List", status: "active" },
+  { id: "PGL005", name: "Generic Preferred List", status: "inactive" },
+  { id: "PGL006", name: "Brand Required List", status: "inactive" },
+  { id: "PGL007", name: "Step Therapy List", status: "active" },
+]
+
+// Sample data for Member Prior Authorization cascading dropdowns
+const MEMBER_PA_DATA = {
+  carriers: [
+    { id: "1656", name: "1656 - UHC Commercial", status: "active" },
+    { id: "BAM", name: "BAM - Blue Advantage", status: "active" },
+    { id: "FLEXCEPT", name: "FLEXCEPT - Flex Benefits", status: "active" },
+    { id: "HCRGASA", name: "HCRGASA - Healthcare Regional", status: "inactive" },
+    { id: "TEST", name: "TEST - Test Carrier", status: "inactive" },
+  ],
+  accounts: {
+    "1656": [
+      { id: "SCO004SRT", name: "SCO004SRT - Standard Commercial", status: "active" },
+      { id: "ACC001", name: "ACC001 - Primary Account", status: "active" },
+      { id: "ACC002", name: "ACC002 - Secondary Account", status: "inactive" },
+    ],
+    "BAM": [
+      { id: "BAM", name: "BAM - Default Account", status: "active" },
+      { id: "BAM_PREM", name: "BAM_PREM - Premium Account", status: "active" },
+    ],
+    "FLEXCEPT": [
+      { id: "FLEXCEPT_AC", name: "FLEXCEPT_AC - Main Account", status: "active" },
+    ],
+    "HCRGASA": [
+      { id: "SOUTHERN_PA_OR", name: "SOUTHERN_PA_OR - Southern Region", status: "active" },
+    ],
+    "TEST": [
+      { id: "ACC_TEST_1", name: "ACC_TEST_1 - Test Account", status: "active" },
+    ],
+  },
+  groups: {
+    "SCO004SRT": [
+      { id: "MGBMBR2", name: "MGBMBR2 - Main Group", status: "active" },
+      { id: "GRP001", name: "GRP001 - Group One", status: "active" },
+    ],
+    "ACC001": [
+      { id: "GRP002", name: "GRP002 - Group Two", status: "active" },
+    ],
+    "BAM": [
+      { id: "BAM", name: "BAM - Default Group", status: "active" },
+    ],
+    "FLEXCEPT_AC": [
+      { id: "GRP_FLX01", name: "GRP_FLX01 - Flex Group", status: "active" },
+    ],
+    "SOUTHERN_PA_OR": [
+      { id: "PCC4571_PA88II", name: "PCC4571_PA88II - PA Group", status: "active" },
+    ],
+    "ACC_TEST_1": [
+      { id: "GRP_TEST_1", name: "GRP_TEST_1 - Test Group", status: "active" },
+    ],
+  },
+  members: {
+    "MGBMBR2": [
+      { id: "MGBMBR2", name: "MGBMBR2 - Member One", status: "active" },
+      { id: "MBR001", name: "MBR001 - John Doe", status: "active" },
+    ],
+    "BAM": [
+      { id: "AQIKLOHYMC", name: "AQIKLOHYMC - Member BAM", status: "active" },
+    ],
+    "GRP_FLX01": [
+      { id: "MBR_FLX1001", name: "MBR_FLX1001 - Flex Member", status: "active" },
+    ],
+    "PCC4571_PA88II": [
+      { id: "10020688_PA", name: "10020688_PA - PA Member", status: "active" },
+    ],
+    "GRP_TEST_1": [
+      { id: "AQIKLOHYMC", name: "AQIKLOHYMC - Test Member", status: "active" },
+    ],
+  },
+  priorAuths: {
+    "MGBMBR2": [
+      { id: "PA182", name: "PA182 - Authorization 1", status: "active" },
+      { id: "PA183", name: "PA183 - Authorization 2", status: "active" },
+      { id: "PA184", name: "PA184 - Authorization 3", status: "inactive" },
+    ],
+    "AQIKLOHYMC": [
+      { id: "0000177", name: "0000177 - BAM Auth", status: "active" },
+    ],
+    "MBR_FLX1001": [
+      { id: "PA002201", name: "PA002201 - Flex Auth 1", status: "active" },
+      { id: "PA002202", name: "PA002202 - Flex Auth 2", status: "active" },
+    ],
+    "10020688_PA": [
+      { id: "04291882", name: "04291882 - Regional Auth", status: "active" },
+    ],
+  },
+}
+
 const INITIAL_SAVED_CONFIGS: SavedConfiguration[] = [
   {
     id: "config-1",
@@ -113,6 +211,22 @@ export function GPILevels() {
   const [newConfigName, setNewConfigName] = useState("")
   const [saveConfigTeams, setSaveConfigTeams] = useState<string[]>([])
   const [editingConfigId, setEditingConfigId] = useState<string | null>(null)
+
+  // Plan GPI Options state
+  const [selectedPlanGpiLists, setSelectedPlanGpiLists] = useState<string[]>([])
+  const [showInactivePlanLists, setShowInactivePlanLists] = useState(false)
+
+  // Member Prior Authorization cascading state
+  const [selectedCarriers, setSelectedCarriers] = useState<string[]>([])
+  const [showInactiveCarriers, setShowInactiveCarriers] = useState(false)
+  const [selectedAccounts, setSelectedAccounts] = useState<string[]>([])
+  const [showInactiveAccounts, setShowInactiveAccounts] = useState(false)
+  const [selectedGroups, setSelectedGroups] = useState<string[]>([])
+  const [showInactiveGroups, setShowInactiveGroups] = useState(false)
+  const [selectedMembers, setSelectedMembers] = useState<string[]>([])
+  const [showInactiveMembers, setShowInactiveMembers] = useState(false)
+  const [selectedPriorAuths, setSelectedPriorAuths] = useState<string[]>([])
+  const [showInactivePriorAuths, setShowInactivePriorAuths] = useState(false)
 
   const handleSaveConfiguration = () => {
     if (!newConfigName.trim()) {
@@ -234,6 +348,80 @@ export function GPILevels() {
     return GPI_LEVELS.map((g) => (g.level > hierarchyLevel ? "XX" : g.digits)).join("")
   }, [hierarchyLevel, oneToOneMapping])
 
+  // Check if specific teams are selected
+  const isPlanGpiOptions = selectedTeams.includes("Plan GPI Options")
+  const isMemberPriorAuth = selectedTeams.includes("Member Prior Authorization")
+
+  // Filtered Plan GPI Lists
+  const filteredPlanGpiLists = useMemo(() => {
+    return PLAN_GPI_LISTS.filter(l => showInactivePlanLists || l.status === "active")
+  }, [showInactivePlanLists])
+
+  // Filtered carriers
+  const filteredCarriers = useMemo(() => {
+    return MEMBER_PA_DATA.carriers.filter(c => showInactiveCarriers || c.status === "active")
+  }, [showInactiveCarriers])
+
+  // Filtered accounts based on selected carriers
+  const filteredAccounts = useMemo(() => {
+    if (selectedCarriers.length === 0) return []
+    const accounts: typeof MEMBER_PA_DATA.accounts["1656"] = []
+    selectedCarriers.forEach(cid => {
+      const carrierAccounts = MEMBER_PA_DATA.accounts[cid as keyof typeof MEMBER_PA_DATA.accounts] || []
+      carrierAccounts.forEach(a => {
+        if (showInactiveAccounts || a.status === "active") {
+          if (!accounts.find(x => x.id === a.id)) accounts.push(a)
+        }
+      })
+    })
+    return accounts
+  }, [selectedCarriers, showInactiveAccounts])
+
+  // Filtered groups based on selected accounts
+  const filteredGroups = useMemo(() => {
+    if (selectedAccounts.length === 0) return []
+    const groups: typeof MEMBER_PA_DATA.groups["SCO004SRT"] = []
+    selectedAccounts.forEach(aid => {
+      const accountGroups = MEMBER_PA_DATA.groups[aid as keyof typeof MEMBER_PA_DATA.groups] || []
+      accountGroups.forEach(g => {
+        if (showInactiveGroups || g.status === "active") {
+          if (!groups.find(x => x.id === g.id)) groups.push(g)
+        }
+      })
+    })
+    return groups
+  }, [selectedAccounts, showInactiveGroups])
+
+  // Filtered members based on selected groups
+  const filteredMembers = useMemo(() => {
+    if (selectedGroups.length === 0) return []
+    const members: typeof MEMBER_PA_DATA.members["MGBMBR2"] = []
+    selectedGroups.forEach(gid => {
+      const groupMembers = MEMBER_PA_DATA.members[gid as keyof typeof MEMBER_PA_DATA.members] || []
+      groupMembers.forEach(m => {
+        if (showInactiveMembers || m.status === "active") {
+          if (!members.find(x => x.id === m.id)) members.push(m)
+        }
+      })
+    })
+    return members
+  }, [selectedGroups, showInactiveMembers])
+
+  // Filtered prior auths based on selected members
+  const filteredPriorAuths = useMemo(() => {
+    if (selectedMembers.length === 0) return []
+    const auths: typeof MEMBER_PA_DATA.priorAuths["MGBMBR2"] = []
+    selectedMembers.forEach(mid => {
+      const memberAuths = MEMBER_PA_DATA.priorAuths[mid as keyof typeof MEMBER_PA_DATA.priorAuths] || []
+      memberAuths.forEach(a => {
+        if (showInactivePriorAuths || a.status === "active") {
+          if (!auths.find(x => x.id === a.id)) auths.push(a)
+        }
+      })
+    })
+    return auths
+  }, [selectedMembers, showInactivePriorAuths])
+
   const [expandedGPIs, setExpandedGPIs] = useState<string[]>([])
 
   // Group GPIs by wildcard level and combine NDCs
@@ -299,15 +487,15 @@ export function GPILevels() {
         </p>
       </div>
 
-      {/* Team Selection - Full Width at Top */}
+      {/* Report Selection - Full Width at Top */}
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Shield className="h-5 w-5 text-[#0C55B8]" />
               <div>
-                <CardTitle className="text-base font-semibold">Team Selection</CardTitle>
-                <p className="text-xs text-muted-foreground mt-0.5">Select teams to apply GPI configuration</p>
+                <CardTitle className="text-base font-semibold">Report Selection</CardTitle>
+                <p className="text-xs text-muted-foreground mt-0.5">Select reports to apply GPI configuration</p>
               </div>
             </div>
             <Badge variant="outline" className="text-[10px] font-medium border-[#0C55B8]/30 text-[#0C55B8] bg-[#0C55B8]/5">
@@ -329,7 +517,16 @@ export function GPILevels() {
               variant="outline"
               size="sm"
               className="text-[10px] h-6 px-2"
-              onClick={() => setSelectedTeams([])}
+              onClick={() => {
+                setSelectedTeams([])
+                // Reset all cascading selections
+                setSelectedPlanGpiLists([])
+                setSelectedCarriers([])
+                setSelectedAccounts([])
+                setSelectedGroups([])
+                setSelectedMembers([])
+                setSelectedPriorAuths([])
+              }}
             >
               Clear All
             </Button>
@@ -340,9 +537,21 @@ export function GPILevels() {
                 <Checkbox
                   checked={selectedTeams.includes(team)}
                   onCheckedChange={() => {
+                    const wasSelected = selectedTeams.includes(team)
                     setSelectedTeams((prev) =>
                       prev.includes(team) ? prev.filter((t) => t !== team) : [...prev, team]
                     )
+                    // Reset cascading selections when team is deselected
+                    if (wasSelected) {
+                      if (team === "Plan GPI Options") setSelectedPlanGpiLists([])
+                      if (team === "Member Prior Authorization") {
+                        setSelectedCarriers([])
+                        setSelectedAccounts([])
+                        setSelectedGroups([])
+                        setSelectedMembers([])
+                        setSelectedPriorAuths([])
+                      }
+                    }
                   }}
                   id={`team-gpi-${team}`}
                 />
@@ -368,6 +577,253 @@ export function GPILevels() {
               <label htmlFor="team-defaults-gpi" className="text-xs text-foreground cursor-pointer">Use Team Defaults</label>
             </div>
           </div>
+
+          {/* Plan GPI Options - Plan GPI List selection */}
+          {isPlanGpiOptions && (
+            <div className="border-t pt-3 mt-2">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-semibold text-[#0C55B8]">Plan GPI Options Settings</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-muted-foreground">Include Inactive</span>
+                  <Switch checked={showInactivePlanLists} onCheckedChange={setShowInactivePlanLists} className="scale-75" />
+                </div>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-foreground">Plan GPI List</span>
+                <div className="mt-1.5 border rounded-md p-2 max-h-32 overflow-y-auto bg-secondary/20">
+                  {filteredPlanGpiLists.length === 0 ? (
+                    <p className="text-xs text-muted-foreground text-center py-2">No lists available</p>
+                  ) : (
+                    <div className="space-y-1">
+                      {filteredPlanGpiLists.map(list => (
+                        <div key={list.id} className="flex items-center gap-2">
+                          <Checkbox
+                            id={`pgl-${list.id}`}
+                            checked={selectedPlanGpiLists.includes(list.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedPlanGpiLists(prev => [...prev, list.id])
+                              } else {
+                                setSelectedPlanGpiLists(prev => prev.filter(id => id !== list.id))
+                              }
+                            }}
+                            className="h-3.5 w-3.5"
+                          />
+                          <label htmlFor={`pgl-${list.id}`} className="text-[11px] text-foreground cursor-pointer flex-1">
+                            {list.name}
+                          </label>
+                          {list.status === "inactive" && (
+                            <Badge variant="outline" className="text-[8px] px-1 py-0 text-muted-foreground">Inactive</Badge>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {selectedPlanGpiLists.length > 0 && (
+                  <p className="text-[10px] text-muted-foreground mt-1">{selectedPlanGpiLists.length} list(s) selected</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Member Prior Authorization - Cascading selections */}
+          {isMemberPriorAuth && (
+            <div className="border-t pt-3 mt-2">
+              <span className="text-xs font-semibold text-[#0C55B8] block mb-2">Member Prior Authorization Settings</span>
+              <div className="grid grid-cols-5 gap-3">
+                {/* Carrier ID */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-medium text-foreground">Carrier ID</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[8px] text-muted-foreground">Inactive</span>
+                      <Switch checked={showInactiveCarriers} onCheckedChange={setShowInactiveCarriers} className="scale-[0.5]" />
+                    </div>
+                  </div>
+                  <div className="border rounded-md p-1.5 max-h-28 overflow-y-auto bg-secondary/20">
+                    {filteredCarriers.map(carrier => (
+                      <div key={carrier.id} className="flex items-center gap-1.5 py-0.5">
+                        <Checkbox
+                          id={`car-${carrier.id}`}
+                          checked={selectedCarriers.includes(carrier.id)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setSelectedCarriers(prev => [...prev, carrier.id])
+                            } else {
+                              setSelectedCarriers(prev => prev.filter(id => id !== carrier.id))
+                              setSelectedAccounts([])
+                              setSelectedGroups([])
+                              setSelectedMembers([])
+                              setSelectedPriorAuths([])
+                            }
+                          }}
+                          className="h-3 w-3"
+                        />
+                        <label htmlFor={`car-${carrier.id}`} className="text-[9px] text-foreground cursor-pointer flex-1 truncate" title={carrier.name}>{carrier.id}</label>
+                        {carrier.status === "inactive" && <span className="text-[7px] text-muted-foreground">*</span>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Account ID */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-medium text-foreground">Account ID</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[8px] text-muted-foreground">Inactive</span>
+                      <Switch checked={showInactiveAccounts} onCheckedChange={setShowInactiveAccounts} className="scale-[0.5]" disabled={selectedCarriers.length === 0} />
+                    </div>
+                  </div>
+                  <div className="border rounded-md p-1.5 max-h-28 overflow-y-auto bg-secondary/20">
+                    {selectedCarriers.length === 0 ? (
+                      <p className="text-[8px] text-muted-foreground text-center py-2">Select Carrier first</p>
+                    ) : filteredAccounts.length === 0 ? (
+                      <p className="text-[8px] text-muted-foreground text-center py-2">No accounts</p>
+                    ) : (
+                      filteredAccounts.map(account => (
+                        <div key={account.id} className="flex items-center gap-1.5 py-0.5">
+                          <Checkbox
+                            id={`acc-${account.id}`}
+                            checked={selectedAccounts.includes(account.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedAccounts(prev => [...prev, account.id])
+                              } else {
+                                setSelectedAccounts(prev => prev.filter(id => id !== account.id))
+                                setSelectedGroups([])
+                                setSelectedMembers([])
+                                setSelectedPriorAuths([])
+                              }
+                            }}
+                            className="h-3 w-3"
+                          />
+                          <label htmlFor={`acc-${account.id}`} className="text-[9px] text-foreground cursor-pointer flex-1 truncate" title={account.name}>{account.id}</label>
+                          {account.status === "inactive" && <span className="text-[7px] text-muted-foreground">*</span>}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* Group ID */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-medium text-foreground">Group ID</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[8px] text-muted-foreground">Inactive</span>
+                      <Switch checked={showInactiveGroups} onCheckedChange={setShowInactiveGroups} className="scale-[0.5]" disabled={selectedAccounts.length === 0} />
+                    </div>
+                  </div>
+                  <div className="border rounded-md p-1.5 max-h-28 overflow-y-auto bg-secondary/20">
+                    {selectedAccounts.length === 0 ? (
+                      <p className="text-[8px] text-muted-foreground text-center py-2">Select Account first</p>
+                    ) : filteredGroups.length === 0 ? (
+                      <p className="text-[8px] text-muted-foreground text-center py-2">No groups</p>
+                    ) : (
+                      filteredGroups.map(group => (
+                        <div key={group.id} className="flex items-center gap-1.5 py-0.5">
+                          <Checkbox
+                            id={`grp-${group.id}`}
+                            checked={selectedGroups.includes(group.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedGroups(prev => [...prev, group.id])
+                              } else {
+                                setSelectedGroups(prev => prev.filter(id => id !== group.id))
+                                setSelectedMembers([])
+                                setSelectedPriorAuths([])
+                              }
+                            }}
+                            className="h-3 w-3"
+                          />
+                          <label htmlFor={`grp-${group.id}`} className="text-[9px] text-foreground cursor-pointer flex-1 truncate" title={group.name}>{group.id}</label>
+                          {group.status === "inactive" && <span className="text-[7px] text-muted-foreground">*</span>}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* Member ID */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-medium text-foreground">Member ID</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[8px] text-muted-foreground">Inactive</span>
+                      <Switch checked={showInactiveMembers} onCheckedChange={setShowInactiveMembers} className="scale-[0.5]" disabled={selectedGroups.length === 0} />
+                    </div>
+                  </div>
+                  <div className="border rounded-md p-1.5 max-h-28 overflow-y-auto bg-secondary/20">
+                    {selectedGroups.length === 0 ? (
+                      <p className="text-[8px] text-muted-foreground text-center py-2">Select Group first</p>
+                    ) : filteredMembers.length === 0 ? (
+                      <p className="text-[8px] text-muted-foreground text-center py-2">No members</p>
+                    ) : (
+                      filteredMembers.map(member => (
+                        <div key={member.id} className="flex items-center gap-1.5 py-0.5">
+                          <Checkbox
+                            id={`mbr-${member.id}`}
+                            checked={selectedMembers.includes(member.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedMembers(prev => [...prev, member.id])
+                              } else {
+                                setSelectedMembers(prev => prev.filter(id => id !== member.id))
+                                setSelectedPriorAuths([])
+                              }
+                            }}
+                            className="h-3 w-3"
+                          />
+                          <label htmlFor={`mbr-${member.id}`} className="text-[9px] text-foreground cursor-pointer flex-1 truncate" title={member.name}>{member.id}</label>
+                          {member.status === "inactive" && <span className="text-[7px] text-muted-foreground">*</span>}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* Prior Auth Number */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-medium text-foreground">Prior Auth #</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[8px] text-muted-foreground">Inactive</span>
+                      <Switch checked={showInactivePriorAuths} onCheckedChange={setShowInactivePriorAuths} className="scale-[0.5]" disabled={selectedMembers.length === 0} />
+                    </div>
+                  </div>
+                  <div className="border rounded-md p-1.5 max-h-28 overflow-y-auto bg-secondary/20">
+                    {selectedMembers.length === 0 ? (
+                      <p className="text-[8px] text-muted-foreground text-center py-2">Select Member first</p>
+                    ) : filteredPriorAuths.length === 0 ? (
+                      <p className="text-[8px] text-muted-foreground text-center py-2">No prior auths</p>
+                    ) : (
+                      filteredPriorAuths.map(auth => (
+                        <div key={auth.id} className="flex items-center gap-1.5 py-0.5">
+                          <Checkbox
+                            id={`pa-${auth.id}`}
+                            checked={selectedPriorAuths.includes(auth.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedPriorAuths(prev => [...prev, auth.id])
+                              } else {
+                                setSelectedPriorAuths(prev => prev.filter(id => id !== auth.id))
+                              }
+                            }}
+                            className="h-3 w-3"
+                          />
+                          <label htmlFor={`pa-${auth.id}`} className="text-[9px] text-foreground cursor-pointer flex-1 truncate" title={auth.name}>{auth.id}</label>
+                          {auth.status === "inactive" && <span className="text-[7px] text-muted-foreground">*</span>}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+              <p className="text-[8px] text-muted-foreground mt-1.5">* indicates inactive items</p>
+            </div>
+          )}
         </CardContent>
       </Card>
 
