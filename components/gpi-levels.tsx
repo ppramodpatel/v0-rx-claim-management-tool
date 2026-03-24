@@ -1154,6 +1154,69 @@ export function GPILevels() {
                     </div>
                   </>
                 )}
+
+                {/* Dynamic Selected Configuration */}
+                {(selectedPlanGpiLists.length > 0 || selectedCarriers.length > 0) && (
+                  <div className="mt-2 pt-2 border-t border-border space-y-1.5">
+                    <h5 className="text-[10px] font-semibold text-[#007000] uppercase tracking-wide">Selected Filters</h5>
+                    
+                    {/* Plan GPI Lists */}
+                    {isPlanGpiOptions && selectedPlanGpiLists.length > 0 && (
+                      <div className="flex justify-between text-xs">
+                        <span className="text-muted-foreground">Plan GPI Lists:</span>
+                        <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={selectedPlanGpiLists.map(id => PLAN_GPI_LISTS.find(l => l.id === id)?.name).join(", ")}>
+                          {selectedPlanGpiLists.length} selected
+                        </span>
+                      </div>
+                    )}
+                    
+                    {/* Member Prior Auth Selections */}
+                    {isMemberPriorAuth && (
+                      <>
+                        {selectedCarriers.length > 0 && (
+                          <div className="flex justify-between text-xs">
+                            <span className="text-muted-foreground">Carriers:</span>
+                            <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={selectedCarriers.join(", ")}>
+                              {selectedCarriers.length <= 2 ? selectedCarriers.join(", ") : `${selectedCarriers.slice(0, 2).join(", ")} +${selectedCarriers.length - 2}`}
+                            </span>
+                          </div>
+                        )}
+                        {selectedAccounts.length > 0 && (
+                          <div className="flex justify-between text-xs">
+                            <span className="text-muted-foreground">Accounts:</span>
+                            <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={selectedAccounts.join(", ")}>
+                              {selectedAccounts.length <= 2 ? selectedAccounts.join(", ") : `${selectedAccounts.slice(0, 2).join(", ")} +${selectedAccounts.length - 2}`}
+                            </span>
+                          </div>
+                        )}
+                        {selectedGroups.length > 0 && (
+                          <div className="flex justify-between text-xs">
+                            <span className="text-muted-foreground">Groups:</span>
+                            <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={selectedGroups.join(", ")}>
+                              {selectedGroups.length <= 2 ? selectedGroups.join(", ") : `${selectedGroups.slice(0, 2).join(", ")} +${selectedGroups.length - 2}`}
+                            </span>
+                          </div>
+                        )}
+                        {selectedMembers.length > 0 && (
+                          <div className="flex justify-between text-xs">
+                            <span className="text-muted-foreground">Members:</span>
+                            <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={selectedMembers.join(", ")}>
+                              {selectedMembers.length <= 2 ? selectedMembers.join(", ") : `${selectedMembers.slice(0, 2).join(", ")} +${selectedMembers.length - 2}`}
+                            </span>
+                          </div>
+                        )}
+                        {selectedPriorAuths.length > 0 && (
+                          <div className="flex justify-between text-xs">
+                            <span className="text-muted-foreground">Prior Auths:</span>
+                            <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={selectedPriorAuths.join(", ")}>
+                              {selectedPriorAuths.length <= 2 ? selectedPriorAuths.join(", ") : `${selectedPriorAuths.slice(0, 2).join(", ")} +${selectedPriorAuths.length - 2}`}
+                            </span>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Impacted GPIs Table with dynamic wildcarding */}
