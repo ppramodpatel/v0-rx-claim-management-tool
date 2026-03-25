@@ -59,13 +59,44 @@ const APPLICATION_OPTIONS = [
   "Prior Authorization GPI Lists",
   "Network GPI Lists",
   "DUR User Override Lists",
-  "Multi-Ingredient Compound GPI Lists",
-  "GPI Lists",
+  "Multi-Ingredient Compound List",
+  "GPI Maintenance List",
   "Contingent Therapy Schedule",
   "MAC List",
-  "RxInterACT Tables",
-  "RxAuth Tables",
 ]
+
+// Report descriptions based on Impact Report Detail documentation
+const REPORT_DESCRIPTIONS: Record<string, string> = {
+  "RCGCD001WU": "Report/Batch Update contains active and termed GPI List that have 'OLD' GPI linked.",
+  "RCGCD002WA": "Report/Batch Update contains active CAG-M Prior Auths that have 'OLD' GPI linked.",
+  "RCGCD002WT": "Report/Batch Update contains termed CAG-M Prior Auths that have 'OLD' GPI linked.",
+  "RCGCD003W": "Report/Batch Update contains active and termed Preferred GPI List that have 'OLD' GPI linked.",
+  "RCGCD006": "MAC List entries to be reviewed and updated manually.",
+  "RCGCD010WU": "Report/Batch Update contains active and termed Prior Authorization GPI List that have 'OLD' GPI linked.",
+  "RCGCD011W": "Report/Batch Update contains active and termed Pharmacy Network GPI List that have 'OLD' GPI linked.",
+  "RCGCD012W": "Report/Batch Update contains active and termed GPI Contraindications Override List that have 'OLD' GPI linked.",
+  "RCGCD013W": "Report/Batch Update contains active and termed DUPRx GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD014W": "Report/Batch Update contains active and termed DDI-DTMS GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD015W": "Report/Batch Update contains active and termed Interacting DDI-DTMS GPI Override List that have 'OLD' GPI linked.",
+  "RCGC1016A": "Report/Batch Update contains active and termed Contingent Therapy Schedule List (Modifier: A) that have 'OLD' GPI linked.",
+  "RCGC1016B": "Report contains active and termed Contingent Therapy Schedule List (Modifier: BLANK) - Records are not replicated. Manual review required.",
+  "RCGC1016E": "Report contains active and termed Contingent Therapy Schedule List (Modifier: other than BLANK, A, N, M, O) - Manual review required.",
+  "RCGC1016M": "Report/Batch Update contains active and termed Contingent Therapy Schedule List (Modifier: M or N) that have 'OLD' GPI linked.",
+  "RCGC1016O": "Report/Batch Update contains active and termed Contingent Therapy Schedule List (Modifier: O) that have 'OLD' GPI linked.",
+  "RCGCD018W": "Report/Batch Update contains active and termed Multi-Ingredient Compound list that have 'OLD' GPI linked.",
+  "RCGCD019W": "Report/Batch Update contains active and termed GPI Maintenance List that have 'OLD' GPI linked.",
+  "RCGCD020W": "Report/Batch Update contains active and termed Multi-Ingredient Compound list that have 'OLD' GPI linked.",
+  "RCGCD021W": "Report/Batch Update contains active and termed THERDOSE GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD022W": "Report/Batch Update contains active and termed Overlap Subgroup List that have 'OLD' GPI linked.",
+  "RCGCD023W": "Report/Batch Update contains active and termed CDSAFETY Override List with Interacting GPI that have 'OLD' GPI linked.",
+  "RCGCD024W": "Report/Batch Update contains active and termed CDSAFETY Override Detail that have 'OLD' GPI linked.",
+  "RCGCD025W": "Report/Batch Update contains active and termed DIAGCAUT GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD026W": "Report/Batch Update contains active and termed DOSECHEK GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD027W": "Report/Batch Update contains active and termed Diagcaut Override Detail that have 'OLD' GPI linked.",
+  "RCGCD028W": "Report/Batch Update contains active and termed DRUG_AGE GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD029W": "Report/Batch Update contains active and termed DUPTHER GPI Override List that have 'OLD' GPI linked.",
+  "RCGCD030W": "Report/Batch Update contains active and termed DUPTHER Interacting GPI Override List that have 'OLD' GPI linked.",
+}
 
 const REPORT_NAME_MAP: Record<string, string[]> = {
   "Plan GPI Options": ["RCGCD001WU"],
@@ -76,23 +107,21 @@ const REPORT_NAME_MAP: Record<string, string[]> = {
   "Network GPI Lists": [],
   "DUR User Override Lists": [
     "RCGCD012W", "RCGCD013W", "RCGCD014W", "RCGCD015W",
-    "RCGCD020W", "RCGCD021W", "RCGCD022W", "RCGCD023W",
+    "RCGCD021W", "RCGCD022W", "RCGCD023W",
     "RCGCD024W", "RCGCD025W", "RCGCD026W", "RCGCD027W",
     "RCGCD028W", "RCGCD029W", "RCGCD030W",
   ],
-  "Multi-Ingredient Compound GPI Lists": [],
-  "GPI Lists": ["RCGCD019"],
+  "Multi-Ingredient Compound List": ["RCGCD018W", "RCGCD020W"],
+  "GPI Maintenance List": ["RCGCD019W"],
   "Contingent Therapy Schedule": ["RCGC1016A", "RCGC1016B", "RCGC1016E", "RCGC1016M", "RCGC1016O"],
   "MAC List": ["RCGCD006"],
-  "RxInterACT Tables": [],
-  "RxAuth Tables": [],
 }
 
 const CARRIER_LIST_ONLY_APPS = [
   "GPI Add/Name Update (Does not use From/Thru)",
-  "RxInterACT Tables",
-  "RxAuth Tables",
 ]
+
+
 
 
 
@@ -133,11 +162,13 @@ const REPORT_SCHEMAS: Record<string, { title: string; subtitle: string; columns:
       { key: "memberId", label: "Member ID", mono: true },
       { key: "priorAuthNumber", label: "Prior Auth Number", mono: true },
       { key: "existingGpiId", label: "Existing GPI ID", mono: true },
+      { key: "existingGpiName", label: "GPI Name", maxW: "160px" },
       { key: "effectiveDate", label: "Eff. Date", mono: true },
       { key: "termedDate", label: "Termed Date", mono: true },
       { key: "reasonCode", label: "Reason Code", center: true, mono: true },
       { key: "agentCode", label: "Agent Code", center: true, mono: true },
       { key: "newGpiId", label: "New GPI ID", mono: true },
+      { key: "newGpiName", label: "New GPI Name", maxW: "160px" },
     ],
   },
   RCGCD002WT: {
@@ -150,11 +181,13 @@ const REPORT_SCHEMAS: Record<string, { title: string; subtitle: string; columns:
       { key: "memberId", label: "Member ID", mono: true },
       { key: "priorAuthNumber", label: "Prior Auth Number", mono: true },
       { key: "existingGpiId", label: "Existing GPI ID", mono: true },
+      { key: "existingGpiName", label: "GPI Name", maxW: "160px" },
       { key: "effectiveDate", label: "Eff. Date", mono: true },
       { key: "termedDate", label: "Termed Date", mono: true },
       { key: "reasonCode", label: "Reason Code", center: true, mono: true },
       { key: "agentCode", label: "Agent Code", center: true, mono: true },
       { key: "newGpiId", label: "New GPI ID", mono: true },
+      { key: "newGpiName", label: "New GPI Name", maxW: "160px" },
     ],
   },
   RCGCD003W: {
@@ -255,6 +288,51 @@ const REPORT_SCHEMAS: Record<string, { title: string; subtitle: string; columns:
       { key: "newGpiName", label: "New GPI Name", maxW: "220px" },
     ],
   },
+  RCGCD018: {
+    title: "Multi-Ingredient Compound List",
+    subtitle: "MULTI-INGREDIENT COMPOUND ENTRIES THAT MAY BE IMPACTED",
+    columns: [
+      { key: "listName", label: "Compound List Name", mono: true },
+      { key: "existingGpiId", label: "Existing GPI ID", mono: true },
+      { key: "gpiName", label: "GPI Name", maxW: "180px" },
+      { key: "msc", label: "MSC", center: true, mono: true },
+      { key: "effectiveDate", label: "Eff. Date", mono: true },
+      { key: "termedDate", label: "Termed Date", mono: true },
+      { key: "sts", label: "Sts", center: true },
+      { key: "newGpiId", label: "New GPI ID", mono: true },
+      { key: "newGpiName", label: "New GPI Name", maxW: "220px" },
+    ],
+  },
+  RCGCD019W: {
+    title: "GPI Maintenance List",
+    subtitle: "GPI MAINTENANCE LIST ENTRIES THAT MAY BE IMPACTED",
+    columns: [
+      { key: "listName", label: "GPI List Name", mono: true },
+      { key: "existingGpiId", label: "Existing GPI ID", mono: true },
+      { key: "gpiName", label: "GPI Name", maxW: "180px" },
+      { key: "msc", label: "MSC", center: true, mono: true },
+      { key: "effectiveDate", label: "Eff. Date", mono: true },
+      { key: "termedDate", label: "Termed Date", mono: true },
+      { key: "sts", label: "Sts", center: true },
+      { key: "newGpiId", label: "New GPI ID", mono: true },
+      { key: "newGpiName", label: "New GPI Name", maxW: "220px" },
+    ],
+  },
+  RCGCD020: {
+    title: "Multi-Ingredient Compound List",
+    subtitle: "MULTI-INGREDIENT COMPOUND ENTRIES THAT MAY BE IMPACTED",
+    columns: [
+      { key: "listName", label: "Compound List Name", mono: true },
+      { key: "existingGpiId", label: "Existing GPI ID", mono: true },
+      { key: "gpiName", label: "GPI Name", maxW: "180px" },
+      { key: "msc", label: "MSC", center: true, mono: true },
+      { key: "effectiveDate", label: "Eff. Date", mono: true },
+      { key: "termedDate", label: "Termed Date", mono: true },
+      { key: "sts", label: "Sts", center: true },
+      { key: "newGpiId", label: "New GPI ID", mono: true },
+      { key: "newGpiName", label: "New GPI Name", maxW: "220px" },
+    ],
+  },
 }
 
 function getSchemaForReport(reportCode: string) {
@@ -265,31 +343,68 @@ function getSchemaForReport(reportCode: string) {
   return REPORT_SCHEMAS["RCGCD001"] // fallback
 }
 
+// ==================== NDC NAME MAPPING ====================
+
+const NDC_NAME_MAP: Record<string, string> = {
+  "67467018300": "Ferric Subsulfate 20% Soln",
+  "67467018310": "Ferric Subsulfate 20% Soln 8oz",
+  "96525052800": "Ferric Subsulfate Bulk Soln",
+  "96525052801": "Ferric Subsulfate Bulk Powder",
+  "00065903573": "Restasis 0.05% Eye Emulsion",
+  "00065904072": "Restasis 0.1% Eye Emulsion",
+  "00591216901": "Niacin 500mg Tab",
+  "00591216910": "Niacin 500mg Tab 100ct",
+  "63739031210": "Niacin ER 500mg Tab",
+  "10135016801": "Iron Polysaccharide 60mg Cap",
+  "10135016802": "Iron Polysaccharide 60mg Cap 90ct",
+  "00904650806": "Ferrous Fumarate 106mg Cap",
+  "00904650860": "Ferrous Fumarate 106mg Cap 60ct",
+  "63044045001": "Folic Acid-B12-B6 Tab",
+  "00143959201": "Glycopyrrolate 0.4mg/2ml Inj",
+  "63323026402": "Glycopyrrolate 0.2mg/ml Inj",
+  "00143959205": "Glycopyrrolate 1mg/5ml Inj",
+  "00143959220": "Glycopyrrolate 4mg/20ml Inj",
+  "55494010030": "Doxylamine-Pyridoxine DR Tab",
+  "00641113125": "Morphine Sulfate 2mg/ml Inj",
+  "00641113201": "Morphine Sulfate 2mg/ml Vial",
+  "00409174211": "Morphine Sulfate PF 2mg/ml",
+  "00517117101": "Lisinopril 10mg Tab",
+  "00517117110": "Lisinopril 20mg Tab",
+  "00378201001": "ACE Inhibitor Combo 5mg",
+  "00378201010": "ACE Inhibitor Combo 10mg",
+  "00378201020": "ACE Inhibitor Combo 20mg",
+}
+
 // ==================== REPORT DATA ====================
 
-type ReportRowGeneric = Record<string, string> & { impactedNdcs: string[] }
+type ReportRowGeneric = Record<string, string> & { impactedNdcs: (string | { ndc: string; ndcName: string })[] }
+
+// Helper to convert NDC string array to objects with names
+function ndcsWithNames(ndcs: string[]): { ndc: string; ndcName: string }[] {
+  return ndcs.map(ndc => ({ ndc, ndcName: NDC_NAME_MAP[ndc] || "Unknown Drug" }))
+}
 
 function buildMemberPAData(reportCode: string): ReportRowGeneric[] {
   if (reportCode === "RCGCD002WA") {
     // Records to be Updated / Added - distinct WA data
     return [
-      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "84200007302000", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "84200007302000", impactedNdcs: ["67467018300", "67467018310"] },
-      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802000", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "96525052802000", impactedNdcs: ["96525052800"] },
-      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802900", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "96525052802900", impactedNdcs: ["96525052801"] },
-      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "81259905400320", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "81259905400320", impactedNdcs: ["00065903573", "00065904072"] },
-      { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "OD", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901", "00591216910"] },
-      { carrierId: "FLEXCEPT", accountId: "FLEXCEPT_AC", groupId: "GRP_FLX01", memberId: "MBR_FLX1001", priorAuthNumber: "PA002201", existingGpiId: "77************", effectiveDate: "7/01/14", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "39450050000350", impactedNdcs: ["00591216901", "63739031210"] },
-      { carrierId: "FLEXCEPT", accountId: "FLEXCEPT_AC", groupId: "GRP_FLX01", memberId: "MBR_FLX1001", priorAuthNumber: "PA002202", existingGpiId: "78************", effectiveDate: "7/01/14", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "82992006550330", impactedNdcs: ["10135016801", "10135016802"] },
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "84200007302000", existingGpiName: "Ferric Subsulfate Soln", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "84200007302000", newGpiName: "Ferric Subsulfate Soln", impactedNdcs: ndcsWithNames(["67467018300", "67467018310"]) },
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802000", existingGpiName: "Ferric Subsulfate Bulk Soln", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "96525052802000", newGpiName: "Ferric Subsulfate Bulk Soln", impactedNdcs: ndcsWithNames(["96525052800"]) },
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "96525052802900", existingGpiName: "Ferric Subsulfate Bulk Powder", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "96525052802900", newGpiName: "Ferric Subsulfate Bulk Powder", impactedNdcs: ndcsWithNames(["96525052801"]) },
+      { carrierId: "1656", accountId: "SCO004SRT", groupId: "MGBMBR2", memberId: "MGBMBR2", priorAuthNumber: "PA182", existingGpiId: "81259905400320", existingGpiName: "Folic Acid-B12-B6-Arginine Tab", effectiveDate: "1/01/25", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "81259905400320", newGpiName: "Folic Acid-B12-B6-Arginine Tab", impactedNdcs: ndcsWithNames(["00065903573", "00065904072"]) },
+      { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", existingGpiName: "Niacin Antihyperlipidemic", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "OD", agentCode: "@", newGpiId: "39450050******", newGpiName: "Niacin Antihyperlipidemic Tab", impactedNdcs: ndcsWithNames(["00591216901", "00591216910"]) },
+      { carrierId: "FLEXCEPT", accountId: "FLEXCEPT_AC", groupId: "GRP_FLX01", memberId: "MBR_FLX1001", priorAuthNumber: "PA002201", existingGpiId: "77************", existingGpiName: "Vitamins", effectiveDate: "7/01/14", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "39450050000350", newGpiName: "Niacin Antihyperlipidemic Tab 500mg", impactedNdcs: ndcsWithNames(["00591216901", "63739031210"]) },
+      { carrierId: "FLEXCEPT", accountId: "FLEXCEPT_AC", groupId: "GRP_FLX01", memberId: "MBR_FLX1001", priorAuthNumber: "PA002202", existingGpiId: "78************", existingGpiName: "Multivitamins", effectiveDate: "7/01/14", termedDate: "12/31/39", reasonCode: "OD", agentCode: "h", newGpiId: "82992006550330", newGpiName: "Iron Polysacch-FA-B Complex Tab", impactedNdcs: ndcsWithNames(["10135016801", "10135016802"]) },
     ]
   }
   // RCGCD002WT - Termed Records to be Updated
   return [
-    { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "AA", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901", "00591216910"] },
-    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "84200007302000", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "84200007302000", impactedNdcs: ["67467018300"] },
-    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802000", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802000", impactedNdcs: ["96525052800"] },
-    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802900", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802900", impactedNdcs: ["96525052801"] },
-    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "81259905400320", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "81259905400320", impactedNdcs: ["00065903573"] },
-    { carrierId: "TEST", accountId: "ACC_TEST_1", groupId: "GRP_TEST_1", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "AA", agentCode: "@", newGpiId: "39450050******", impactedNdcs: ["00591216901"] },
+    { carrierId: "BAM", accountId: "BAM", groupId: "BAM", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", existingGpiName: "Niacin Antihyperlipidemic", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "AA", agentCode: "@", newGpiId: "39450050******", newGpiName: "Niacin Antihyperlipidemic Tab", impactedNdcs: ndcsWithNames(["00591216901", "00591216910"]) },
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "84200007302000", existingGpiName: "Ferric Subsulfate Soln", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "84200007302000", newGpiName: "Ferric Subsulfate Soln", impactedNdcs: ndcsWithNames(["67467018300"]) },
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802000", existingGpiName: "Ferric Subsulfate Bulk Soln", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802000", newGpiName: "Ferric Subsulfate Bulk Soln", impactedNdcs: ndcsWithNames(["96525052800"]) },
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "96525052802900", existingGpiName: "Ferric Subsulfate Bulk Powder", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "96525052802900", newGpiName: "Ferric Subsulfate Bulk Powder", impactedNdcs: ndcsWithNames(["96525052801"]) },
+    { carrierId: "HCRGASA", accountId: "SOUTHERN_PA_OR", groupId: "PCC4571_PA88II", memberId: "10020688_PA", priorAuthNumber: "04291882", existingGpiId: "81259905400320", existingGpiName: "Folic Acid-B12-B6-Arginine Tab", effectiveDate: "3/31/19", termedDate: "4/01/19", reasonCode: "PA", agentCode: "A", newGpiId: "81259905400320", newGpiName: "Folic Acid-B12-B6-Arginine Tab", impactedNdcs: ndcsWithNames(["00065903573"]) },
+    { carrierId: "TEST", accountId: "ACC_TEST_1", groupId: "GRP_TEST_1", memberId: "AQIKLOHYMC", priorAuthNumber: "0000177", existingGpiId: "103010******", existingGpiName: "Niacin Antihyperlipidemic", effectiveDate: "2/09/11", termedDate: "2/14/22", reasonCode: "AA", agentCode: "@", newGpiId: "39450050******", newGpiName: "Niacin Antihyperlipidemic Tab", impactedNdcs: ndcsWithNames(["00591216901"]) },
   ]
 }
 
@@ -576,7 +691,10 @@ function InlineReportViewer({
         const fv = filters[col.key]
         if (fv && !(row[col.key] || "").toLowerCase().includes(fv.toLowerCase())) return false
       }
-      if (filters.ndc && !row.impactedNdcs.some((n: string) => n.includes(filters.ndc))) return false
+      if (filters.ndc && !row.impactedNdcs.some((n) => {
+      const ndcVal = typeof n === "string" ? n : n.ndc
+      return ndcVal.includes(filters.ndc)
+    })) return false
       return true
     })
   }, [allRows, filters, schema])
@@ -796,10 +914,17 @@ function InlineReportViewer({
                         <td colSpan={schema.columns.length + 1} className="px-3 py-2">
                           <div className="flex items-start gap-3">
                             <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap pt-0.5">Impacted NDCs:</span>
-                            <div className="flex flex-wrap gap-1.5">
-                              {row.impactedNdcs.map((ndc) => (
-                                <Badge key={ndc} variant="outline" className="font-mono text-[11px] bg-white border-border px-2 py-0.5">{ndc}</Badge>
-                              ))}
+                            <div className="flex flex-wrap gap-x-4 gap-y-1">
+                              {row.impactedNdcs.map((item) => {
+                                const ndc = typeof item === "string" ? item : item.ndc
+                                const ndcName = typeof item === "string" ? (NDC_NAME_MAP[item] || "") : item.ndcName
+                                return (
+                                  <div key={ndc} className="flex items-center gap-1.5">
+                                    <Badge variant="outline" className="font-mono text-[11px] bg-white border-border px-2 py-0.5">{ndc}</Badge>
+                                    {ndcName && <span className="text-[10px] text-muted-foreground">{ndcName}</span>}
+                                  </div>
+                                )
+                              })}
                             </div>
                           </div>
                         </td>
@@ -937,39 +1062,39 @@ export function ReportingCenter() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-semibold text-foreground">Reporting Center</h1>
-        <p className="text-sm text-muted-foreground mt-1">Generate and download impact reports for analysis and compliance</p>
+        <p className="text-sm text-muted-foreground mt-0.5">Generate and download impact reports for analysis and compliance</p>
       </div>
 
       {/* Main 2-column layout */}
-      <div className="flex gap-5 items-start">
+      <div className="flex gap-4 items-start">
         {/* Left Column */}
-        <div className="flex-1 min-w-0 space-y-6">
+        <div className="flex-1 min-w-0">
           {/* Report Filters */}
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <CardHeader className="py-3 px-4">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Filter className="h-4 w-4 text-muted-foreground" />
                 Report Filters
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-5">
+            <CardContent className="px-4 pb-4 pt-0">
+              <div className="space-y-3">
                 {/* Application & Report Name */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <Label className="text-xs font-medium text-foreground">Application</Label>
+                    <Label className="text-xs font-medium text-foreground">Report Section</Label>
                     <Select value={application} onValueChange={(val) => {
                       setApplication(val)
                       setGeneratedReport(null)
                       if (CARRIER_LIST_ONLY_APPS.includes(val)) { setDateFrom(""); setDateThru(""); setGpiLevel("all") }
                     }}>
-                      <SelectTrigger className="mt-1.5"><SelectValue placeholder="Select Application" /></SelectTrigger>
+                      <SelectTrigger className="mt-1 h-9"><SelectValue placeholder="Select Report Section" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Applications</SelectItem>
+                        <SelectItem value="all">All Sections</SelectItem>
                         {APPLICATION_OPTIONS.map((opt) => (<SelectItem key={opt} value={opt}>{opt}</SelectItem>))}
                       </SelectContent>
                     </Select>
@@ -977,80 +1102,71 @@ export function ReportingCenter() {
                   <div>
                     <Label className="text-xs font-medium text-foreground">Report Name</Label>
                     <Select value={reportName} onValueChange={(val) => { setReportName(val); setGeneratedReport(null) }} disabled={application === "all" || availableReportNames.length === 0}>
-                      <SelectTrigger className="mt-1.5">
-                        <SelectValue placeholder={application === "all" ? "Select Application first" : availableReportNames.length === 0 ? "No reports available" : "Select Report Name"} />
+                      <SelectTrigger className="mt-1 h-9">
+                        <SelectValue placeholder={application === "all" ? "Select Report Section first" : availableReportNames.length === 0 ? "No reports available" : "Select Report Name"} />
                       </SelectTrigger>
                       <SelectContent>
                         {availableReportNames.length > 1 && <SelectItem value="all">All Reports</SelectItem>}
-                        {availableReportNames.map((code) => (<SelectItem key={code} value={code}>{code}</SelectItem>))}
+                        {availableReportNames.map((code) => (
+                          <SelectItem key={code} value={code}>{code}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
+                    {reportName && reportName !== "all" && REPORT_DESCRIPTIONS[reportName] && (
+                      <p className="text-[10px] text-muted-foreground mt-1.5 leading-relaxed bg-secondary/50 rounded p-1.5 border border-border">{REPORT_DESCRIPTIONS[reportName]}</p>
+                    )}
                   </div>
                 </div>
 
                 {isCarrierListOnly && (
-                  <p className="text-xs text-[#0C55B8] flex items-center gap-1 -mt-2">
+                  <p className="text-xs text-[#0C55B8] flex items-center gap-1 -mt-1">
                     <AlertCircle className="h-3 w-3" />
-                    This application only requires Carrier ID and List ID
+                    This report section only requires Carrier ID and List ID
                   </p>
                 )}
 
-                {/* Carrier ID */}
-                <div>
-                  <Label className="text-xs font-medium text-foreground">Carrier ID</Label>
-                  <div className="grid grid-cols-2 gap-4 mt-1.5">
-                    <div>
-                      <Label className="text-[11px] text-muted-foreground">From</Label>
-                      <Input placeholder="From Carrier ID" value={carrierIdFrom} onChange={(e) => setCarrierIdFrom(e.target.value)} className="mt-1" />
-                    </div>
-                    <div>
-                      <Label className="text-[11px] text-muted-foreground">Through</Label>
-                      <Input placeholder="Through Carrier ID" value={carrierIdThru} onChange={(e) => setCarrierIdThru(e.target.value)} className="mt-1" />
-                    </div>
+                {/* Carrier ID & List ID in 2x2 grid */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label className="text-xs font-medium text-foreground">Carrier ID From</Label>
+                    <Input placeholder="From Carrier ID" value={carrierIdFrom} onChange={(e) => setCarrierIdFrom(e.target.value)} className="mt-1 h-9" />
                   </div>
-                </div>
-
-                {/* List ID */}
-                <div>
-                  <Label className="text-xs font-medium text-foreground">List ID</Label>
-                  <div className="grid grid-cols-2 gap-4 mt-1.5">
-                    <div>
-                      <Label className="text-[11px] text-muted-foreground">From</Label>
-                      <Input placeholder="From List ID" value={listIdFrom} onChange={(e) => setListIdFrom(e.target.value)} className="mt-1" />
-                    </div>
-                    <div>
-                      <Label className="text-[11px] text-muted-foreground">Through</Label>
-                      <Input placeholder="Through List ID" value={listIdThru} onChange={(e) => setListIdThru(e.target.value)} className="mt-1" />
-                    </div>
+                  <div>
+                    <Label className="text-xs font-medium text-foreground">Carrier ID Through</Label>
+                    <Input placeholder="Through Carrier ID" value={carrierIdThru} onChange={(e) => setCarrierIdThru(e.target.value)} className="mt-1 h-9" />
+                  </div>
+                  <div>
+                    <Label className="text-xs font-medium text-foreground">List ID From</Label>
+                    <Input placeholder="From List ID" value={listIdFrom} onChange={(e) => setListIdFrom(e.target.value)} className="mt-1 h-9" />
+                  </div>
+                  <div>
+                    <Label className="text-xs font-medium text-foreground">List ID Through</Label>
+                    <Input placeholder="Through List ID" value={listIdThru} onChange={(e) => setListIdThru(e.target.value)} className="mt-1 h-9" />
                   </div>
                 </div>
 
                 {/* Algorithm & GPI Level */}
                 {!isCarrierListOnly && (
-                  <>
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label className="text-xs font-medium text-foreground">Algorithm</Label>
-                      <p className="text-[11px] text-muted-foreground mb-1.5">Select a date range (max 10 years)</p>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <Label className="text-[11px] text-muted-foreground">From</Label>
-                          <Input type="date" value={dateFrom} onChange={(e) => handleDateFromChange(e.target.value)} max={dateThru || undefined} className="mt-1" />
-                        </div>
-                        <div>
-                          <Label className="text-[11px] text-muted-foreground">Through</Label>
-                          <Input type="date" value={dateThru} onChange={(e) => setDateThru(e.target.value)} min={dateFrom || undefined} max={dateFrom ? getMaxDate(dateFrom) : undefined} className="mt-1" />
-                        </div>
-                      </div>
-                      {dateError && (
-                        <p className="text-xs text-[#EF4444] mt-1.5 flex items-center gap-1">
-                          <AlertCircle className="h-3 w-3" />{dateError}
-                        </p>
-                      )}
+                      <Label className="text-xs font-medium text-foreground">Algorithm From</Label>
+                      <p className="text-[10px] text-muted-foreground">Select date range (max 10 years)</p>
+                      <Input type="date" value={dateFrom} onChange={(e) => handleDateFromChange(e.target.value)} max={dateThru || undefined} className="mt-1 h-9" />
                     </div>
+                    <div>
+                      <Label className="text-xs font-medium text-foreground">Algorithm Through</Label>
+                      <p className="text-[10px] text-muted-foreground">&nbsp;</p>
+                      <Input type="date" value={dateThru} onChange={(e) => setDateThru(e.target.value)} min={dateFrom || undefined} max={dateFrom ? getMaxDate(dateFrom) : undefined} className="mt-1 h-9" />
+                    </div>
+                    {dateError && (
+                      <p className="text-xs text-[#EF4444] col-span-2 flex items-center gap-1">
+                        <AlertCircle className="h-3 w-3" />{dateError}
+                      </p>
+                    )}
                     <div>
                       <Label className="text-xs font-medium text-foreground">GPI Level</Label>
                       <Select value={gpiLevel} onValueChange={setGpiLevel}>
-                        <SelectTrigger className="mt-1.5"><SelectValue placeholder="All Levels" /></SelectTrigger>
+                        <SelectTrigger className="mt-1 h-9"><SelectValue placeholder="All Levels" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">All Levels</SelectItem>
                           <SelectItem value="2">GPI-2 (Drug Group)</SelectItem>
@@ -1063,129 +1179,95 @@ export function ReportingCenter() {
                         </SelectContent>
                       </Select>
                     </div>
-                  </>
+                  </div>
                 )}
-              </div>
-            </CardContent>
-          </Card>
 
-          {/* Select Report Type */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">Select Report Type</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {REPORT_TYPES.map((report) => {
-                const isSelected = selectedReport === report.id
-                return (
-                  <button key={report.id} onClick={() => setSelectedReport(report.id)} className={`w-full flex items-center gap-4 p-4 rounded-lg border transition-all text-left ${isSelected ? "border-[#007000] bg-[#F0FDF4]" : "border-border hover:bg-secondary/50"}`}>
-                    <div className={`shrink-0 rounded-lg p-2.5 ${report.iconBg}`}>
-                      <FileText className={`h-5 w-5 ${report.iconColor}`} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-foreground">{report.title}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{report.description}</p>
-                    </div>
-                    {isSelected && <CheckCircle2 className="h-5 w-5 text-[#007000] shrink-0" />}
-                  </button>
-                )
-              })}
-            </CardContent>
-          </Card>
 
-          {/* Output Format */}
-          <Card>
-            <CardContent className="pt-6">
-              <h3 className="text-base font-semibold text-foreground mb-4">Output Format</h3>
-              <div className="grid grid-cols-3 gap-4">
-                <Button className="bg-[#002677] hover:bg-[#001B5E] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading CSV report...")}><Download className="h-4 w-4 mr-2" />Download CSV</Button>
-                <Button className="bg-[#EF4444] hover:bg-[#DC2626] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading PDF report...")}><Download className="h-4 w-4 mr-2" />Download PDF</Button>
-                <Button className="bg-[#0C55B8] hover:bg-[#0052A3] text-white h-11" disabled={!generatedReport} onClick={() => toast.success("Downloading Excel report...")}><Download className="h-4 w-4 mr-2" />Download Excel</Button>
               </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Right Column */}
-        <div className="w-[300px] shrink-0 space-y-5">
+        <div className="w-[260px] shrink-0 space-y-3">
           {/* Report Summary */}
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">Report Summary</CardTitle>
+            <CardHeader className="py-2.5 px-4">
+              <CardTitle className="text-sm font-semibold">Report Summary</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-2.5">
-                <div className="flex justify-between text-sm">
+            <CardContent className="px-4 pb-3 pt-0">
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Selected Type:</span>
-                  <span className="font-medium text-foreground text-right text-xs max-w-[160px] truncate">{selectedReportData?.title || ""}</span>
+                  <span className="font-medium text-foreground text-right max-w-[130px] truncate">{selectedReportData?.title || ""}</span>
                 </div>
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Application:</span>
-                  <span className="font-medium text-foreground text-right text-xs max-w-[160px] truncate">{application === "all" ? "All" : application}</span>
+                  <span className="font-medium text-foreground text-right max-w-[130px] truncate">{application === "all" ? "All" : application}</span>
                 </div>
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Report Name:</span>
-                  <span className="font-medium text-foreground text-right text-xs">{reportName === "all" ? (application === "all" ? "All" : availableReportNames.length === 0 ? "N/A" : "All") : reportName}</span>
+                  <span className="font-medium text-foreground text-right">{reportName === "all" ? (application === "all" ? "All" : availableReportNames.length === 0 ? "N/A" : "All") : reportName}</span>
                 </div>
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">Carrier ID:</span>
-                  <span className="font-medium text-foreground text-xs">{carrierIdFrom || carrierIdThru ? `${carrierIdFrom || "*"} - ${carrierIdThru || "*"}` : "All"}</span>
+                  <span className="font-medium text-foreground">{carrierIdFrom || carrierIdThru ? `${carrierIdFrom || "*"} - ${carrierIdThru || "*"}` : "All"}</span>
                 </div>
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-xs">
                   <span className="text-muted-foreground">List ID:</span>
-                  <span className="font-medium text-foreground text-xs">{listIdFrom || listIdThru ? `${listIdFrom || "*"} - ${listIdThru || "*"}` : "All"}</span>
+                  <span className="font-medium text-foreground">{listIdFrom || listIdThru ? `${listIdFrom || "*"} - ${listIdThru || "*"}` : "All"}</span>
                 </div>
                 {!isCarrierListOnly && (
                   <>
-                    <div className="flex justify-between text-sm">
+                    <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Algorithm:</span>
-                      <span className="font-medium text-foreground text-xs">{dateFrom || dateThru ? `${dateFrom || "*"} to ${dateThru || "*"}` : "All"}</span>
+                      <span className="font-medium text-foreground">{dateFrom || dateThru ? `${dateFrom || "*"} to ${dateThru || "*"}` : "All"}</span>
                     </div>
-                    <div className="flex justify-between text-sm">
+                    <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">GPI Level:</span>
-                      <span className="font-medium text-foreground text-xs">{gpiLevel === "all" ? "All" : `GPI-${gpiLevel}`}</span>
+                      <span className="font-medium text-foreground">{gpiLevel === "all" ? "All" : `GPI-${gpiLevel}`}</span>
                     </div>
                   </>
                 )}
               </div>
 
-              <Separator className="my-3" />
+              <Separator className="my-2.5" />
 
               <Button
-                className="w-full bg-[#007000] hover:bg-[#008a49] text-white h-12 font-bold text-sm shadow-md"
+                className="w-full bg-[#007000] hover:bg-[#008a49] text-white h-10 font-bold text-sm shadow-md"
                 onClick={handleGenerateReport}
                 disabled={isGenerating || application === "all"}
               >
                 {isGenerating ? (
-                  <><Loader2 className="h-5 w-5 mr-2 animate-spin" />Generating...</>
+                  <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Generating...</>
                 ) : (
-                  <><Play className="h-5 w-5 mr-2" />Generate Report</>
+                  <><Play className="h-4 w-4 mr-2" />Generate Report</>
                 )}
               </Button>
               {application === "all" && (
-                <p className="text-[11px] text-muted-foreground mt-2 text-center">Select an Application to generate</p>
+                <p className="text-[10px] text-muted-foreground mt-1.5 text-center">Select an Application to generate</p>
               )}
             </CardContent>
           </Card>
 
           {/* Last 5 Generated Reports */}
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">Last Generated Reports</CardTitle>
-              <p className="text-xs text-muted-foreground">Up to 5 most recent</p>
+            <CardHeader className="py-2.5 px-4">
+              <CardTitle className="text-sm font-semibold">Last Generated Reports</CardTitle>
+              <p className="text-[10px] text-muted-foreground">Up to 5 most recent</p>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-3 pt-0">
               {reportHistory.length === 0 ? (
-                <p className="text-xs text-muted-foreground text-center py-4">No reports generated yet</p>
+                <p className="text-xs text-muted-foreground text-center py-3">No reports generated yet</p>
               ) : (
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   {reportHistory.map((entry) => (
-                    <div key={entry.id} className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-secondary/50 transition-colors">
-                      <FileText className="h-4 w-4 text-[#0C55B8] shrink-0 mt-0.5" />
+                    <div key={entry.id} className="flex items-start gap-2 p-2 rounded-lg hover:bg-secondary/50 transition-colors">
+                      <FileText className="h-3.5 w-3.5 text-[#0C55B8] shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-foreground truncate" title={entry.application}>{entry.application}</p>
-                        <p className="text-[11px] font-mono text-[#0C55B8] mt-0.5">{entry.reportCodes.join(", ")}</p>
-                        <p className="text-[10px] text-muted-foreground mt-0.5" suppressHydrationWarning>{entry.timestamp}</p>
+                        <p className="text-[11px] font-semibold text-foreground truncate" title={entry.application}>{entry.application}</p>
+                        <p className="text-[10px] font-mono text-[#0C55B8]">{entry.reportCodes.join(", ")}</p>
+                        <p className="text-[9px] text-muted-foreground" suppressHydrationWarning>{entry.timestamp}</p>
                       </div>
                     </div>
                   ))}

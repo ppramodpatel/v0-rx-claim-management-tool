@@ -58,12 +58,14 @@ interface NdcDetail {
 
 interface GpiEntry {
   gpi: string
+  gpiName: string
   ndcs: NdcDetail[]
 }
 
 const gpiDatabase: GpiEntry[] = [
   {
     gpi: "65200820001010",
+    gpiName: "Atorvastatin Calcium 10mg Tablet",
     ndcs: [
       {
         ndc: "00093-7298-01",
@@ -155,6 +157,7 @@ const gpiDatabase: GpiEntry[] = [
   },
   {
     gpi: "27200020100110",
+    gpiName: "Metformin Hydrochloride 500mg Tablet",
     ndcs: [
       {
         ndc: "00378-1805-01",
@@ -216,6 +219,7 @@ const gpiDatabase: GpiEntry[] = [
   },
   {
     gpi: "36200010100310",
+    gpiName: "Lisinopril 10mg Tablet",
     ndcs: [
       {
         ndc: "00071-0155-23",
@@ -306,6 +310,7 @@ const gpiDatabase: GpiEntry[] = [
   },
   {
     gpi: "58160034100110",
+    gpiName: "Sertraline Hydrochloride 50mg Tablet",
     ndcs: [
       {
         ndc: "00228-2775-11",
@@ -501,9 +506,12 @@ export function NDCImpactAnalysis() {
                         onCheckedChange={() => toggleGpi(entry.gpi)}
                         className="h-3.5 w-3.5"
                       />
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-xs font-mono font-medium text-foreground">{entry.gpi}</span>
-                        <span className="text-[10px] text-muted-foreground">({entry.ndcs.length} NDCs)</span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-mono font-medium text-foreground">{entry.gpi}</span>
+                          <span className="text-[10px] text-muted-foreground">({entry.ndcs.length} NDCs)</span>
+                        </div>
+                        <span className="text-[10px] text-muted-foreground truncate block">{entry.gpiName}</span>
                       </div>
                     </label>
                   ))}

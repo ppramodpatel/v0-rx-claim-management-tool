@@ -1,5 +1,6 @@
 "use client"
 
+// Intake and Change Files Component - GPI Mapping Management v2
 import { useState, useRef, useMemo, useCallback, Fragment } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -8,19 +9,26 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Progress } from "@/components/ui/progress"
 import {
-  CheckCircle2,
-  FileText,
-  X,
   Upload,
+  FileText,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  AlertTriangle,
+  X,
+  ChevronRight,
+  Filter,
+  Download,
+  Hash,
+  Layers,
+  ChevronDown,
+  ChevronUp,
   GitBranch,
   GitMerge,
   ArrowRightLeft,
   ArrowRight,
-  AlertTriangle,
-  Filter,
-  Layers,
-  Hash,
-  ChevronDown,
+  Pill,
+  FileOutput,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -31,62 +39,126 @@ type UploadedFile = {
 
 type NdcMapping = {
   ndc: string
+  ndcName: string
   oldGpi: string
+  oldGpiName: string
   newGpi: string
+  newGpiName: string
   changeType: "Split" | "Merge" | "Move"
   notes: string
 }
 
   const ndcMappingData: NdcMapping[] = [
   // Merge scenario: multiple old GPIs -> single new GPI
-  { ndc: "00517117101", oldGpi: "38900040002030", newGpi: "38000032002040", changeType: "Merge", notes: "Therapeutic class consolidation" },
-  { ndc: "00517117110", oldGpi: "38900040002030", newGpi: "38000032002040", changeType: "Merge", notes: "Therapeutic class consolidation" },
-  { ndc: "00517303001", oldGpi: "38900040002060", newGpi: "38000032002040", changeType: "Merge", notes: "Dosage form consolidation" },
-  { ndc: "00517303015", oldGpi: "38900040002060", newGpi: "38000032002040", changeType: "Merge", notes: "Dosage form consolidation" },
-  { ndc: "00517408025", oldGpi: "38900040002070", newGpi: "38000032002040", changeType: "Merge", notes: "Manufacturer consolidation" },
+  { ndc: "00517117101", ndcName: "Potassium Chloride ER 10mEq Tab", oldGpi: "38900040002030", oldGpiName: "Potassium Chloride Extended Release", newGpi: "38000032002040", newGpiName: "Potassium Salts Oral", changeType: "Merge", notes: "Therapeutic class consolidation" },
+  { ndc: "00517117110", ndcName: "Potassium Chloride ER 20mEq Tab", oldGpi: "38900040002030", oldGpiName: "Potassium Chloride Extended Release", newGpi: "38000032002040", newGpiName: "Potassium Salts Oral", changeType: "Merge", notes: "Therapeutic class consolidation" },
+  { ndc: "00517303001", ndcName: "Potassium Chloride Powder 20mEq", oldGpi: "38900040002060", oldGpiName: "Potassium Chloride Powder/Oral Soln", newGpi: "38000032002040", newGpiName: "Potassium Salts Oral", changeType: "Merge", notes: "Dosage form consolidation" },
+  { ndc: "00517303015", ndcName: "Potassium Chloride Powder 25mEq", oldGpi: "38900040002060", oldGpiName: "Potassium Chloride Powder/Oral Soln", newGpi: "38000032002040", newGpiName: "Potassium Salts Oral", changeType: "Merge", notes: "Dosage form consolidation" },
+  { ndc: "00517408025", ndcName: "Potassium Chloride Oral Soln 10%", oldGpi: "38900040002070", oldGpiName: "Potassium Chloride Liquid", newGpi: "38000032002040", newGpiName: "Potassium Salts Oral", changeType: "Merge", notes: "Manufacturer consolidation" },
   // Split scenario: single old GPI -> multiple new GPIs
-  { ndc: "00065903573", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split", notes: "Therapeutic reclassification" },
-  { ndc: "00065904072", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split", notes: "Therapeutic reclassification" },
-  { ndc: "00065904390", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split", notes: "Therapeutic reclassification" },
-  { ndc: "00065904590", oldGpi: "81200000000900", newGpi: "81200000000910", changeType: "Split", notes: "Therapeutic reclassification" },
-  { ndc: "00065914172", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split", notes: "Strength-based reclassification" },
-  { ndc: "00065914272", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split", notes: "Strength-based reclassification" },
-  { ndc: "00065915072", oldGpi: "81200000000900", newGpi: "81200000000920", changeType: "Split", notes: "Strength-based reclassification" },
-  { ndc: "00065915073", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split", notes: "Route of administration change" },
-  { ndc: "00065915272", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split", notes: "Route of administration change" },
-  { ndc: "00065915273", oldGpi: "81200000000900", newGpi: "81200000000930", changeType: "Split", notes: "Route of administration change" },
+  { ndc: "00065903573", ndcName: "Timolol Maleate 0.25% Ophth Sol", oldGpi: "81200000000900", oldGpiName: "Beta-Blockers Ophthalmic", newGpi: "81200000000910", newGpiName: "Timolol Ophthalmic Solutions", changeType: "Split", notes: "Therapeutic reclassification" },
+  { ndc: "00065904072", ndcName: "Timolol Maleate 0.5% Ophth Sol", oldGpi: "81200000000900", oldGpiName: "Beta-Blockers Ophthalmic", newGpi: "81200000000910", newGpiName: "Timolol Ophthalmic Solutions", changeType: "Split", notes: "Therapeutic reclassification" },
+  { ndc: "00065904390", ndcName: "Timolol GFS 0.25% Ophth Gel", oldGpi: "81200000000900", oldGpiName: "Beta-Blockers Ophthalmic", newGpi: "81200000000910", newGpiName: "Timolol Ophthalmic Solutions", changeType: "Split", notes: "Therapeutic reclassification" },
+  { ndc: "00065904590", ndcName: "Timolol GFS 0.5% Ophth Gel", oldGpi: "81200000000900", oldGpiName: "Beta-Blockers Ophthalmic", newGpi: "81200000000910", newGpiName: "Timolol Ophthalmic Solutions", changeType: "Split", notes: "Therapeutic reclassification" },
+  { ndc: "00065914172", ndcName: "Betaxolol 0.25% Ophth Susp", oldGpi: "81200000000900", oldGpiName: "Beta-Blockers Ophthalmic", newGpi: "81200000000920", newGpiName: "Betaxolol Ophthalmic", changeType: "Split", notes: "Strength-based reclassification" },
+  { ndc: "00065914272", ndcName: "Betaxolol 0.5% Ophth Sol", oldGpi: "81200000000900", oldGpiName: "Beta-Blockers Ophthalmic", newGpi: "81200000000920", newGpiName: "Betaxolol Ophthalmic", changeType: "Split", notes: "Strength-based reclassification" },
+  { ndc: "00065915072", ndcName: "Levobunolol 0.25% Ophth Sol", oldGpi: "81200000000900", oldGpiName: "Beta-Blockers Ophthalmic", newGpi: "81200000000920", newGpiName: "Betaxolol Ophthalmic", changeType: "Split", notes: "Strength-based reclassification" },
+  { ndc: "00065915073", ndcName: "Levobunolol 0.5% Ophth Sol", oldGpi: "81200000000900", oldGpiName: "Beta-Blockers Ophthalmic", newGpi: "81200000000930", newGpiName: "Levobunolol Ophthalmic", changeType: "Split", notes: "Route of administration change" },
+  { ndc: "00065915272", ndcName: "Carteolol 1% Ophth Sol", oldGpi: "81200000000900", oldGpiName: "Beta-Blockers Ophthalmic", newGpi: "81200000000930", newGpiName: "Levobunolol Ophthalmic", changeType: "Split", notes: "Route of administration change" },
+  { ndc: "00065915273", ndcName: "Metipranolol 0.3% Ophth Sol", oldGpi: "81200000000900", oldGpiName: "Beta-Blockers Ophthalmic", newGpi: "81200000000930", newGpiName: "Levobunolol Ophthalmic", changeType: "Split", notes: "Route of administration change" },
   // Move scenario: partial move (some NDCs stay on old GPI)
-  { ndc: "00093310556", oldGpi: "27100015001510", newGpi: "27100015001520", changeType: "Move", notes: "Subclass update per Medi-Span" },
-  { ndc: "00093310605", oldGpi: "27100015001510", newGpi: "27100015001520", changeType: "Move", notes: "Subclass update per Medi-Span" },
+  { ndc: "00093310556", ndcName: "Carvedilol 3.125mg Tab", oldGpi: "27100015001510", oldGpiName: "Beta-Blockers Alpha Activity", newGpi: "27100015001520", newGpiName: "Carvedilol Oral", changeType: "Move", notes: "Subclass update per Medi-Span" },
+  { ndc: "00093310605", ndcName: "Carvedilol 6.25mg Tab", oldGpi: "27100015001510", oldGpiName: "Beta-Blockers Alpha Activity", newGpi: "27100015001520", newGpiName: "Carvedilol Oral", changeType: "Move", notes: "Subclass update per Medi-Span" },
   // Complete Move scenario: ALL NDCs moving from old GPI to new GPI (old GPI becomes empty)
-  { ndc: "00093311001", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move", notes: "Complete GPI reclassification - all NDCs moving" },
-  { ndc: "00093311010", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move", notes: "Complete GPI reclassification - all NDCs moving" },
-  { ndc: "00093311020", oldGpi: "49280030201020", newGpi: "49280030201010", changeType: "Move", notes: "Complete GPI reclassification - all NDCs moving" },
+  { ndc: "00093311001", ndcName: "Labetalol 100mg Tab", oldGpi: "49280030201020", oldGpiName: "Labetalol Hydrochloride", newGpi: "49280030201010", newGpiName: "Alpha-Beta Blockers Oral", changeType: "Move", notes: "Complete GPI reclassification - all NDCs moving" },
+  { ndc: "00093311010", ndcName: "Labetalol 200mg Tab", oldGpi: "49280030201020", oldGpiName: "Labetalol Hydrochloride", newGpi: "49280030201010", newGpiName: "Alpha-Beta Blockers Oral", changeType: "Move", notes: "Complete GPI reclassification - all NDCs moving" },
+  { ndc: "00093311020", ndcName: "Labetalol 300mg Tab", oldGpi: "49280030201020", oldGpiName: "Labetalol Hydrochloride", newGpi: "49280030201010", newGpiName: "Alpha-Beta Blockers Oral", changeType: "Move", notes: "Complete GPI reclassification - all NDCs moving" },
   // Another Complete Move: Drug reformulation causing complete GPI change
-  { ndc: "68462023530", oldGpi: "66100020001005", newGpi: "66100020002010", changeType: "Move", notes: "Complete move - Drug reformulation" },
-  { ndc: "68462023590", oldGpi: "66100020001005", newGpi: "66100020002010", changeType: "Move", notes: "Complete move - Drug reformulation" },
-  { ndc: "68462023630", oldGpi: "66100020001005", newGpi: "66100020002010", changeType: "Move", notes: "Complete move - Drug reformulation" },
-  { ndc: "68462023690", oldGpi: "66100020001005", newGpi: "66100020002010", changeType: "Move", notes: "Complete move - Drug reformulation" },
+  { ndc: "68462023530", ndcName: "Metoprolol Succinate ER 25mg", oldGpi: "66100020001005", oldGpiName: "Metoprolol Succinate ER", newGpi: "66100020002010", newGpiName: "Beta-1 Selective Blockers ER", changeType: "Move", notes: "Complete move - Drug reformulation" },
+  { ndc: "68462023590", ndcName: "Metoprolol Succinate ER 50mg", oldGpi: "66100020001005", oldGpiName: "Metoprolol Succinate ER", newGpi: "66100020002010", newGpiName: "Beta-1 Selective Blockers ER", changeType: "Move", notes: "Complete move - Drug reformulation" },
+  { ndc: "68462023630", ndcName: "Metoprolol Succinate ER 100mg", oldGpi: "66100020001005", oldGpiName: "Metoprolol Succinate ER", newGpi: "66100020002010", newGpiName: "Beta-1 Selective Blockers ER", changeType: "Move", notes: "Complete move - Drug reformulation" },
+  { ndc: "68462023690", ndcName: "Metoprolol Succinate ER 200mg", oldGpi: "66100020001005", oldGpiName: "Metoprolol Succinate ER", newGpi: "66100020002010", newGpiName: "Beta-1 Selective Blockers ER", changeType: "Move", notes: "Complete move - Drug reformulation" },
 ]
 
 // Existing NDCs in system (mock data representing current state before changes)
-const EXISTING_NDCS_BY_GPI: Record<string, string[]> = {
+const EXISTING_NDCS_BY_GPI: Record<string, { ndc: string; ndcName: string }[]> = {
   // Old GPIs - NDCs currently assigned
-  "38900040002030": ["00517117101", "00517117110", "00517117125", "00517117150", "00517117175"],
-  "38900040002060": ["00517303001", "00517303015", "00517303030", "00517303060"],
-  "38900040002070": ["00517408025", "00517408050", "00517408100"],
-  "81200000000900": ["00065903573", "00065904072", "00065904390", "00065904590", "00065914172", "00065914272", "00065915072", "00065915073", "00065915272", "00065915273", "00065916001", "00065916002"],
-  "27100015001510": ["00093310556", "00093310605", "00093310710", "00093310801", "00093310901"],
-  "49280030201020": ["00093311001", "00093311010", "00093311020"], // Complete move - ALL will move
-  "66100020001005": ["68462023530", "68462023590", "68462023630", "68462023690"], // Complete move - ALL will move (drug reformulation)
+  "38900040002030": [
+    { ndc: "00517117101", ndcName: "Lisinopril 10mg Tab" },
+    { ndc: "00517117110", ndcName: "Lisinopril 20mg Tab" },
+    { ndc: "00517117125", ndcName: "Lisinopril 25mg Tab" },
+    { ndc: "00517117150", ndcName: "Lisinopril 30mg Tab" },
+    { ndc: "00517117175", ndcName: "Lisinopril 40mg Tab" }
+  ],
+  "38900040002060": [
+    { ndc: "00517303001", ndcName: "Metformin 500mg Tab" },
+    { ndc: "00517303015", ndcName: "Metformin 750mg Tab" },
+    { ndc: "00517303030", ndcName: "Metformin 850mg Tab" },
+    { ndc: "00517303060", ndcName: "Metformin 1000mg Tab" }
+  ],
+  "38900040002070": [
+    { ndc: "00517408025", ndcName: "Atorvastatin 10mg Tab" },
+    { ndc: "00517408050", ndcName: "Atorvastatin 20mg Tab" },
+    { ndc: "00517408100", ndcName: "Atorvastatin 40mg Tab" }
+  ],
+  "81200000000900": [
+    { ndc: "00065903573", ndcName: "Restasis 0.05% Eye Drop" },
+    { ndc: "00065904072", ndcName: "Restasis 0.1% Eye Drop" },
+    { ndc: "00065904390", ndcName: "Restasis Multi 0.05%" },
+    { ndc: "00065904590", ndcName: "Restasis Multi 0.1%" },
+    { ndc: "00065914172", ndcName: "Xiidra 5% Eye Drop" },
+    { ndc: "00065914272", ndcName: "Xiidra 5% Multi" },
+    { ndc: "00065915072", ndcName: "Cequa 0.09% Eye Drop" },
+    { ndc: "00065915073", ndcName: "Cequa 0.09% Multi" },
+    { ndc: "00065915272", ndcName: "Tyrvaya 0.03mg Spray" },
+    { ndc: "00065915273", ndcName: "Tyrvaya 0.06mg Spray" },
+    { ndc: "00065916001", ndcName: "Eysuvis 0.25% Drop" },
+    { ndc: "00065916002", ndcName: "Eysuvis 0.25% Multi" }
+  ],
+  "27100015001510": [
+    { ndc: "00093310556", ndcName: "Omeprazole 10mg Cap" },
+    { ndc: "00093310605", ndcName: "Omeprazole 20mg Cap" },
+    { ndc: "00093310710", ndcName: "Omeprazole 40mg Cap" },
+    { ndc: "00093310801", ndcName: "Omeprazole DR 20mg" },
+    { ndc: "00093310901", ndcName: "Omeprazole DR 40mg" }
+  ],
+  "49280030201020": [ // Complete move - ALL will move
+    { ndc: "00093311001", ndcName: "Amlodipine 2.5mg Tab" },
+    { ndc: "00093311010", ndcName: "Amlodipine 5mg Tab" },
+    { ndc: "00093311020", ndcName: "Amlodipine 10mg Tab" }
+  ],
+  "66100020001005": [ // Complete move - ALL will move (drug reformulation)
+    { ndc: "68462023530", ndcName: "Gabapentin 100mg Cap" },
+    { ndc: "68462023590", ndcName: "Gabapentin 300mg Cap" },
+    { ndc: "68462023630", ndcName: "Gabapentin 400mg Cap" },
+    { ndc: "68462023690", ndcName: "Gabapentin 600mg Tab" }
+  ],
   // New GPIs - NDCs already existing before merge/split/move
-  "38000032002040": ["00378201001", "00378201010", "00378201020"], // Already has some NDCs
-  "81200000000910": ["00591012001", "00591012010"], // Pre-existing NDCs
-  "81200000000920": ["00591013001"], // Pre-existing NDCs
+  "38000032002040": [ // Already has some NDCs
+    { ndc: "00378201001", ndcName: "ACE Inhibitor Combo 5mg" },
+    { ndc: "00378201010", ndcName: "ACE Inhibitor Combo 10mg" },
+    { ndc: "00378201020", ndcName: "ACE Inhibitor Combo 20mg" }
+  ],
+  "81200000000910": [ // Pre-existing NDCs
+    { ndc: "00591012001", ndcName: "Cyclosporine Opth 0.05%" },
+    { ndc: "00591012010", ndcName: "Cyclosporine Opth 0.1%" }
+  ],
+  "81200000000920": [ // Pre-existing NDCs
+    { ndc: "00591013001", ndcName: "Lifitegrast Opth 5%" }
+  ],
   "81200000000930": [], // Empty - new GPI
-  "27100015001520": ["00093320101", "00093320201", "00093320301"], // Pre-existing NDCs
-  "49280030201010": ["00093321001"], // Pre-existing NDCs - will receive complete move
-  "66100020002010": ["68462024001", "68462024010"], // Pre-existing NDCs - will receive drug reformulation move
+  "27100015001520": [ // Pre-existing NDCs
+    { ndc: "00093320101", ndcName: "Esomeprazole 20mg Cap" },
+    { ndc: "00093320201", ndcName: "Esomeprazole 40mg Cap" },
+    { ndc: "00093320301", ndcName: "Esomeprazole DR 20mg" }
+  ],
+  "49280030201010": [ // Pre-existing NDCs - will receive complete move
+    { ndc: "00093321001", ndcName: "Amlodipine-Benaz 5mg" }
+  ],
+  "66100020002010": [ // Pre-existing NDCs - will receive drug reformulation move
+    { ndc: "68462024001", ndcName: "Gabapentin ER 300mg" },
+    { ndc: "68462024010", ndcName: "Gabapentin ER 600mg" }
+  ]
 }
 
 // Helper to compute summary stats from NDC data
@@ -186,7 +258,7 @@ export function IntakeChangeFiles() {
   const removedPercent = ((removedRows / originalRows) * 100).toFixed(1)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-semibold text-[#0C55B8]">
@@ -199,7 +271,7 @@ export function IntakeChangeFiles() {
 
       {/* Stepper */}
       <Card>
-        <CardContent className="py-8 px-12">
+        <CardContent className="py-5 px-10">
           <div className="flex items-center justify-between">
             {steps.map((step, idx) => (
               <div key={step.number} className="flex items-center flex-1">
@@ -250,7 +322,7 @@ export function IntakeChangeFiles() {
       {/* Step 1: Upload */}
       {currentStep === 1 && (
         <Card>
-          <CardContent className="p-8 space-y-6">
+          <CardContent className="p-5 space-y-5">
             <h2 className="text-lg font-semibold text-foreground">
               Upload Required Files
             </h2>
@@ -521,8 +593,8 @@ export function IntakeChangeFiles() {
         <>
           {/* GPI Classifications Notes */}
           <Card>
-            <CardContent className="p-6">
-              <h2 className="text-lg font-semibold text-foreground mb-4">
+            <CardContent className="p-4">
+              <h2 className="text-lg font-semibold text-foreground mb-3">
                 GPI Classifications Notes
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -552,8 +624,8 @@ export function IntakeChangeFiles() {
           </Card>
 
           <Card>
-            <CardContent className="p-8 space-y-2">
-              <h2 className="text-lg font-semibold text-foreground mb-6">
+            <CardContent className="p-5 space-y-2">
+              <h2 className="text-lg font-semibold text-foreground mb-4">
                 Data Cleaning Options
               </h2>
 
@@ -741,6 +813,56 @@ function Step3Content({
   const [filterOldGpi, setFilterOldGpi] = useState<string>("All")
   const [filterNewGpi, setFilterNewGpi] = useState<string>("All")
   const [openFilter, setOpenFilter] = useState<string | null>(null)
+  
+  // Replication Control - track which GPIs to replicate (true) or exclude (false)
+  const [replicationSettings, setReplicationSettings] = useState<Record<string, boolean>>(() => {
+    // Initialize all GPIs to replicate by default
+    const initial: Record<string, boolean> = {}
+    ndcMappingData.forEach(row => {
+      initial[`${row.oldGpi}-${row.newGpi}`] = true
+    })
+    return initial
+  })
+  
+  const toggleReplication = (oldGpi: string, newGpi: string) => {
+    const key = `${oldGpi}-${newGpi}`
+    setReplicationSettings(prev => ({ ...prev, [key]: !prev[key] }))
+  }
+  
+  const setAllReplication = (replicate: boolean) => {
+    const updated: Record<string, boolean> = {}
+    ndcMappingData.forEach(row => {
+      updated[`${row.oldGpi}-${row.newGpi}`] = replicate
+    })
+    setReplicationSettings(updated)
+  }
+  
+  // Compute replication stats
+  const replicationStats = useMemo(() => {
+    const total = Object.keys(replicationSettings).length
+    const replicating = Object.values(replicationSettings).filter(v => v).length
+    const excluded = total - replicating
+    return { total, replicating, excluded }
+  }, [replicationSettings])
+  
+  // Compute filtered stats based on replication settings
+  // Each row in ndcMappingData is one NDC, so we count rows not sum ndcCount
+  const filteredStats = useMemo(() => {
+    const replicatedData = ndcMappingData.filter(row => replicationSettings[`${row.oldGpi}-${row.newGpi}`])
+    const excludedData = ndcMappingData.filter(row => !replicationSettings[`${row.oldGpi}-${row.newGpi}`])
+    
+    return {
+      total: replicatedData.length,
+      splitNdcs: replicatedData.filter(r => r.changeType === "Split").length,
+      mergeNdcs: replicatedData.filter(r => r.changeType === "Merge").length,
+      moveNdcs: replicatedData.filter(r => r.changeType === "Move").length,
+      uniqueOldGpis: new Set(replicatedData.map(r => r.oldGpi)).size,
+      uniqueNewGpis: new Set(replicatedData.map(r => r.newGpi)).size,
+      excludedTotal: excludedData.length,
+      excludedOldGpis: new Set(excludedData.map(r => r.oldGpi)).size,
+      excludedNewGpis: new Set(excludedData.map(r => r.newGpi)).size,
+    }
+  }, [replicationSettings])
 
   const allOldGpis = useMemo(() => Array.from(new Set(ndcMappingData.map((r) => r.oldGpi))).sort(), [])
   const allNewGpis = useMemo(() => Array.from(new Set(ndcMappingData.map((r) => r.newGpi))).sort(), [])
@@ -809,93 +931,221 @@ function Step3Content({
   return (
     <>
       {/* Impact Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        {/* Total Affected NDCs - First */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#0C55B8]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Affected NDCs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50">
-              <AlertTriangle className="h-4.5 w-4.5 text-[#0C55B8]" />
-            </span>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {/* Total Affected NDCs */}
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#0C55B8]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-muted-foreground">Affected NDCs</p>
+            <AlertTriangle className="h-4 w-4 text-[#0C55B8]" />
           </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.total.toLocaleString()}</p>
-          <p className="text-xs text-muted-foreground mt-2">
-            Total impacted
-          </p>
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.total.toLocaleString()}</p>
+          {filteredStats.excludedTotal > 0 && (
+            <p className="text-[10px] text-red-500 mt-1">-{filteredStats.excludedTotal} excluded</p>
+          )}
         </div>
 
         {/* Split NDCs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#007000]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Split NDCs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E8F5E9]">
-              <GitBranch className="h-4.5 w-4.5 text-[#007000]" />
-            </span>
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#007000]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-muted-foreground">Split NDCs</p>
+            <GitBranch className="h-4 w-4 text-[#007000]" />
           </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.splitNdcs}</p>
-          <p className="text-xs text-[#007000] mt-2 flex items-center gap-1">
-            {stats.total > 0 ? Math.round((stats.splitNdcs / stats.total) * 100) : 0}% of total
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.splitNdcs}</p>
+          <p className="text-[10px] text-[#007000] mt-1">
+            {filteredStats.total > 0 ? Math.round((filteredStats.splitNdcs / filteredStats.total) * 100) : 0}% of total
           </p>
         </div>
 
         {/* Merge NDCs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#F59E0B]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Merge NDCs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50">
-              <GitMerge className="h-4.5 w-4.5 text-[#F59E0B]" />
-            </span>
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#F59E0B]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-muted-foreground">Merge NDCs</p>
+            <GitMerge className="h-4 w-4 text-[#F59E0B]" />
           </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.mergeNdcs}</p>
-          <p className="text-xs text-[#F59E0B] mt-2 flex items-center gap-1">
-            {stats.total > 0 ? Math.round((stats.mergeNdcs / stats.total) * 100) : 0}% of total
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.mergeNdcs}</p>
+          <p className="text-[10px] text-[#F59E0B] mt-1">
+            {filteredStats.total > 0 ? Math.round((filteredStats.mergeNdcs / filteredStats.total) * 100) : 0}% of total
           </p>
         </div>
 
         {/* Move NDCs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#0C55B8]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Move NDCs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50">
-              <ArrowRightLeft className="h-4.5 w-4.5 text-[#0C55B8]" />
-            </span>
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#0C55B8]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-muted-foreground">Move NDCs</p>
+            <ArrowRightLeft className="h-4 w-4 text-[#0C55B8]" />
           </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.moveNdcs}</p>
-          <p className="text-xs text-[#0C55B8] mt-2 flex items-center gap-1">
-            {stats.total > 0 ? Math.round((stats.moveNdcs / stats.total) * 100) : 0}% of total
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.moveNdcs}</p>
+          <p className="text-[10px] text-[#0C55B8] mt-1">
+            {filteredStats.total > 0 ? Math.round((filteredStats.moveNdcs / filteredStats.total) * 100) : 0}% of total
           </p>
         </div>
 
         {/* Unique Old GPIs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#8B5CF6]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Old GPIs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50">
-              <Layers className="h-4.5 w-4.5 text-[#8B5CF6]" />
-            </span>
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#8B5CF6]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-muted-foreground">Old GPIs</p>
+            <Layers className="h-4 w-4 text-[#8B5CF6]" />
           </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.uniqueOldGpis}</p>
-          <p className="text-xs text-[#8B5CF6] mt-2 flex items-center gap-1">
-            <Hash className="h-3.5 w-3.5" />
-            Source GPIs
-          </p>
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.uniqueOldGpis}</p>
+          {filteredStats.excludedOldGpis > 0 && (
+            <p className="text-[10px] text-red-500 mt-1">-{filteredStats.excludedOldGpis} excluded</p>
+          )}
         </div>
 
         {/* Unique New GPIs */}
-        <div className="rounded-xl border border-border bg-card p-5 border-l-4 border-l-[#06B6D4]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">New GPIs</p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-50">
-              <Layers className="h-4.5 w-4.5 text-[#06B6D4]" />
-            </span>
+        <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-l-[#06B6D4]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-muted-foreground">New GPIs</p>
+            <Layers className="h-4 w-4 text-[#06B6D4]" />
           </div>
-          <p className="text-3xl font-bold text-foreground mt-2 tracking-tight">{stats.uniqueNewGpis}</p>
-          <p className="text-xs text-[#06B6D4] mt-2 flex items-center gap-1">
-            <Hash className="h-3.5 w-3.5" />
-            Target GPIs
-          </p>
+          <p className="text-2xl font-bold text-foreground mt-1">{filteredStats.uniqueNewGpis}</p>
+          {filteredStats.excludedNewGpis > 0 && (
+            <p className="text-[10px] text-red-500 mt-1">-{filteredStats.excludedNewGpis} excluded</p>
+          )}
         </div>
       </div>
+        
+      {/* Combined Replication Control & Export Panel */}
+      <Card className="border-[#0C55B8]/20">
+        <CardContent className="p-4">
+          <div className="flex flex-col lg:flex-row lg:items-start gap-4">
+            {/* Left: Replication Control */}
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <Filter className="h-4 w-4 text-[#0C55B8]" />
+                  Replication Control
+                </h3>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setAllReplication(true)} className="text-[10px] h-6 px-2 gap-1">
+                    <CheckCircle2 className="h-3 w-3 text-[#007000]" /> All
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => setAllReplication(false)} className="text-[10px] h-6 px-2 gap-1">
+                    <X className="h-3 w-3 text-red-500" /> None
+                  </Button>
+                </div>
+              </div>
+              
+              {/* Compact Stats Row */}
+              <div className="flex items-center gap-3 mb-3">
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-secondary/50 text-xs">
+                  <span className="text-muted-foreground">Total:</span>
+                  <span className="font-bold">{replicationStats.total}</span>
+                </div>
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-[#E8F5E9] text-xs">
+                  <span className="text-[#007000]">Replicate:</span>
+                  <span className="font-bold text-[#007000]">{replicationStats.replicating}</span>
+                </div>
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-red-50 text-xs">
+                  <span className="text-red-600">Exclude:</span>
+                  <span className="font-bold text-red-600">{replicationStats.excluded}</span>
+                </div>
+              </div>
+              
+              {/* Quick Actions - Compact */}
+              <div className="flex flex-wrap gap-1.5">
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Split").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = true })
+                  setReplicationSettings(updated)
+                  toast.success("All Splits set to replicate")
+                }} className="text-[10px] h-6 px-2 gap-1 border-[#007000]/30 hover:bg-[#E8F5E9]">
+                  <GitBranch className="h-3 w-3 text-[#007000]" /> +Splits
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Merge").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = true })
+                  setReplicationSettings(updated)
+                  toast.success("All Merges set to replicate")
+                }} className="text-[10px] h-6 px-2 gap-1 border-[#F59E0B]/30 hover:bg-amber-50">
+                  <GitMerge className="h-3 w-3 text-[#F59E0B]" /> +Merges
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Move").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = true })
+                  setReplicationSettings(updated)
+                  toast.success("All Moves set to replicate")
+                }} className="text-[10px] h-6 px-2 gap-1 border-[#0C55B8]/30 hover:bg-blue-50">
+                  <ArrowRightLeft className="h-3 w-3 text-[#0C55B8]" /> +Moves
+                </Button>
+                <div className="w-px h-5 bg-border mx-0.5" />
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Split").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = false })
+                  setReplicationSettings(updated)
+                  toast.info("All Splits excluded")
+                }} className="text-[10px] h-6 px-2 text-red-600 border-red-200 hover:bg-red-50">
+                  -Splits
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Merge").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = false })
+                  setReplicationSettings(updated)
+                  toast.info("All Merges excluded")
+                }} className="text-[10px] h-6 px-2 text-red-600 border-red-200 hover:bg-red-50">
+                  -Merges
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => {
+                  const updated = { ...replicationSettings }
+                  ndcMappingData.filter(r => r.changeType === "Move").forEach(row => { updated[`${row.oldGpi}-${row.newGpi}`] = false })
+                  setReplicationSettings(updated)
+                  toast.info("All Moves excluded")
+                }} className="text-[10px] h-6 px-2 text-red-600 border-red-200 hover:bg-red-50">
+                  -Moves
+                </Button>
+              </div>
+            </div>
+            
+            {/* Divider */}
+            <div className="hidden lg:block w-px bg-border self-stretch" />
+            <div className="lg:hidden h-px bg-border w-full" />
+            
+            {/* Right: Generate File */}
+            <div className="lg:w-[320px]">
+              <div className="flex items-center gap-3 mb-3">
+                <FileOutput className="h-5 w-5 text-[#0C55B8]" />
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Generate Change File</h3>
+                  <p className="text-[10px] text-muted-foreground">Export configured mappings</p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-2 mb-3">
+                <div className="flex-1 bg-[#0C55B8]/5 rounded-lg p-2 text-center">
+                  <p className="text-lg font-bold text-[#0C55B8]">{replicationStats.replicating}</p>
+                  <p className="text-[9px] text-muted-foreground">Ready to export</p>
+                </div>
+                {replicationStats.excluded > 0 && (
+                  <div className="bg-red-50 rounded-lg p-2 text-center">
+                    <p className="text-lg font-bold text-red-500">{replicationStats.excluded}</p>
+                    <p className="text-[9px] text-red-500">Excluded</p>
+                  </div>
+                )}
+              </div>
+              
+              <Button variant="outline" size="sm" className="text-xs h-8 gap-1.5" onClick={() => {
+                const headers = ["NDC", "Old GPI", "New GPI", "Change Type", "Action"]
+                const rows = ndcMappingData.filter(row => row && row.oldGpi && row.newGpi).map(row => {
+                  const key = `${row.oldGpi}-${row.newGpi}`
+                  const action = replicationSettings[key] ? "REPLICATE" : "EXCLUDE"
+                  return [row.ndc || "", row.oldGpi || "", row.newGpi || "", row.changeType || "", action]
+                })
+                const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
+                const blob = new Blob([csvContent], { type: "text/csv" })
+                const url = URL.createObjectURL(blob)
+                const a = document.createElement("a")
+                a.href = url
+                a.download = `gpi-change-file-${new Date().toISOString().split('T')[0]}.csv`
+                a.click()
+                URL.revokeObjectURL(url)
+                toast.success(`Exported ${replicationStats.replicating} replications, ${replicationStats.excluded} exclusions`)
+              }}>
+                <Download className="h-3.5 w-3.5" /> Export CSV
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* GPI Mapping Table - Grouped by Old GPI with column filters */}
       <Card>
@@ -949,6 +1199,7 @@ function Step3Content({
                       )}
                     </div>
                   </th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Old GPI Name</th>
                   {/* New GPI(s) header with filter */}
                   <th className="px-4 py-3 text-left">
                     <div className="relative">
@@ -974,7 +1225,9 @@ function Step3Content({
                       )}
                     </div>
                   </th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">New GPI Name</th>
                   <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Impacted NDC</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">NDC Name</th>
                   {/* Change Type header with filter */}
                   <th className="px-4 py-3 text-left">
                     <div className="relative">
@@ -1000,7 +1253,7 @@ function Step3Content({
                       )}
                     </div>
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Notes</th>
+                  <th className="px-4 py-3 text-center font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">Replicate</th>
                 </tr>
               </thead>
               <tbody>
@@ -1014,10 +1267,13 @@ function Step3Content({
                   // Get NDCs by old GPI for detailed view
                   const ndcsByOldGpi = uniqueOldGpis.map((oldGpi) => {
                     const existingNdcs = EXISTING_NDCS_BY_GPI[oldGpi] || []
-                    const movingNdcs = group.rows.filter((r) => r.oldGpi === oldGpi).map((r) => r.ndc)
-                    const remainingNdcs = existingNdcs.filter((ndc) => !movingNdcs.includes(ndc))
-                    return { oldGpi, existingNdcs, movingNdcs, remainingNdcs }
+                    const rowsForGpi = group.rows.filter((r) => r.oldGpi === oldGpi)
+                    const movingNdcs = rowsForGpi.map((r) => ({ ndc: r.ndc, ndcName: r.ndcName }))
+                    const remainingNdcs = existingNdcs.filter((item) => !rowsForGpi.some(r => r.ndc === item.ndc))
+                    const oldGpiName = rowsForGpi[0]?.oldGpiName || ""
+                    return { oldGpi, oldGpiName, existingNdcs, movingNdcs, remainingNdcs }
                   })
+                  const newGpiName = group.rows[0]?.newGpiName || ""
                   
                   const existingNewNdcs = EXISTING_NDCS_BY_GPI[group.newGpi] || []
                   
@@ -1050,8 +1306,16 @@ function Step3Content({
                             </div>
                           </div>
                         </td>
+                        {/* Old GPI Name */}
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
+                          <div className="space-y-1">
+                            {ndcsByOldGpi.map(({ oldGpi, oldGpiName }) => (
+                              <div key={oldGpi} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={oldGpiName}>{oldGpiName || "-"}</div>
+                            ))}
+                          </div>
+                        </td>
                         {/* Single New GPI */}
-                        <td className={`px-4 py-3 font-mono font-semibold ${cfg.color} align-top`}>
+                        <td className={`px-3 py-3 font-mono font-semibold ${cfg.color} align-top`}>
                           <div className="flex items-center gap-2">
                             <GitMerge className="h-4 w-4 shrink-0" />
                             {group.newGpi}
@@ -1059,6 +1323,10 @@ function Step3Content({
                           <p className="text-[10px] text-muted-foreground font-sans font-normal mt-1">
                             Consolidated target
                           </p>
+                        </td>
+                        {/* New GPI Name */}
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
+                          <div className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={newGpiName}>{newGpiName || "-"}</div>
                         </td>
                         {/* Impacted NDCs - grouped by source GPI */}
                         <td className="px-4 py-3 align-top">
@@ -1072,7 +1340,7 @@ function Step3Content({
                                   <span className="text-[9px] text-muted-foreground">({movingNdcs.length})</span>
                                 </div>
                                 <div className="space-y-0.5 pl-1">
-                                  {movingNdcs.map((ndc) => (
+                                  {movingNdcs.map(({ ndc }) => (
                                     <div key={ndc} className="font-mono text-foreground text-xs">{ndc}</div>
                                   ))}
                                 </div>
@@ -1083,31 +1351,60 @@ function Step3Content({
                             {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} total
                           </p>
                         </td>
+                        {/* NDC Names */}
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[140px]">
+                          <div className="space-y-0.5 max-h-32 overflow-y-auto">
+                            {ndcsByOldGpi.flatMap(({ movingNdcs }) => movingNdcs).map(({ ndc, ndcName }) => (
+                              <div key={ndc} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[160px]" title={ndcName}>{ndcName || "-"}</div>
+                            ))}
+                          </div>
+                        </td>
                         {/* Change Type */}
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-3 py-3 align-top">
                           <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
                             Merge
                           </Badge>
                         </td>
-                        {/* Notes */}
-                        <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
-                          {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
+                        {/* Replicate Toggle */}
+                        <td className="px-4 py-3 align-top text-center">
+                          {(() => {
+                            const allKeys = uniqueOldGpis.map(oldGpi => `${oldGpi}-${group.newGpi}`)
+                            const allReplicate = allKeys.every(k => replicationSettings[k])
+                            const someReplicate = allKeys.some(k => replicationSettings[k])
+                            return (
+                              <div className="flex flex-col items-center gap-1">
+                                <Switch
+                                  checked={allReplicate}
+                                  onCheckedChange={(checked) => {
+                                    const updated = { ...replicationSettings }
+                                    allKeys.forEach(k => { updated[k] = checked })
+                                    setReplicationSettings(updated)
+                                  }}
+                                  className="data-[state=checked]:bg-[#007000]"
+                                />
+                                <span className={`text-[9px] font-medium ${allReplicate ? "text-[#007000]" : someReplicate ? "text-amber-500" : "text-red-500"}`}>
+                                  {allReplicate ? "Replicate" : someReplicate ? "Partial" : "Excluded"}
+                                </span>
+                              </div>
+                            )
+                          })()}
                         </td>
                       </tr>
                       
                       {/* Expanded NDC Details Row for Merge */}
                       {isExpanded && (
                         <tr className="border-b-2 border-border bg-amber-50/20">
-                          <td colSpan={5} className="px-4 py-4">
+                          <td colSpan={9} className="px-4 py-4">
                             <div className="grid grid-cols-2 gap-4">
                               {/* Left: NDCs by Source GPI (moving + remaining) */}
                               <div className="space-y-3">
                                 <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
                                   Source GPIs Breakdown
                                 </div>
-                                {ndcsByOldGpi.map(({ oldGpi, movingNdcs, remainingNdcs }) => (
+                                {ndcsByOldGpi.map(({ oldGpi, oldGpiName, movingNdcs, remainingNdcs }) => (
                                   <div key={oldGpi} className="border border-border rounded-lg p-3 bg-background">
-                                    <div className="font-mono text-sm font-semibold text-foreground mb-2">{oldGpi}</div>
+                                    <div className="font-mono text-sm font-semibold text-foreground mb-1">{oldGpi}</div>
+                                    <div className="text-xs text-muted-foreground mb-2">{oldGpiName}</div>
                                     <div className="grid grid-cols-2 gap-3">
                                       <div>
                                         <div className="flex items-center gap-1.5 mb-1">
@@ -1117,9 +1414,12 @@ function Step3Content({
                                             {movingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-0.5 max-h-20 overflow-y-auto">
-                                          {movingNdcs.map((ndc) => (
-                                            <div key={ndc} className="font-mono text-[10px] text-foreground">{ndc}</div>
+                                        <div className="space-y-0.5 max-h-24 overflow-y-auto">
+                                          {movingNdcs.map(({ ndc, ndcName }) => (
+                                            <div key={ndc} className="flex items-center gap-2">
+                                              <span className="font-mono text-[10px] text-foreground shrink-0">{ndc}</span>
+                                              <span className="text-[9px] text-muted-foreground truncate" title={ndcName}>{ndcName}</span>
+                                            </div>
                                           ))}
                                         </div>
                                       </div>
@@ -1131,10 +1431,13 @@ function Step3Content({
                                             {remainingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-0.5 max-h-20 overflow-y-auto">
+                                        <div className="space-y-0.5 max-h-24 overflow-y-auto">
                                           {remainingNdcs.length > 0 ? (
-                                            remainingNdcs.map((ndc) => (
-                                              <div key={ndc} className="font-mono text-[10px] text-muted-foreground">{ndc}</div>
+                                            remainingNdcs.map((item) => (
+                                              <div key={item.ndc} className="flex items-center gap-2">
+                                                <span className="font-mono text-[10px] text-muted-foreground shrink-0">{item.ndc}</span>
+                                                <span className="text-[9px] text-muted-foreground/70 truncate" title={item.ndcName}>{item.ndcName}</span>
+                                              </div>
                                             ))
                                           ) : (
                                             <p className="text-[9px] text-muted-foreground italic">GPI empty after merge</p>
@@ -1148,10 +1451,11 @@ function Step3Content({
                               
                               {/* Right: Target GPI existing NDCs */}
                               <div className="border border-[#0C55B8]/30 rounded-lg p-3 bg-[#0C55B8]/5">
-                                <div className="flex items-center gap-2 mb-3">
+                                <div className="flex items-center gap-2 mb-1">
                                   <GitMerge className="h-4 w-4 text-[#0C55B8]" />
                                   <span className="text-xs font-semibold text-[#0C55B8]">Target GPI: {group.newGpi}</span>
                                 </div>
+                                <div className="text-xs text-muted-foreground mb-3">{newGpiName}</div>
                                 <div className="space-y-2">
                                   <div>
                                     <div className="flex items-center gap-1.5 mb-1">
@@ -1160,10 +1464,13 @@ function Step3Content({
                                         {existingNewNdcs.length}
                                       </Badge>
                                     </div>
-                                    <div className="space-y-0.5 max-h-24 overflow-y-auto">
+                                    <div className="space-y-0.5 max-h-28 overflow-y-auto">
                                       {existingNewNdcs.length > 0 ? (
-                                        existingNewNdcs.map((ndc) => (
-                                          <div key={ndc} className="font-mono text-[10px] text-foreground/70">{ndc}</div>
+                                        existingNewNdcs.map((item) => (
+                                          <div key={item.ndc} className="flex items-center gap-2">
+                                            <span className="font-mono text-[10px] text-foreground/70 shrink-0">{item.ndc}</span>
+                                            <span className="text-[9px] text-muted-foreground truncate" title={item.ndcName}>{item.ndcName}</span>
+                                          </div>
                                         ))
                                       ) : (
                                         <p className="text-[9px] text-muted-foreground italic">New GPI (no existing NDCs)</p>
@@ -1198,10 +1505,13 @@ function Step3Content({
                   // Get NDCs by old GPI for detailed view
                   const ndcsByOldGpi = uniqueOldGpis.map((oldGpi) => {
                     const existingNdcs = EXISTING_NDCS_BY_GPI[oldGpi] || []
-                    const movingNdcs = group.rows.filter((r) => r.oldGpi === oldGpi).map((r) => r.ndc)
-                    const remainingNdcs = existingNdcs.filter((ndc) => !movingNdcs.includes(ndc))
-                    return { oldGpi, existingNdcs, movingNdcs, remainingNdcs }
+                    const rowsForGpi = group.rows.filter((r) => r.oldGpi === oldGpi)
+                    const movingNdcs = rowsForGpi.map((r) => ({ ndc: r.ndc, ndcName: r.ndcName }))
+                    const remainingNdcs = existingNdcs.filter((item) => !rowsForGpi.some(r => r.ndc === item.ndc))
+                    const oldGpiName = rowsForGpi[0]?.oldGpiName || ""
+                    return { oldGpi, oldGpiName, existingNdcs, movingNdcs, remainingNdcs }
                   })
+                  const newGpiName = group.rows[0]?.newGpiName || ""
                   
                   const existingNewNdcs = EXISTING_NDCS_BY_GPI[group.newGpi] || []
                   const totalMovingNdcs = group.rows.length
@@ -1235,8 +1545,16 @@ function Step3Content({
                             </div>
                           </div>
                         </td>
+                        {/* Old GPI Name */}
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
+                          <div className="space-y-1">
+                            {ndcsByOldGpi.map(({ oldGpi, oldGpiName }) => (
+                              <div key={oldGpi} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={oldGpiName}>{oldGpiName || "-"}</div>
+                            ))}
+                          </div>
+                        </td>
                         {/* Single New GPI */}
-                        <td className={`px-4 py-3 font-mono font-semibold ${cfg.color} align-top`}>
+                        <td className={`px-3 py-3 font-mono font-semibold ${cfg.color} align-top`}>
                           <div className="flex items-center gap-2">
                             <ArrowRightLeft className="h-4 w-4 shrink-0" />
                             {group.newGpi}
@@ -1245,8 +1563,12 @@ function Step3Content({
                             Target GPI
                           </p>
                         </td>
+                        {/* New GPI Name */}
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
+                          <div className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={newGpiName}>{newGpiName || "-"}</div>
+                        </td>
                         {/* Impacted NDCs - grouped by source GPI */}
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-3 py-3 align-top">
                           <div className="space-y-2 max-h-32 overflow-y-auto">
                             {ndcsByOldGpi.map(({ oldGpi, movingNdcs }, gpiIdx) => (
                               <div key={oldGpi} className={`${gpiIdx > 0 ? "pt-2 border-t border-dashed border-border" : ""}`}>
@@ -1257,7 +1579,7 @@ function Step3Content({
                                   <span className="text-[9px] text-muted-foreground">({movingNdcs.length})</span>
                                 </div>
                                 <div className="space-y-0.5 pl-1">
-                                  {movingNdcs.map((ndc) => (
+                                  {movingNdcs.map(({ ndc }) => (
                                     <div key={ndc} className="font-mono text-foreground text-xs">{ndc}</div>
                                   ))}
                                 </div>
@@ -1268,31 +1590,60 @@ function Step3Content({
                             {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} total
                           </p>
                         </td>
+                        {/* NDC Names */}
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[140px]">
+                          <div className="space-y-0.5 max-h-32 overflow-y-auto">
+                            {ndcsByOldGpi.flatMap(({ movingNdcs }) => movingNdcs).map(({ ndc, ndcName }) => (
+                              <div key={ndc} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[160px]" title={ndcName}>{ndcName || "-"}</div>
+                            ))}
+                          </div>
+                        </td>
                         {/* Change Type */}
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-3 py-3 align-top">
                           <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
                             Move
                           </Badge>
                         </td>
-                        {/* Notes */}
-                        <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
-                          {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
+                        {/* Replicate Toggle */}
+                        <td className="px-4 py-3 align-top text-center">
+                          {(() => {
+                            const allKeys = uniqueOldGpis.map(oldGpi => `${oldGpi}-${group.newGpi}`)
+                            const allReplicate = allKeys.every(k => replicationSettings[k])
+                            const someReplicate = allKeys.some(k => replicationSettings[k])
+                            return (
+                              <div className="flex flex-col items-center gap-1">
+                                <Switch
+                                  checked={allReplicate}
+                                  onCheckedChange={(checked) => {
+                                    const updated = { ...replicationSettings }
+                                    allKeys.forEach(k => { updated[k] = checked })
+                                    setReplicationSettings(updated)
+                                  }}
+                                  className="data-[state=checked]:bg-[#007000]"
+                                />
+                                <span className={`text-[9px] font-medium ${allReplicate ? "text-[#007000]" : someReplicate ? "text-amber-500" : "text-red-500"}`}>
+                                  {allReplicate ? "Replicate" : someReplicate ? "Partial" : "Excluded"}
+                                </span>
+                              </div>
+                            )
+                          })()}
                         </td>
                       </tr>
                       
                       {/* Expanded NDC Details Row for Move */}
                       {isExpanded && (
                         <tr className="border-b-2 border-border bg-blue-50/20">
-                          <td colSpan={5} className="px-4 py-4">
+                          <td colSpan={9} className="px-4 py-4">
                             <div className="grid grid-cols-2 gap-4">
                               {/* Left: NDCs by Source GPI (moving + remaining) */}
                               <div className="space-y-3">
                                 <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
                                   Source GPIs Breakdown
                                 </div>
-                                {ndcsByOldGpi.map(({ oldGpi, movingNdcs, remainingNdcs }) => (
+                                {ndcsByOldGpi.map(({ oldGpi, oldGpiName, movingNdcs, remainingNdcs }) => (
                                   <div key={oldGpi} className="border border-border rounded-lg p-3 bg-background">
-                                    <div className="font-mono text-sm font-semibold text-foreground mb-2">{oldGpi}</div>
+                                    <div className="font-mono text-sm font-semibold text-foreground mb-1">{oldGpi}</div>
+                                    <div className="text-xs text-muted-foreground mb-2">{oldGpiName}</div>
                                     <div className="grid grid-cols-2 gap-3">
                                       <div>
                                         <div className="flex items-center gap-1.5 mb-1">
@@ -1302,9 +1653,12 @@ function Step3Content({
                                             {movingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-0.5 max-h-20 overflow-y-auto">
-                                          {movingNdcs.map((ndc) => (
-                                            <div key={ndc} className="font-mono text-[10px] text-foreground">{ndc}</div>
+                                        <div className="space-y-0.5 max-h-24 overflow-y-auto">
+                                          {movingNdcs.map(({ ndc, ndcName }) => (
+                                            <div key={ndc} className="flex items-center gap-2">
+                                              <span className="font-mono text-[10px] text-foreground shrink-0">{ndc}</span>
+                                              <span className="text-[9px] text-muted-foreground truncate" title={ndcName}>{ndcName}</span>
+                                            </div>
                                           ))}
                                         </div>
                                       </div>
@@ -1316,10 +1670,13 @@ function Step3Content({
                                             {remainingNdcs.length}
                                           </Badge>
                                         </div>
-                                        <div className="space-y-0.5 max-h-20 overflow-y-auto">
+                                        <div className="space-y-0.5 max-h-24 overflow-y-auto">
                                           {remainingNdcs.length > 0 ? (
-                                            remainingNdcs.map((ndc) => (
-                                              <div key={ndc} className="font-mono text-[10px] text-muted-foreground">{ndc}</div>
+                                            remainingNdcs.map((item) => (
+                                              <div key={item.ndc} className="flex items-center gap-2">
+                                                <span className="font-mono text-[10px] text-muted-foreground shrink-0">{item.ndc}</span>
+                                                <span className="text-[9px] text-muted-foreground/70 truncate" title={item.ndcName}>{item.ndcName}</span>
+                                              </div>
                                             ))
                                           ) : (
                                             <p className="text-[9px] text-muted-foreground italic">GPI empty after move</p>
@@ -1333,10 +1690,11 @@ function Step3Content({
                               
                               {/* Right: Target GPI existing NDCs */}
                               <div className="border border-[#0C55B8]/30 rounded-lg p-3 bg-[#0C55B8]/5">
-                                <div className="flex items-center gap-2 mb-3">
+                                <div className="flex items-center gap-2 mb-1">
                                   <ArrowRightLeft className="h-4 w-4 text-[#0C55B8]" />
                                   <span className="text-xs font-semibold text-[#0C55B8]">Target GPI: {group.newGpi}</span>
                                 </div>
+                                <div className="text-xs text-muted-foreground mb-3">{newGpiName}</div>
                                 <div className="space-y-2">
                                   <div>
                                     <div className="flex items-center gap-1.5 mb-1">
@@ -1345,10 +1703,13 @@ function Step3Content({
                                         {existingNewNdcs.length}
                                       </Badge>
                                     </div>
-                                    <div className="space-y-0.5 max-h-24 overflow-y-auto">
+                                    <div className="space-y-0.5 max-h-28 overflow-y-auto">
                                       {existingNewNdcs.length > 0 ? (
-                                        existingNewNdcs.map((ndc) => (
-                                          <div key={ndc} className="font-mono text-[10px] text-foreground/70">{ndc}</div>
+                                        existingNewNdcs.map((item) => (
+                                          <div key={item.ndc} className="flex items-center gap-2">
+                                            <span className="font-mono text-[10px] text-foreground/70 shrink-0">{item.ndc}</span>
+                                            <span className="text-[9px] text-muted-foreground truncate" title={item.ndcName}>{item.ndcName}</span>
+                                          </div>
                                         ))
                                       ) : (
                                         <p className="text-[9px] text-muted-foreground italic">New GPI (no existing NDCs)</p>
@@ -1382,14 +1743,17 @@ function Step3Content({
                   // Get existing NDCs
                   const existingOldNdcs = EXISTING_NDCS_BY_GPI[group.oldGpi] || []
                   const movingNdcs = group.rows.map((r) => r.ndc)
-                  const remainingOldNdcs = existingOldNdcs.filter((ndc) => !movingNdcs.includes(ndc))
+                  const remainingOldNdcs = existingOldNdcs.filter((item) => !movingNdcs.includes(item.ndc))
+                  const oldGpiName = group.rows[0]?.oldGpiName || ""
                   
                   // Group by new GPI to show NDCs going to each target
                   const uniqueNewGpis = Array.from(new Set(group.rows.map((r) => r.newGpi)))
                   const ndcsByNewGpi = uniqueNewGpis.map((newGpi) => {
-                    const ndcsToThisGpi = group.rows.filter((r) => r.newGpi === newGpi).map((r) => r.ndc)
+                    const rowsForGpi = group.rows.filter((r) => r.newGpi === newGpi)
+                    const ndcsToThisGpi = rowsForGpi.map((r) => ({ ndc: r.ndc, ndcName: r.ndcName }))
                     const existingNewNdcs = EXISTING_NDCS_BY_GPI[newGpi] || []
-                    return { newGpi, ndcsToThisGpi, existingNewNdcs }
+                    const newGpiName = rowsForGpi[0]?.newGpiName || ""
+                    return { newGpi, newGpiName, ndcsToThisGpi, existingNewNdcs }
                   })
                   
                   return (
@@ -1414,8 +1778,12 @@ function Step3Content({
                             </div>
                           </div>
                         </td>
+                        {/* Old GPI Name */}
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
+                          <div className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={oldGpiName}>{oldGpiName || "-"}</div>
+                        </td>
                         {/* New GPIs - multiple values stacked */}
-                        <td className={`px-4 py-3 font-mono font-semibold ${cfg.color} align-top`}>
+                        <td className={`px-3 py-3 font-mono font-semibold ${cfg.color} align-top`}>
                           <div className="flex items-start gap-2">
                             <GitBranch className="h-4 w-4 shrink-0 mt-0.5" />
                             <div className="space-y-1">
@@ -1433,8 +1801,16 @@ function Step3Content({
                             {uniqueNewGpis.length} target GPI{uniqueNewGpis.length !== 1 ? "s" : ""}
                           </p>
                         </td>
+                        {/* New GPI Names */}
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[120px]">
+                          <div className="space-y-1">
+                            {ndcsByNewGpi.map(({ newGpi, newGpiName }) => (
+                              <div key={newGpi} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]" title={newGpiName}>{newGpiName || "-"}</div>
+                            ))}
+                          </div>
+                        </td>
                         {/* Impacted NDCs - grouped by target GPI */}
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-3 py-3 align-top">
                           <div className="space-y-2 max-h-32 overflow-y-auto">
                             {ndcsByNewGpi.map(({ newGpi, ndcsToThisGpi }, gpiIdx) => (
                               <div key={newGpi} className={`${gpiIdx > 0 ? "pt-2 border-t border-dashed border-border" : ""}`}>
@@ -1445,7 +1821,7 @@ function Step3Content({
                                   <span className="text-[9px] text-muted-foreground">({ndcsToThisGpi.length})</span>
                                 </div>
                                 <div className="space-y-0.5 pl-1">
-                                  {ndcsToThisGpi.map((ndc) => (
+                                  {ndcsToThisGpi.map(({ ndc }) => (
                                     <div key={ndc} className="font-mono text-foreground text-xs">{ndc}</div>
                                   ))}
                                 </div>
@@ -1456,28 +1832,57 @@ function Step3Content({
                             {group.rows.length} NDC{group.rows.length !== 1 ? "s" : ""} total
                           </p>
                         </td>
+                        {/* NDC Names */}
+                        <td className="px-3 py-3 align-top text-xs text-muted-foreground min-w-[140px]">
+                          <div className="space-y-0.5 max-h-32 overflow-y-auto">
+                            {ndcsByNewGpi.flatMap(({ ndcsToThisGpi }) => ndcsToThisGpi).map(({ ndc, ndcName }) => (
+                              <div key={ndc} className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[160px]" title={ndcName}>{ndcName || "-"}</div>
+                            ))}
+                          </div>
+                        </td>
                         {/* Change Type */}
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-3 py-3 align-top">
                           <Badge className={`${cfg.badgeBg} ${cfg.color} font-semibold text-xs`}>
                             Split
                           </Badge>
                         </td>
-                        {/* Notes */}
-                        <td className="px-4 py-3 text-muted-foreground text-xs max-w-[220px] align-top">
-                          {Array.from(new Set(group.rows.map((r) => r.notes))).join("; ")}
+                        {/* Replicate Toggle */}
+                        <td className="px-4 py-3 align-top text-center">
+                          {(() => {
+                            const allKeys = uniqueNewGpis.map(newGpi => `${group.oldGpi}-${newGpi}`)
+                            const allReplicate = allKeys.every(k => replicationSettings[k])
+                            const someReplicate = allKeys.some(k => replicationSettings[k])
+                            return (
+                              <div className="flex flex-col items-center gap-1">
+                                <Switch
+                                  checked={allReplicate}
+                                  onCheckedChange={(checked) => {
+                                    const updated = { ...replicationSettings }
+                                    allKeys.forEach(k => { updated[k] = checked })
+                                    setReplicationSettings(updated)
+                                  }}
+                                  className="data-[state=checked]:bg-[#007000]"
+                                />
+                                <span className={`text-[9px] font-medium ${allReplicate ? "text-[#007000]" : someReplicate ? "text-amber-500" : "text-red-500"}`}>
+                                  {allReplicate ? "Replicate" : someReplicate ? "Partial" : "Excluded"}
+                                </span>
+                              </div>
+                            )
+                          })()}
                         </td>
                       </tr>
                       
                       {/* Expanded NDC Details Row for Split */}
                       {isExpanded && (
                         <tr className="border-b-2 border-border bg-green-50/20">
-                          <td colSpan={5} className="px-4 py-4">
+                          <td colSpan={9} className="px-4 py-4">
                             <div className="grid grid-cols-2 gap-4">
                               {/* Left: Source GPI breakdown */}
                               <div className="space-y-3">
-                                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
                                   Source GPI: {group.oldGpi}
                                 </div>
+                                <div className="text-xs text-muted-foreground mb-2">{oldGpiName}</div>
                                 <div className="border border-border rounded-lg p-3 bg-background">
                                   <div className="grid grid-cols-2 gap-3">
                                     <div>
@@ -1504,8 +1909,11 @@ function Step3Content({
                                       </div>
                                       <div className="space-y-0.5 max-h-24 overflow-y-auto">
                                         {remainingOldNdcs.length > 0 ? (
-                                          remainingOldNdcs.map((ndc) => (
-                                            <div key={ndc} className="font-mono text-[10px] text-muted-foreground">{ndc}</div>
+                                          remainingOldNdcs.map((item) => (
+                                            <div key={item.ndc} className="flex items-center gap-2">
+                                              <span className="font-mono text-[10px] text-muted-foreground shrink-0">{item.ndc}</span>
+                                              <span className="text-[9px] text-muted-foreground/70 truncate" title={item.ndcName}>{item.ndcName}</span>
+                                            </div>
                                           ))
                                         ) : (
                                           <p className="text-[9px] text-muted-foreground italic">GPI empty after split</p>
@@ -1522,12 +1930,13 @@ function Step3Content({
                                   Target GPIs ({uniqueNewGpis.length})
                                 </div>
                                 <div className="space-y-2 max-h-48 overflow-y-auto">
-                                  {ndcsByNewGpi.map(({ newGpi, ndcsToThisGpi, existingNewNdcs }) => (
+                                  {ndcsByNewGpi.map(({ newGpi, newGpiName, ndcsToThisGpi, existingNewNdcs }) => (
                                     <div key={newGpi} className="border border-[#007000]/30 rounded-lg p-2.5 bg-[#007000]/5">
-                                      <div className="flex items-center gap-2 mb-1.5">
+                                      <div className="flex items-center gap-2 mb-0.5">
                                         <span className="font-mono text-xs font-semibold text-[#007000]">{newGpi}</span>
                                       </div>
-                                      <div className="grid grid-cols-2 gap-2">
+                                      <div className="text-[10px] text-muted-foreground mb-1.5">{newGpiName}</div>
+                                      <div className="grid grid-cols-2 gap-3">
                                         <div>
                                           <div className="flex items-center gap-1 mb-0.5">
                                             <span className="text-[9px] font-semibold text-[#007000]">Incoming</span>
@@ -1536,8 +1945,11 @@ function Step3Content({
                                             </Badge>
                                           </div>
                                           <div className="space-y-0.5">
-                                            {ndcsToThisGpi.map((ndc) => (
-                                              <div key={ndc} className="font-mono text-[9px] text-foreground">{ndc}</div>
+                                            {ndcsToThisGpi.map(({ ndc, ndcName }) => (
+                                              <div key={ndc} className="flex items-center gap-1.5">
+                                                <span className="font-mono text-[9px] text-foreground shrink-0">{ndc}</span>
+                                                <span className="text-[8px] text-muted-foreground truncate" title={ndcName}>{ndcName}</span>
+                                              </div>
                                             ))}
                                           </div>
                                         </div>
@@ -1550,8 +1962,11 @@ function Step3Content({
                                           </div>
                                           <div className="space-y-0.5">
                                             {existingNewNdcs.length > 0 ? (
-                                              existingNewNdcs.map((ndc) => (
-                                                <div key={ndc} className="font-mono text-[9px] text-muted-foreground">{ndc}</div>
+                                              existingNewNdcs.map((item) => (
+                                                <div key={item.ndc} className="flex items-center gap-1.5">
+                                                  <span className="font-mono text-[9px] text-muted-foreground shrink-0">{item.ndc}</span>
+                                                  <span className="text-[8px] text-muted-foreground/70 truncate" title={item.ndcName}>{item.ndcName}</span>
+                                                </div>
                                               ))
                                             ) : (
                                               <p className="text-[8px] text-muted-foreground italic">New GPI</p>
@@ -1575,7 +1990,7 @@ function Step3Content({
                 })}
                 {filteredData.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground text-sm">
+                    <td colSpan={9} className="px-4 py-8 text-center text-muted-foreground text-sm">
                       <Filter className="h-5 w-5 mx-auto mb-2 text-muted-foreground/50" />
                       No records match the current filters.
                       <button onClick={clearAllFilters} className="text-[#0C55B8] hover:underline ml-1">Clear filters</button>

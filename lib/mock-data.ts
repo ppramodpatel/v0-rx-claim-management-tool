@@ -24,14 +24,46 @@ export const executionProfiles = [
 ];
 
 export const auditLogEntries = [
-  { id: '1', timestamp: '2026-03-04T14:23:15Z', userName: 'john.doe', action: 'Execute Profile', component: 'Profiles' as const, status: 'Success' as const, environment: 'Production', profile: 'Aetna Q1 2026 Standard', gpis: 1247, excluded: 23, duration: '4m 32s', details: 'Successfully processed 1,247 GPIs with 23 exclusions (international: 15, opt-outs: 8)' },
-  { id: '2', timestamp: '2026-03-04T14:20:08Z', userName: 'jane.smith', action: 'Execute Profile', component: 'Execution' as const, status: 'Success' as const, environment: 'Production', profile: 'UnitedHealth Medicare Annual', gpis: 3521, excluded: 45, duration: '12m 18s', details: 'Successfully processed 3,521 GPIs with 45 exclusions (international: 28, opt-outs: 17)' },
-  { id: '3', timestamp: '2026-03-03T23:30:45Z', userName: 'system', action: 'Scheduled Execution', component: 'Execution' as const, status: 'Warning' as const, environment: 'Staging', profile: 'BCBS Regional Update', gpis: 892, excluded: 12, duration: '3m 05s', details: 'Processed 892 GPIs with 12 exclusions. 3 GPI codes flagged for manual review due to ambiguous reclassification paths.' },
-  { id: '4', timestamp: '2026-03-03T09:20:15Z', userName: 'john.doe', action: 'Execute Profile', component: 'Execution' as const, status: 'Failed' as const, environment: 'Production', profile: 'Cigna MAC List Sync', gpis: 0, excluded: 0, duration: '0m 12s', details: 'Error: GPI reference table version mismatch. Expected v2026.03, found v2026.02. Execution aborted.' },
-  { id: '5', timestamp: '2026-03-03T07:00:22Z', userName: 'system', action: 'Scheduled Execution', component: 'Execution' as const, status: 'Success' as const, environment: 'Production', profile: 'Humana Wildcard Level 8', gpis: 2134, excluded: 31, duration: '7m 44s', details: 'Successfully processed 2,134 GPIs with 31 exclusions (international: 22, discontinued: 9)' },
-  { id: '6', timestamp: '2026-03-02T15:15:08Z', userName: 'mike.johnson', action: 'Update Profile', component: 'Profiles' as const, status: 'Success' as const, environment: 'Staging', profile: 'Multi-Carrier Regional Update', gpis: 0, excluded: 0, duration: '-', details: 'Updated client filter set and conditional logic rules for multi-carrier regional profile.' },
-  { id: '7', timestamp: '2026-03-02T13:45:33Z', userName: 'jane.smith', action: 'Create Profile', component: 'Profiles' as const, status: 'Success' as const, environment: 'Test', profile: 'Anthem Q1 2026 Baseline', gpis: 0, excluded: 0, duration: '-', details: 'Created new execution profile with Level 6 GPI configuration and Medicare client filters.' },
-  { id: '8', timestamp: '2026-03-01T10:20:55Z', userName: 'system', action: 'Scheduled Execution', component: 'Execution' as const, status: 'Success' as const, environment: 'Production', profile: 'Aetna Q1 2026 Standard', gpis: 1245, excluded: 21, duration: '4m 28s', details: 'Successfully processed 1,245 GPIs with 21 exclusions (international: 14, opt-outs: 7)' },
+  { id: '1', timestamp: '2026-03-04T14:23:15Z', userName: 'john.doe', action: 'Execute Profile', component: 'Profiles' as const, status: 'Success' as const, environment: 'Production', profile: 'Aetna Q1 2026 Standard', gpis: 1247, excluded: 23, duration: '4m 32s', details: 'Successfully processed 1,247 GPIs with 23 exclusions (international: 15, opt-outs: 8)',
+    gpiBreakdown: { replicated: 1089, modified: 135, excluded: 23, splits: 45, merges: 28, moves: 62 },
+    excludedReasons: [{ reason: 'International Classification', count: 15 }, { reason: 'Client Opt-outs', count: 8 }],
+    sampleGpis: { replicated: ['36200010200310', '27200020200110', '34000040200210'], excluded: ['58160034200110', '72200030400310'], modified: ['39400010300210', '30100010200210'] }
+  },
+  { id: '2', timestamp: '2026-03-04T14:20:08Z', userName: 'jane.smith', action: 'Execute Profile', component: 'Execution' as const, status: 'Success' as const, environment: 'Production', profile: 'UnitedHealth Medicare Annual', gpis: 3521, excluded: 45, duration: '12m 18s', details: 'Successfully processed 3,521 GPIs with 45 exclusions (international: 28, opt-outs: 17)',
+    gpiBreakdown: { replicated: 3102, modified: 374, excluded: 45, splits: 156, merges: 89, moves: 129 },
+    excludedReasons: [{ reason: 'International Classification', count: 28 }, { reason: 'Client Opt-outs', count: 17 }],
+    sampleGpis: { replicated: ['44200010200110', '85150020200310', '36400020200210'], excluded: ['58160016200110', '49270020300310'], modified: ['27200020200110', '34000040200210'] }
+  },
+  { id: '3', timestamp: '2026-03-03T23:30:45Z', userName: 'system', action: 'Scheduled Execution', component: 'Execution' as const, status: 'Warning' as const, environment: 'Staging', profile: 'BCBS Regional Update', gpis: 892, excluded: 12, duration: '3m 05s', details: 'Processed 892 GPIs with 12 exclusions. 3 GPI codes flagged for manual review due to ambiguous reclassification paths.',
+    gpiBreakdown: { replicated: 756, modified: 121, excluded: 12, flagged: 3, splits: 34, merges: 22, moves: 65 },
+    excludedReasons: [{ reason: 'Ambiguous Path', count: 3 }, { reason: 'International', count: 6 }, { reason: 'Discontinued', count: 3 }],
+    sampleGpis: { replicated: ['36200010200310', '27200020200110'], excluded: ['72200030400310'], modified: ['39400010300210'], flagged: ['58160034200110', '85150020200310', '44200010200110'] }
+  },
+  { id: '4', timestamp: '2026-03-03T09:20:15Z', userName: 'john.doe', action: 'Execute Profile', component: 'Execution' as const, status: 'Failed' as const, environment: 'Production', profile: 'Cigna MAC List Sync', gpis: 0, excluded: 0, duration: '0m 12s', details: 'Error: GPI reference table version mismatch. Expected v2026.03, found v2026.02. Execution aborted.',
+    gpiBreakdown: { replicated: 0, modified: 0, excluded: 0, splits: 0, merges: 0, moves: 0 },
+    excludedReasons: [],
+    sampleGpis: { replicated: [], excluded: [], modified: [] }
+  },
+  { id: '5', timestamp: '2026-03-03T07:00:22Z', userName: 'system', action: 'Scheduled Execution', component: 'Execution' as const, status: 'Success' as const, environment: 'Production', profile: 'Humana Wildcard Level 8', gpis: 2134, excluded: 31, duration: '7m 44s', details: 'Successfully processed 2,134 GPIs with 31 exclusions (international: 22, discontinued: 9)',
+    gpiBreakdown: { replicated: 1876, modified: 227, excluded: 31, splits: 89, merges: 56, moves: 82 },
+    excludedReasons: [{ reason: 'International Classification', count: 22 }, { reason: 'Discontinued Products', count: 9 }],
+    sampleGpis: { replicated: ['36200010200310', '27200020200110', '34000040200210', '39400010300210'], excluded: ['58160034200110', '72200030400310'], modified: ['30100010200210', '44200010200110'] }
+  },
+  { id: '6', timestamp: '2026-03-02T15:15:08Z', userName: 'mike.johnson', action: 'Update Profile', component: 'Profiles' as const, status: 'Success' as const, environment: 'Staging', profile: 'Multi-Carrier Regional Update', gpis: 0, excluded: 0, duration: '-', details: 'Updated client filter set and conditional logic rules for multi-carrier regional profile.',
+    gpiBreakdown: { replicated: 0, modified: 0, excluded: 0, splits: 0, merges: 0, moves: 0 },
+    excludedReasons: [],
+    sampleGpis: { replicated: [], excluded: [], modified: [] }
+  },
+  { id: '7', timestamp: '2026-03-02T13:45:33Z', userName: 'jane.smith', action: 'Create Profile', component: 'Profiles' as const, status: 'Success' as const, environment: 'Test', profile: 'Anthem Q1 2026 Baseline', gpis: 0, excluded: 0, duration: '-', details: 'Created new execution profile with Level 6 GPI configuration and Medicare client filters.',
+    gpiBreakdown: { replicated: 0, modified: 0, excluded: 0, splits: 0, merges: 0, moves: 0 },
+    excludedReasons: [],
+    sampleGpis: { replicated: [], excluded: [], modified: [] }
+  },
+  { id: '8', timestamp: '2026-03-01T10:20:55Z', userName: 'system', action: 'Scheduled Execution', component: 'Execution' as const, status: 'Success' as const, environment: 'Production', profile: 'Aetna Q1 2026 Standard', gpis: 1245, excluded: 21, duration: '4m 28s', details: 'Successfully processed 1,245 GPIs with 21 exclusions (international: 14, opt-outs: 7)',
+    gpiBreakdown: { replicated: 1098, modified: 126, excluded: 21, splits: 42, merges: 31, moves: 53 },
+    excludedReasons: [{ reason: 'International Classification', count: 14 }, { reason: 'Client Opt-outs', count: 7 }],
+    sampleGpis: { replicated: ['36200010200310', '27200020200110', '34000040200210'], excluded: ['58160034200110', '72200030400310'], modified: ['39400010300210', '30100010200210'] }
+  },
 ];
 
 export const overrideRequests = [
