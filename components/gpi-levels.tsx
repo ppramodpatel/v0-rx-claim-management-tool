@@ -1675,13 +1675,34 @@ export function GPILevels() {
                   <span>Selected through Level {hierarchyLevel} &middot; {GPI_LEVELS.filter((g) => g.level > hierarchyLevel).length} levels wildcarded</span>
                 </div>
                 <div className="flex gap-1.5">
-                  <Button size="sm" className="bg-[#0C55B8] text-white hover:bg-[#0A4A9E] text-[10px] h-6 px-2" onClick={() => { selectAll(); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
+                  <Button 
+                    size="sm" 
+                    variant={selectedLevels.length === GPI_LEVELS.length && hierarchyLevel === 14 ? "default" : "outline"}
+                    className={selectedLevels.length === GPI_LEVELS.length && hierarchyLevel === 14 
+                      ? "bg-[#0C55B8] text-white hover:bg-[#0A4A9E] text-[10px] h-6 px-2 ring-2 ring-[#0C55B8] ring-offset-1" 
+                      : "bg-white text-[#0C55B8] border-[#0C55B8] hover:bg-[#0C55B8]/10 text-[10px] h-6 px-2"} 
+                    onClick={() => { selectAll(); setOneToOneMapping(false); setUseTeamDefaults(false); }}
+                  >
                     All
                   </Button>
-                  <Button size="sm" className="bg-[#0C55B8] text-white hover:bg-[#0A4A9E] text-[10px] h-6 px-2" onClick={() => { selectRange(2, 14); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
+                  <Button 
+                    size="sm" 
+                    variant={selectedLevels.length === GPI_LEVELS.length && hierarchyLevel === 14 && !oneToOneMapping ? "default" : "outline"}
+                    className={selectedLevels.length === GPI_LEVELS.length && hierarchyLevel === 14 && !oneToOneMapping
+                      ? "bg-[#0C55B8] text-white hover:bg-[#0A4A9E] text-[10px] h-6 px-2 ring-2 ring-[#0C55B8] ring-offset-1" 
+                      : "bg-white text-[#0C55B8] border-[#0C55B8] hover:bg-[#0C55B8]/10 text-[10px] h-6 px-2"} 
+                    onClick={() => { selectRange(2, 14); setOneToOneMapping(false); setUseTeamDefaults(false); }}
+                  >
                     2-14
                   </Button>
-                  <Button size="sm" className="bg-[#0C55B8] text-white hover:bg-[#0A4A9E] text-[10px] h-6 px-2" onClick={() => { selectRange(4, 12); setOneToOneMapping(false); setUseTeamDefaults(false); }}>
+                  <Button 
+                    size="sm" 
+                    variant={hierarchyLevel === 12 && selectedLevels.includes(4) && !selectedLevels.includes(2) ? "default" : "outline"}
+                    className={hierarchyLevel === 12 && selectedLevels.includes(4) && !selectedLevels.includes(2)
+                      ? "bg-[#0C55B8] text-white hover:bg-[#0A4A9E] text-[10px] h-6 px-2 ring-2 ring-[#0C55B8] ring-offset-1" 
+                      : "bg-white text-[#0C55B8] border-[#0C55B8] hover:bg-[#0C55B8]/10 text-[10px] h-6 px-2"} 
+                    onClick={() => { selectRange(4, 12); setOneToOneMapping(false); setUseTeamDefaults(false); }}
+                  >
                     4-12
                   </Button>
                   <Button size="sm" className="bg-red-500 text-white hover:bg-red-600 text-[10px] h-6 px-2" onClick={clearAll}>
