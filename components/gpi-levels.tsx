@@ -236,8 +236,8 @@ const MI_COMPOUND_GPI_LISTS = [
   { id: "MIC005", name: "Legacy Compound List", status: "inactive" },
 ]
 
-// DUR User Override Lists Report Names
-const DUR_REPORT_NAMES = [
+// DUR User Override Lists - Each report is a level with its own override lists
+const DUR_OVERRIDE_LEVELS = [
   { code: "RCGCD012W", name: "GPI Contraindications Override Lists" },
   { code: "RCGCD013W", name: "DUPRX GPI Override List" },
   { code: "RCGCD014W", name: "DDI-DTMS GPI Override List" },
@@ -247,19 +247,29 @@ const DUR_REPORT_NAMES = [
   { code: "RCGCD022W", name: "Overlap Subgroup Table" },
   { code: "RCGCD023W", name: "GPI Override List" },
   { code: "RCGCD024W", name: "Super GPI O/R List" },
-  { code: "RCGCD025W", name: "TBD" },
+  { code: "RCGCD025W", name: "DIAGCAUT GPI Override List" },
   { code: "RCGCD026W", name: "DOSECHEK GPI Override List" },
-  { code: "RCGCD027W", name: "DIAGCAUT GPI Override List" },
+  { code: "RCGCD027W", name: "GPI Override List" },
   { code: "RCGCD028W", name: "DRUG_AGE GPI Override List" },
   { code: "RCGCD029W", name: "GPI Override List" },
   { code: "RCGCD030W", name: "Super GPI O/R List" },
 ]
 
-// Sample data for DUR Override Lists (per report)
-const DUR_OVERRIDE_LISTS = {
+// Sample data for GPI Lists (for "GPI Lists" report type)
+const GPI_LISTS = [
+  { id: "GPIL001", name: "Standard GPI List", status: "active" },
+  { id: "GPIL002", name: "Specialty GPI List", status: "active" },
+  { id: "GPIL003", name: "Generic GPI List", status: "active" },
+  { id: "GPIL004", name: "Brand GPI List", status: "active" },
+  { id: "GPIL005", name: "Legacy GPI List", status: "inactive" },
+]
+
+// Sample data for DUR Override Lists (per level/report)
+const DUR_OVERRIDE_LISTS: Record<string, { id: string; name: string; status: string }[]> = {
   "RCGCD012W": [
     { id: "DUR012_01", name: "Contraindication List A", status: "active" },
     { id: "DUR012_02", name: "Contraindication List B", status: "active" },
+    { id: "DUR012_03", name: "Contraindication List C", status: "inactive" },
   ],
   "RCGCD013W": [
     { id: "DUR013_01", name: "DUPRX Override A", status: "active" },
@@ -270,7 +280,8 @@ const DUR_OVERRIDE_LISTS = {
     { id: "DUR014_02", name: "DDI-DTMS List 2", status: "active" },
   ],
   "RCGCD015W": [
-    { id: "DUR015_01", name: "DDI-DTMS Extended", status: "active" },
+    { id: "DUR015_01", name: "DDI-DTMS Extended A", status: "active" },
+    { id: "DUR015_02", name: "DDI-DTMS Extended B", status: "active" },
   ],
   "RCGCD020W": [
     { id: "DUR020_01", name: "THERDOSE Override A", status: "active" },
@@ -282,6 +293,7 @@ const DUR_OVERRIDE_LISTS = {
   ],
   "RCGCD022W": [
     { id: "DUR022_01", name: "Overlap Subgroup A", status: "active" },
+    { id: "DUR022_02", name: "Overlap Subgroup B", status: "active" },
   ],
   "RCGCD023W": [
     { id: "DUR023_01", name: "GPI Override A", status: "active" },
@@ -289,16 +301,19 @@ const DUR_OVERRIDE_LISTS = {
   ],
   "RCGCD024W": [
     { id: "DUR024_01", name: "Super GPI O/R A", status: "active" },
+    { id: "DUR024_02", name: "Super GPI O/R B", status: "inactive" },
   ],
   "RCGCD025W": [
-    { id: "DUR025_01", name: "TBD List", status: "inactive" },
+    { id: "DUR025_01", name: "DIAGCAUT Override A", status: "active" },
+    { id: "DUR025_02", name: "DIAGCAUT Override B", status: "active" },
   ],
   "RCGCD026W": [
     { id: "DUR026_01", name: "DOSECHEK Override A", status: "active" },
     { id: "DUR026_02", name: "DOSECHEK Override B", status: "active" },
   ],
   "RCGCD027W": [
-    { id: "DUR027_01", name: "DIAGCAUT Override A", status: "active" },
+    { id: "DUR027_01", name: "GPI Override A", status: "active" },
+    { id: "DUR027_02", name: "GPI Override B", status: "active" },
   ],
   "RCGCD028W": [
     { id: "DUR028_01", name: "DRUG_AGE Override A", status: "active" },
@@ -306,9 +321,11 @@ const DUR_OVERRIDE_LISTS = {
   ],
   "RCGCD029W": [
     { id: "DUR029_01", name: "GPI Override List A", status: "active" },
+    { id: "DUR029_02", name: "GPI Override List B", status: "active" },
   ],
   "RCGCD030W": [
-    { id: "DUR030_01", name: "Super GPI O/R Extended", status: "active" },
+    { id: "DUR030_01", name: "Super GPI O/R Extended A", status: "active" },
+    { id: "DUR030_02", name: "Super GPI O/R Extended B", status: "active" },
   ],
 }
 
@@ -402,10 +419,14 @@ export function GPILevels() {
   const [selectedMiCompoundLists, setSelectedMiCompoundLists] = useState<string[]>([])
   const [showInactiveMiCompound, setShowInactiveMiCompound] = useState(false)
 
-  // DUR User Override Lists state
-  const [selectedDurReportName, setSelectedDurReportName] = useState<string>("")
-  const [selectedDurOverrideLists, setSelectedDurOverrideLists] = useState<string[]>([])
+  // DUR User Override Lists state - now tracks selections per level
+  const [expandedDurLevels, setExpandedDurLevels] = useState<string[]>([])
+  const [selectedDurOverrideLists, setSelectedDurOverrideLists] = useState<Record<string, string[]>>({})
   const [showInactiveDurLists, setShowInactiveDurLists] = useState(false)
+
+  // GPI Lists state (for "GPI Lists" report type)
+  const [selectedGpiLists, setSelectedGpiLists] = useState<string[]>([])
+  const [showInactiveGpiLists, setShowInactiveGpiLists] = useState(false)
 
   const handleSaveConfiguration = () => {
     if (!newConfigName.trim()) {
@@ -537,6 +558,12 @@ export function GPILevels() {
   const isContingentTherapy = selectedTeams.includes("Contingent Therapy Schedule")
   const isMiCompoundLists = selectedTeams.includes("Multi-Ingredient Compound GPI Lists")
   const isDurOverrideLists = selectedTeams.includes("DUR User Override Lists")
+  const isGpiLists = selectedTeams.includes("GPI Lists")
+
+  // Filtered GPI Lists (for "GPI Lists" report type)
+  const filteredGpiLists = useMemo(() => {
+    return GPI_LISTS.filter(l => showInactiveGpiLists || l.status === "active")
+  }, [showInactiveGpiLists])
 
   // Filtered Plan GPI Lists
   const filteredPlanGpiLists = useMemo(() => {
@@ -653,12 +680,16 @@ export function GPILevels() {
     return MI_COMPOUND_GPI_LISTS.filter(l => showInactiveMiCompound || l.status === "active")
   }, [showInactiveMiCompound])
 
-  // Filtered DUR Override Lists based on selected report
-  const filteredDurOverrideLists = useMemo(() => {
-    if (!selectedDurReportName) return []
-    const lists = DUR_OVERRIDE_LISTS[selectedDurReportName as keyof typeof DUR_OVERRIDE_LISTS] || []
+  // Get filtered DUR Override Lists for a specific level
+  const getFilteredDurOverrideLists = (levelCode: string) => {
+    const lists = DUR_OVERRIDE_LISTS[levelCode] || []
     return lists.filter(l => showInactiveDurLists || l.status === "active")
-  }, [selectedDurReportName, showInactiveDurLists])
+  }
+
+  // Get total selected DUR override lists count
+  const totalSelectedDurLists = useMemo(() => {
+    return Object.values(selectedDurOverrideLists).flat().length
+  }, [selectedDurOverrideLists])
 
   const [expandedGPIs, setExpandedGPIs] = useState<string[]>([])
 
@@ -772,8 +803,9 @@ export function GPILevels() {
                 setSelectedNetworkGpiLists([])
                 setSelectedCtSchedules([])
                 setSelectedMiCompoundLists([])
-                setSelectedDurReportName("")
-                setSelectedDurOverrideLists([])
+                setExpandedDurLevels([])
+                setSelectedDurOverrideLists({})
+                setSelectedGpiLists([])
               }}
             >
               Clear All
@@ -809,9 +841,10 @@ export function GPILevels() {
                       if (team === "Contingent Therapy Schedule") setSelectedCtSchedules([])
                       if (team === "Multi-Ingredient Compound GPI Lists") setSelectedMiCompoundLists([])
                       if (team === "DUR User Override Lists") {
-                        setSelectedDurReportName("")
-                        setSelectedDurOverrideLists([])
+                        setExpandedDurLevels([])
+                        setSelectedDurOverrideLists({})
                       }
+                      if (team === "GPI Lists") setSelectedGpiLists([])
                     }
                   }}
                   id={`team-gpi-${team}`}
@@ -1409,69 +1442,142 @@ export function GPILevels() {
             </div>
           )}
 
-          {/* DUR User Override Lists - Report Name -> Override List selection */}
+          {/* DUR User Override Lists - Levels with Override Lists inside */}
           {isDurOverrideLists && (
             <div className="border-t pt-3 mt-2">
-              <span className="text-xs font-semibold text-[#0C55B8] block mb-2">DUR User Override Lists Settings</span>
-              <div className="grid grid-cols-2 gap-3">
-                {/* Report Name */}
-                <div>
-                  <span className="text-[10px] font-medium text-foreground block mb-1">Report Name</span>
-                  <Select value={selectedDurReportName} onValueChange={(val) => {
-                    setSelectedDurReportName(val)
-                    setSelectedDurOverrideLists([])
-                  }}>
-                    <SelectTrigger className="h-8 text-[10px]">
-                      <SelectValue placeholder="Select Report" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {DUR_REPORT_NAMES.map(report => (
-                        <SelectItem key={report.code} value={report.code} className="text-[10px]">
-                          {report.code} - {report.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Override List */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[10px] font-medium text-foreground">Override List</span>
-                    <div className="flex items-center gap-1">
-                      <span className="text-[8px] text-muted-foreground">Inactive</span>
-                      <Switch checked={showInactiveDurLists} onCheckedChange={setShowInactiveDurLists} className="scale-[0.5]" disabled={!selectedDurReportName} />
-                    </div>
-                  </div>
-                  <div className="border rounded-md p-1.5 max-h-28 overflow-y-auto bg-secondary/20">
-                    {!selectedDurReportName ? (
-                      <p className="text-[8px] text-muted-foreground text-center py-2">Select Report first</p>
-                    ) : filteredDurOverrideLists.length === 0 ? (
-                      <p className="text-[8px] text-muted-foreground text-center py-2">No override lists</p>
-                    ) : (
-                      filteredDurOverrideLists.map(list => (
-                        <div key={list.id} className="flex items-center gap-1.5 py-0.5">
-                          <Checkbox
-                            id={`dur-${list.id}`}
-                            checked={selectedDurOverrideLists.includes(list.id)}
-                            onCheckedChange={(checked) => {
-                              if (checked) {
-                                setSelectedDurOverrideLists(prev => [...prev, list.id])
-                              } else {
-                                setSelectedDurOverrideLists(prev => prev.filter(id => id !== list.id))
-                              }
-                            }}
-                            className="h-3 w-3"
-                          />
-                          <label htmlFor={`dur-${list.id}`} className="text-[9px] text-foreground cursor-pointer flex-1 truncate" title={list.name}>{list.name}</label>
-                          {list.status === "inactive" && <span className="text-[7px] text-muted-foreground">*</span>}
-                        </div>
-                      ))
-                    )}
-                  </div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-semibold text-[#0C55B8]">DUR User Override Lists Settings</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-muted-foreground">Include Inactive</span>
+                  <Switch checked={showInactiveDurLists} onCheckedChange={setShowInactiveDurLists} className="scale-75" />
                 </div>
               </div>
-              <p className="text-[8px] text-muted-foreground mt-1.5">* indicates inactive items</p>
+              <div className="border rounded-md max-h-64 overflow-y-auto bg-secondary/20">
+                {DUR_OVERRIDE_LEVELS.map(level => {
+                  const isExpanded = expandedDurLevels.includes(level.code)
+                  const filteredLists = getFilteredDurOverrideLists(level.code)
+                  const selectedInLevel = selectedDurOverrideLists[level.code] || []
+                  
+                  return (
+                    <div key={level.code} className="border-b border-border last:border-b-0">
+                      {/* Level Header */}
+                      <button
+                        type="button"
+                        className="w-full flex items-center justify-between p-2 hover:bg-secondary/50 transition-colors text-left"
+                        onClick={() => {
+                          setExpandedDurLevels(prev => 
+                            prev.includes(level.code) 
+                              ? prev.filter(c => c !== level.code)
+                              : [...prev, level.code]
+                          )
+                        }}
+                      >
+                        <div className="flex items-center gap-2">
+                          <ChevronDown className={`h-3 w-3 text-muted-foreground transition-transform ${isExpanded ? '' : '-rotate-90'}`} />
+                          <span className="text-[10px] font-medium text-foreground">{level.code}</span>
+                          <span className="text-[9px] text-muted-foreground">- {level.name}</span>
+                        </div>
+                        {selectedInLevel.length > 0 && (
+                          <Badge variant="secondary" className="text-[8px] px-1.5 py-0 h-4">
+                            {selectedInLevel.length} selected
+                          </Badge>
+                        )}
+                      </button>
+                      
+                      {/* Override Lists inside Level */}
+                      {isExpanded && (
+                        <div className="pl-6 pr-2 pb-2 space-y-1">
+                          {filteredLists.length === 0 ? (
+                            <p className="text-[8px] text-muted-foreground py-1">No override lists available</p>
+                          ) : (
+                            filteredLists.map(list => (
+                              <div key={list.id} className="flex items-center gap-1.5 py-0.5">
+                                <Checkbox
+                                  id={`dur-${level.code}-${list.id}`}
+                                  checked={selectedInLevel.includes(list.id)}
+                                  onCheckedChange={(checked) => {
+                                    setSelectedDurOverrideLists(prev => {
+                                      const current = prev[level.code] || []
+                                      if (checked) {
+                                        return { ...prev, [level.code]: [...current, list.id] }
+                                      } else {
+                                        return { ...prev, [level.code]: current.filter(id => id !== list.id) }
+                                      }
+                                    })
+                                  }}
+                                  className="h-3 w-3"
+                                />
+                                <label 
+                                  htmlFor={`dur-${level.code}-${list.id}`} 
+                                  className="text-[9px] text-foreground cursor-pointer flex-1 truncate" 
+                                  title={list.name}
+                                >
+                                  {list.name}
+                                </label>
+                                {list.status === "inactive" && (
+                                  <Badge variant="outline" className="text-[7px] px-0.5 py-0 text-muted-foreground">Inactive</Badge>
+                                )}
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+              {totalSelectedDurLists > 0 && (
+                <p className="text-[10px] text-muted-foreground mt-1">{totalSelectedDurLists} override list(s) selected across all levels</p>
+              )}
+            </div>
+          )}
+
+          {/* GPI Lists - GPI List selection */}
+          {isGpiLists && (
+            <div className="border-t pt-3 mt-2">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-semibold text-[#0C55B8]">GPI Lists Settings</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-muted-foreground">Include Inactive</span>
+                  <Switch checked={showInactiveGpiLists} onCheckedChange={setShowInactiveGpiLists} className="scale-75" />
+                </div>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-foreground">GPI List</span>
+                <div className="mt-1.5 border rounded-md p-2 max-h-32 overflow-y-auto bg-secondary/20">
+                  {filteredGpiLists.length === 0 ? (
+                    <p className="text-xs text-muted-foreground text-center py-2">No lists available</p>
+                  ) : (
+                    <div className="space-y-1">
+                      {filteredGpiLists.map(list => (
+                        <div key={list.id} className="flex items-center gap-2">
+                          <Checkbox
+                            id={`gpilist-${list.id}`}
+                            checked={selectedGpiLists.includes(list.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedGpiLists(prev => [...prev, list.id])
+                              } else {
+                                setSelectedGpiLists(prev => prev.filter(id => id !== list.id))
+                              }
+                            }}
+                            className="h-3.5 w-3.5"
+                          />
+                          <label htmlFor={`gpilist-${list.id}`} className="text-[11px] text-foreground cursor-pointer flex-1">
+                            {list.name}
+                          </label>
+                          {list.status === "inactive" && (
+                            <Badge variant="outline" className="text-[8px] px-1 py-0 text-muted-foreground">Inactive</Badge>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {selectedGpiLists.length > 0 && (
+                  <p className="text-[10px] text-muted-foreground mt-1">{selectedGpiLists.length} list(s) selected</p>
+                )}
+              </div>
             </div>
           )}
         </CardContent>
@@ -1806,7 +1912,7 @@ export function GPILevels() {
                 )}
 
                 {/* Dynamic Selected Configuration */}
-                {(selectedPlanGpiLists.length > 0 || selectedCarriers.length > 0 || selectedPreferredGpiLists.length > 0 || selectedMacCarriers.length > 0 || selectedPaGpiLists.length > 0 || selectedNetworkGpiLists.length > 0 || selectedCtSchedules.length > 0 || selectedMiCompoundLists.length > 0 || selectedDurReportName) && (
+                {(selectedPlanGpiLists.length > 0 || selectedCarriers.length > 0 || selectedPreferredGpiLists.length > 0 || selectedMacCarriers.length > 0 || selectedPaGpiLists.length > 0 || selectedNetworkGpiLists.length > 0 || selectedCtSchedules.length > 0 || selectedMiCompoundLists.length > 0 || totalSelectedDurLists > 0 || selectedGpiLists.length > 0) && (
                   <div className="mt-2 pt-2 border-t border-border space-y-1.5">
                     <h5 className="text-[10px] font-semibold text-[#007000] uppercase tracking-wide">Selected Filters</h5>
                     
@@ -1939,25 +2045,23 @@ export function GPILevels() {
                     )}
 
                     {/* DUR Override Lists */}
-                    {isDurOverrideLists && (
-                      <>
-                        {selectedDurReportName && (
-                          <div className="flex justify-between text-xs">
-                            <span className="text-muted-foreground">DUR Report:</span>
-                            <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={DUR_REPORT_NAMES.find(r => r.code === selectedDurReportName)?.name}>
-                              {selectedDurReportName}
-                            </span>
-                          </div>
-                        )}
-                        {selectedDurOverrideLists.length > 0 && (
-                          <div className="flex justify-between text-xs">
-                            <span className="text-muted-foreground">Override Lists:</span>
-                            <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={selectedDurOverrideLists.join(", ")}>
-                              {selectedDurOverrideLists.length} selected
-                            </span>
-                          </div>
-                        )}
-                      </>
+                    {isDurOverrideLists && totalSelectedDurLists > 0 && (
+                      <div className="flex justify-between text-xs">
+                        <span className="text-muted-foreground">DUR Overrides:</span>
+                        <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={Object.entries(selectedDurOverrideLists).filter(([_, v]) => v.length > 0).map(([k, v]) => `${k}: ${v.length}`).join(", ")}>
+                          {totalSelectedDurLists} across {Object.keys(selectedDurOverrideLists).filter(k => (selectedDurOverrideLists[k] || []).length > 0).length} levels
+                        </span>
+                      </div>
+                    )}
+
+                    {/* GPI Lists */}
+                    {isGpiLists && selectedGpiLists.length > 0 && (
+                      <div className="flex justify-between text-xs">
+                        <span className="text-muted-foreground">GPI Lists:</span>
+                        <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={selectedGpiLists.map(id => GPI_LISTS.find(l => l.id === id)?.name).join(", ")}>
+                          {selectedGpiLists.length} selected
+                        </span>
+                      </div>
                     )}
                   </div>
                 )}
