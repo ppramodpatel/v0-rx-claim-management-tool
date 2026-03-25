@@ -63,8 +63,6 @@ const APPLICATION_OPTIONS = [
   "GPI Maintenance List",
   "Contingent Therapy Schedule",
   "MAC List",
-  "RxInterACT Tables",
-  "RxAuth Tables",
 ]
 
 // Report descriptions based on Impact Report Detail documentation
@@ -117,14 +115,10 @@ const REPORT_NAME_MAP: Record<string, string[]> = {
   "GPI Maintenance List": ["RCGCD019W"],
   "Contingent Therapy Schedule": ["RCGC1016A", "RCGC1016B", "RCGC1016E", "RCGC1016M", "RCGC1016O"],
   "MAC List": ["RCGCD006"],
-  "RxInterACT Tables": [],
-  "RxAuth Tables": [],
 }
 
 const CARRIER_LIST_ONLY_APPS = [
   "GPI Add/Name Update (Does not use From/Thru)",
-  "RxInterACT Tables",
-  "RxAuth Tables",
 ]
 
 
