@@ -43,8 +43,6 @@ const TEAM_OPTIONS = [
   "GPI Lists",
   "Contingent Therapy Schedule",
   "MAC List",
-  "RxInterACT Tables",
-  "RxAuth Tables",
 ]
 
 const IMPACTED_GPIS = [
