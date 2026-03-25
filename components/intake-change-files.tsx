@@ -258,7 +258,7 @@ export function IntakeChangeFiles() {
   const removedPercent = ((removedRows / originalRows) * 100).toFixed(1)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-semibold text-[#0C55B8]">
@@ -271,7 +271,7 @@ export function IntakeChangeFiles() {
 
       {/* Stepper */}
       <Card>
-        <CardContent className="py-8 px-12">
+        <CardContent className="py-5 px-10">
           <div className="flex items-center justify-between">
             {steps.map((step, idx) => (
               <div key={step.number} className="flex items-center flex-1">
@@ -322,7 +322,7 @@ export function IntakeChangeFiles() {
       {/* Step 1: Upload */}
       {currentStep === 1 && (
         <Card>
-          <CardContent className="p-8 space-y-6">
+          <CardContent className="p-5 space-y-5">
             <h2 className="text-lg font-semibold text-foreground">
               Upload Required Files
             </h2>
@@ -593,8 +593,8 @@ export function IntakeChangeFiles() {
         <>
           {/* GPI Classifications Notes */}
           <Card>
-            <CardContent className="p-6">
-              <h2 className="text-lg font-semibold text-foreground mb-4">
+            <CardContent className="p-4">
+              <h2 className="text-lg font-semibold text-foreground mb-3">
                 GPI Classifications Notes
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -624,8 +624,8 @@ export function IntakeChangeFiles() {
           </Card>
 
           <Card>
-            <CardContent className="p-8 space-y-2">
-              <h2 className="text-lg font-semibold text-foreground mb-6">
+            <CardContent className="p-5 space-y-2">
+              <h2 className="text-lg font-semibold text-foreground mb-4">
                 Data Cleaning Options
               </h2>
 
