@@ -1442,92 +1442,89 @@ export function GPILevels() {
             </div>
           )}
 
-          {/* DUR User Override Lists - Levels with Override Lists inside */}
+          {/* DUR User Override Lists - Report Type -> List Type cascade */}
           {isDurOverrideLists && (
             <div className="border-t pt-3 mt-2">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-[#0C55B8]">DUR User Override Lists Settings</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-muted-foreground">Include Inactive</span>
-                  <Switch checked={showInactiveDurLists} onCheckedChange={setShowInactiveDurLists} className="scale-75" />
+              <span className="text-xs font-semibold text-[#0C55B8] block mb-2">DUR User Override Lists Settings</span>
+              <div className="grid grid-cols-2 gap-3">
+                {/* Report Type */}
+                <div>
+                  <span className="text-[10px] font-medium text-foreground block mb-1">Report Type</span>
+                  <Select value={expandedDurLevels[0] || ""} onValueChange={(val) => {
+                    setExpandedDurLevels(val ? [val] : [])
+                    // Clear selections when report type changes
+                    if (val !== expandedDurLevels[0]) {
+                      setSelectedDurOverrideLists({})
+                    }
+                  }}>
+                    <SelectTrigger className="h-8 text-[10px]">
+                      <SelectValue placeholder="Select Report Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {DUR_OVERRIDE_LEVELS.map(level => (
+                        <SelectItem key={level.code} value={level.code} className="text-[10px]">
+                          {level.code}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* List Type based on Report Type */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-medium text-foreground">
+                      {expandedDurLevels[0] ? DUR_OVERRIDE_LEVELS.find(l => l.code === expandedDurLevels[0])?.name : "List Type"}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[8px] text-muted-foreground">Inactive</span>
+                      <Switch checked={showInactiveDurLists} onCheckedChange={setShowInactiveDurLists} className="scale-[0.5]" disabled={!expandedDurLevels[0]} />
+                    </div>
+                  </div>
+                  <div className="border rounded-md p-1.5 max-h-28 overflow-y-auto bg-secondary/20">
+                    {!expandedDurLevels[0] ? (
+                      <p className="text-[8px] text-muted-foreground text-center py-2">Select Report Type first</p>
+                    ) : getFilteredDurOverrideLists(expandedDurLevels[0]).length === 0 ? (
+                      <p className="text-[8px] text-muted-foreground text-center py-2">No lists available</p>
+                    ) : (
+                      getFilteredDurOverrideLists(expandedDurLevels[0]).map(list => {
+                        const selectedInLevel = selectedDurOverrideLists[expandedDurLevels[0]] || []
+                        return (
+                          <div key={list.id} className="flex items-center gap-1.5 py-0.5">
+                            <Checkbox
+                              id={`dur-${expandedDurLevels[0]}-${list.id}`}
+                              checked={selectedInLevel.includes(list.id)}
+                              onCheckedChange={(checked) => {
+                                const levelCode = expandedDurLevels[0]
+                                setSelectedDurOverrideLists(prev => {
+                                  const current = prev[levelCode] || []
+                                  if (checked) {
+                                    return { ...prev, [levelCode]: [...current, list.id] }
+                                  } else {
+                                    return { ...prev, [levelCode]: current.filter(id => id !== list.id) }
+                                  }
+                                })
+                              }}
+                              className="h-3 w-3"
+                            />
+                            <label 
+                              htmlFor={`dur-${expandedDurLevels[0]}-${list.id}`} 
+                              className="text-[9px] text-foreground cursor-pointer flex-1 truncate" 
+                              title={list.name}
+                            >
+                              {list.name}
+                            </label>
+                            {list.status === "inactive" && <span className="text-[7px] text-muted-foreground">*</span>}
+                          </div>
+                        )
+                      })
+                    )}
+                  </div>
                 </div>
               </div>
-              <div className="border rounded-md max-h-64 overflow-y-auto bg-secondary/20">
-                {DUR_OVERRIDE_LEVELS.map(level => {
-                  const isExpanded = expandedDurLevels.includes(level.code)
-                  const filteredLists = getFilteredDurOverrideLists(level.code)
-                  const selectedInLevel = selectedDurOverrideLists[level.code] || []
-                  
-                  return (
-                    <div key={level.code} className="border-b border-border last:border-b-0">
-                      {/* Level Header */}
-                      <button
-                        type="button"
-                        className="w-full flex items-center justify-between p-2 hover:bg-secondary/50 transition-colors text-left"
-                        onClick={() => {
-                          setExpandedDurLevels(prev => 
-                            prev.includes(level.code) 
-                              ? prev.filter(c => c !== level.code)
-                              : [...prev, level.code]
-                          )
-                        }}
-                      >
-                        <div className="flex items-center gap-2">
-                          <ChevronDown className={`h-3 w-3 text-muted-foreground transition-transform ${isExpanded ? '' : '-rotate-90'}`} />
-                          <span className="text-[10px] font-medium text-foreground">{level.code}</span>
-                          <span className="text-[9px] text-muted-foreground">- {level.name}</span>
-                        </div>
-                        {selectedInLevel.length > 0 && (
-                          <Badge variant="secondary" className="text-[8px] px-1.5 py-0 h-4">
-                            {selectedInLevel.length} selected
-                          </Badge>
-                        )}
-                      </button>
-                      
-                      {/* Override Lists inside Level */}
-                      {isExpanded && (
-                        <div className="pl-6 pr-2 pb-2 space-y-1">
-                          {filteredLists.length === 0 ? (
-                            <p className="text-[8px] text-muted-foreground py-1">No override lists available</p>
-                          ) : (
-                            filteredLists.map(list => (
-                              <div key={list.id} className="flex items-center gap-1.5 py-0.5">
-                                <Checkbox
-                                  id={`dur-${level.code}-${list.id}`}
-                                  checked={selectedInLevel.includes(list.id)}
-                                  onCheckedChange={(checked) => {
-                                    setSelectedDurOverrideLists(prev => {
-                                      const current = prev[level.code] || []
-                                      if (checked) {
-                                        return { ...prev, [level.code]: [...current, list.id] }
-                                      } else {
-                                        return { ...prev, [level.code]: current.filter(id => id !== list.id) }
-                                      }
-                                    })
-                                  }}
-                                  className="h-3 w-3"
-                                />
-                                <label 
-                                  htmlFor={`dur-${level.code}-${list.id}`} 
-                                  className="text-[9px] text-foreground cursor-pointer flex-1 truncate" 
-                                  title={list.name}
-                                >
-                                  {list.name}
-                                </label>
-                                {list.status === "inactive" && (
-                                  <Badge variant="outline" className="text-[7px] px-0.5 py-0 text-muted-foreground">Inactive</Badge>
-                                )}
-                              </div>
-                            ))
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
+              <p className="text-[8px] text-muted-foreground mt-1.5">* indicates inactive items</p>
               {totalSelectedDurLists > 0 && (
-                <p className="text-[10px] text-muted-foreground mt-1">{totalSelectedDurLists} override list(s) selected across all levels</p>
+                <p className="text-[10px] text-muted-foreground mt-1">{totalSelectedDurLists} list(s) selected</p>
               )}
             </div>
           )}
@@ -1912,7 +1909,7 @@ export function GPILevels() {
                 )}
 
                 {/* Dynamic Selected Configuration */}
-                {(selectedPlanGpiLists.length > 0 || selectedCarriers.length > 0 || selectedPreferredGpiLists.length > 0 || selectedMacCarriers.length > 0 || selectedPaGpiLists.length > 0 || selectedNetworkGpiLists.length > 0 || selectedCtSchedules.length > 0 || selectedMiCompoundLists.length > 0 || totalSelectedDurLists > 0 || selectedGpiLists.length > 0) && (
+                {(selectedPlanGpiLists.length > 0 || selectedCarriers.length > 0 || selectedPreferredGpiLists.length > 0 || selectedMacCarriers.length > 0 || selectedPaGpiLists.length > 0 || selectedNetworkGpiLists.length > 0 || selectedCtSchedules.length > 0 || selectedMiCompoundLists.length > 0 || expandedDurLevels.length > 0 || selectedGpiLists.length > 0) && (
                   <div className="mt-2 pt-2 border-t border-border space-y-1.5">
                     <h5 className="text-[10px] font-semibold text-[#007000] uppercase tracking-wide">Selected Filters</h5>
                     
@@ -2045,13 +2042,25 @@ export function GPILevels() {
                     )}
 
                     {/* DUR Override Lists */}
-                    {isDurOverrideLists && totalSelectedDurLists > 0 && (
-                      <div className="flex justify-between text-xs">
-                        <span className="text-muted-foreground">DUR Overrides:</span>
-                        <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={Object.entries(selectedDurOverrideLists).filter(([_, v]) => v.length > 0).map(([k, v]) => `${k}: ${v.length}`).join(", ")}>
-                          {totalSelectedDurLists} across {Object.keys(selectedDurOverrideLists).filter(k => (selectedDurOverrideLists[k] || []).length > 0).length} levels
-                        </span>
-                      </div>
+                    {isDurOverrideLists && (
+                      <>
+                        {expandedDurLevels[0] && (
+                          <div className="flex justify-between text-xs">
+                            <span className="text-muted-foreground">Report Type:</span>
+                            <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={DUR_OVERRIDE_LEVELS.find(l => l.code === expandedDurLevels[0])?.name}>
+                              {expandedDurLevels[0]}
+                            </span>
+                          </div>
+                        )}
+                        {totalSelectedDurLists > 0 && (
+                          <div className="flex justify-between text-xs">
+                            <span className="text-muted-foreground">List Type:</span>
+                            <span className="font-semibold text-foreground text-right max-w-[60%] truncate" title={Object.entries(selectedDurOverrideLists).filter(([_, v]) => v.length > 0).map(([k, v]) => `${DUR_OVERRIDE_LEVELS.find(l => l.code === k)?.name}: ${v.length}`).join(", ")}>
+                              {totalSelectedDurLists} selected
+                            </span>
+                          </div>
+                        )}
+                      </>
                     )}
 
                     {/* GPI Lists */}
